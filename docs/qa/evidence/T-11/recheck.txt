@@ -1,0 +1,140 @@
+== T-11 completion recheck 2026-12-05T02:09:47+08:00 (uncommitted)
+      Tests  27 passed (27)
+== logic files type-check (shared build red from ui WIP?)
+      2 src/onboarding/flow.test.ts
+      1 src/onboarding/sessionLengthMock.test.ts
+== earlier adversarial counter checks
+RESULT: all ok
+== qa exerciseDone checks
+ok   arm_raise L1: start -> null
+ok   arm_raise L1: one short, just before 2x -> null
+ok   arm_raise L1: 6 detected -> reps
+ok   arm_raise L1: detected + manual = target -> reps
+ok   arm_raise L1: 0 reps at 2x expected (48000 ms) -> timeout
+ok   arm_raise L1: reps win over timeout
+ok   arm_raise L1: over target still reps
+ok   arm_raise L2: start -> null
+ok   arm_raise L2: one short, just before 2x -> null
+ok   arm_raise L2: 8 detected -> reps
+ok   arm_raise L2: detected + manual = target -> reps
+ok   arm_raise L2: 0 reps at 2x expected (64000 ms) -> timeout
+ok   arm_raise L2: reps win over timeout
+ok   arm_raise L2: over target still reps
+ok   arm_raise L3: start -> null
+ok   arm_raise L3: one short, just before 2x -> null
+ok   arm_raise L3: 10 detected -> reps
+ok   arm_raise L3: detected + manual = target -> reps
+ok   arm_raise L3: 0 reps at 2x expected (80000 ms) -> timeout
+ok   arm_raise L3: reps win over timeout
+ok   arm_raise L3: over target still reps
+ok   side_raise L1: start -> null
+ok   side_raise L1: one short, just before 2x -> null
+ok   side_raise L1: 6 detected -> reps
+ok   side_raise L1: detected + manual = target -> reps
+ok   side_raise L1: 0 reps at 2x expected (48000 ms) -> timeout
+ok   side_raise L1: reps win over timeout
+ok   side_raise L1: over target still reps
+ok   side_raise L2: start -> null
+ok   side_raise L2: one short, just before 2x -> null
+ok   side_raise L2: 8 detected -> reps
+ok   side_raise L2: detected + manual = target -> reps
+ok   side_raise L2: 0 reps at 2x expected (64000 ms) -> timeout
+ok   side_raise L2: reps win over timeout
+ok   side_raise L2: over target still reps
+ok   side_raise L3: start -> null
+ok   side_raise L3: one short, just before 2x -> null
+ok   side_raise L3: 10 detected -> reps
+ok   side_raise L3: detected + manual = target -> reps
+ok   side_raise L3: 0 reps at 2x expected (80000 ms) -> timeout
+ok   side_raise L3: reps win over timeout
+ok   side_raise L3: over target still reps
+ok   bicep_curl L1: start -> null
+ok   bicep_curl L1: one short, just before 2x -> null
+ok   bicep_curl L1: 8 detected -> reps
+ok   bicep_curl L1: detected + manual = target -> reps
+ok   bicep_curl L1: 0 reps at 2x expected (48000 ms) -> timeout
+ok   bicep_curl L1: reps win over timeout
+ok   bicep_curl L1: over target still reps
+ok   bicep_curl L2: start -> null
+ok   bicep_curl L2: one short, just before 2x -> null
+ok   bicep_curl L2: 10 detected -> reps
+ok   bicep_curl L2: detected + manual = target -> reps
+ok   bicep_curl L2: 0 reps at 2x expected (60000 ms) -> timeout
+ok   bicep_curl L2: reps win over timeout
+ok   bicep_curl L2: over target still reps
+ok   bicep_curl L3: start -> null
+ok   bicep_curl L3: one short, just before 2x -> null
+ok   bicep_curl L3: 12 detected -> reps
+ok   bicep_curl L3: detected + manual = target -> reps
+ok   bicep_curl L3: 0 reps at 2x expected (72000 ms) -> timeout
+ok   bicep_curl L3: reps win over timeout
+ok   bicep_curl L3: over target still reps
+ok   seated_march L1: start -> null
+ok   seated_march L1: one short, just before 2x -> null
+ok   seated_march L1: 10 detected -> reps
+ok   seated_march L1: detected + manual = target -> reps
+ok   seated_march L1: 0 reps at 2x expected (40000 ms) -> timeout
+ok   seated_march L1: reps win over timeout
+ok   seated_march L1: over target still reps
+ok   seated_march L2: start -> null
+ok   seated_march L2: one short, just before 2x -> null
+ok   seated_march L2: 14 detected -> reps
+ok   seated_march L2: detected + manual = target -> reps
+ok   seated_march L2: 0 reps at 2x expected (56000 ms) -> timeout
+ok   seated_march L2: reps win over timeout
+ok   seated_march L2: over target still reps
+ok   seated_march L3: start -> null
+ok   seated_march L3: one short, just before 2x -> null
+ok   seated_march L3: 20 detected -> reps
+ok   seated_march L3: detected + manual = target -> reps
+ok   seated_march L3: 0 reps at 2x expected (80000 ms) -> timeout
+ok   seated_march L3: reps win over timeout
+ok   seated_march L3: over target still reps
+ok   knee_extension L1: start -> null
+ok   knee_extension L1: one short, just before 2x -> null
+ok   knee_extension L1: 6 detected -> reps
+ok   knee_extension L1: detected + manual = target -> reps
+ok   knee_extension L1: 0 reps at 2x expected (48000 ms) -> timeout
+ok   knee_extension L1: reps win over timeout
+ok   knee_extension L1: over target still reps
+ok   knee_extension L2: start -> null
+ok   knee_extension L2: one short, just before 2x -> null
+ok   knee_extension L2: 8 detected -> reps
+ok   knee_extension L2: detected + manual = target -> reps
+ok   knee_extension L2: 0 reps at 2x expected (64000 ms) -> timeout
+ok   knee_extension L2: reps win over timeout
+ok   knee_extension L2: over target still reps
+ok   knee_extension L3: start -> null
+ok   knee_extension L3: one short, just before 2x -> null
+ok   knee_extension L3: 10 detected -> reps
+ok   knee_extension L3: detected + manual = target -> reps
+ok   knee_extension L3: 0 reps at 2x expected (80000 ms) -> timeout
+ok   knee_extension L3: reps win over timeout
+ok   knee_extension L3: over target still reps
+ok   sit_to_stand L1: start -> null
+ok   sit_to_stand L1: one short, just before 2x -> null
+ok   sit_to_stand L1: 4 detected -> reps
+ok   sit_to_stand L1: detected + manual = target -> reps
+ok   sit_to_stand L1: 0 reps at 2x expected (40000 ms) -> timeout
+ok   sit_to_stand L1: reps win over timeout
+ok   sit_to_stand L1: over target still reps
+ok   sit_to_stand L2: start -> null
+ok   sit_to_stand L2: one short, just before 2x -> null
+ok   sit_to_stand L2: 6 detected -> reps
+ok   sit_to_stand L2: detected + manual = target -> reps
+ok   sit_to_stand L2: 0 reps at 2x expected (60000 ms) -> timeout
+ok   sit_to_stand L2: reps win over timeout
+ok   sit_to_stand L2: over target still reps
+ok   sit_to_stand L3: start -> null
+ok   sit_to_stand L3: one short, just before 2x -> null
+ok   sit_to_stand L3: 8 detected -> reps
+ok   sit_to_stand L3: detected + manual = target -> reps
+ok   sit_to_stand L3: 0 reps at 2x expected (80000 ms) -> timeout
+ok   sit_to_stand L3: reps win over timeout
+ok   sit_to_stand L3: over target still reps
+ok   breathing 59.999s -> null
+ok   breathing manual taps do not end early
+ok   breathing 60s -> reps (never timeout)
+ok   breathing 10 min -> reps
+RESULT: all ok
+exit=0

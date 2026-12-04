@@ -1,0 +1,15 @@
+== T-16 2026-12-05T02:11:43+08:00 (uncommitted)
+02:10:53 src/safety/filter.test.ts
+02:11:05 src/safety/filter.ts
+      Tests  29 passed (29)
+      Tests  188 passed (188)
+[32m✓ built in 256ms[39m
+build exit=0
+== qa independent
+ok   §14 knee pain -> breathing,arm_raise,side_raise,bicep_curl,seated_march
+ok   §14 screening yes, not cleared -> breathing,arm_raise,side_raise,bicep_curl L1
+ok   §14 fall -> seated only: breathing,arm_raise,side_raise,bicep_curl,seated_march,knee_extension
+ok   everything bad -> breathing, gentle true
+brute force: 138240 profiles checked
+RESULT: all ok (138244 checks)
+exit=0

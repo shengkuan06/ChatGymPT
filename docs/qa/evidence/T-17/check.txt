@@ -1,0 +1,22 @@
+== T-17 2026-12-05T02:11:20+08:00 (uncommitted)
+02:09:56 src/plan/duration.test.ts
+02:10:11 src/plan/duration.ts
+02:09:56 src/safety/sessionLength.test.ts
+02:10:11 src/safety/sessionLength.ts
+      Tests  22 passed (22)
+== qa independent
+ok   §14 usual 20-30 + 80+ -> 10, options [5,10]
+ok   §14 usual 30+ + screening yes -> 5, options [5]
+ok   §14 0 days + usual 30+ -> 5
+ok   doctor cleared lifts the screening cap
+ok   fall -> cap 10
+ok   fall + 80+ + screening -> cap 5 (strictest wins)
+brute force: 900 combos checked
+ok   breathing + arm_raise 8 + breathing = 172 s
+ok   seated_march 14 = 48 s
+ok   sit_to_stand 6 + bicep 10 = 100 s
+ok   unknown id -> Infinity (fails any limit)
+ok   empty -> 0
+info: a plan without breathing items gets no 60+60 s warm-up/cool-down added (52 s for arm_raise 8). CONTRACT §4.1 reading; flag for T-30 validator.
+RESULT: all ok (911 checks)
+exit=0
