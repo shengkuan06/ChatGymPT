@@ -5,14 +5,18 @@ const REST_SECONDS = 20;
 const WARM_UP_SECONDS = 60;
 const COOL_DOWN_SECONDS = 60;
 
-/** CONTRACT §4.1 / SPEC §6.1: 60s warm-up + Σ(reps × secondsPerRep + 20s rest) + 60s cool-down.
- *  Breathing items ARE the warm-up / cool-down, so they add nothing beyond the fixed 2 min; a plan without
- *  them is still charged the 2 min, so it gets no extra slack. An unknown id gives Infinity (fails any limit). */
+/** CONTRACT §4.1 / SPEC §6.1 (lead decision 5 Dec): breathing items count their timedSeconds and are the
+ *  warm-up / cool-down; others count reps × secondsPerRep + 20 s rest. If the plan does not start (end) with
+ *  breathing, 60 s is still added for the warm-up (cool-down). An unknown id gives Infinity (fails any limit). */
 export function estimateSeconds(items: RoutineItem[]): number {
   if (items.length === 0) return 0;
-  return items.reduce((sum, { exerciseId, reps }) => {
+  const isBreathing = (it: RoutineItem) => getExercise(it.exerciseId)?.timedSeconds !== undefined;
+  const body = items.reduce((sum, { exerciseId, reps }) => {
     const def = getExercise(exerciseId);
     if (!def) return Infinity;
-    return def.timedSeconds !== undefined ? sum : sum + reps * def.secondsPerRep + REST_SECONDS;
-  }, WARM_UP_SECONDS + COOL_DOWN_SECONDS);
+    return sum + (def.timedSeconds ?? reps * def.secondsPerRep + REST_SECONDS);
+  }, 0);
+  return body
+    + (isBreathing(items[0]) ? 0 : WARM_UP_SECONDS)
+    + (isBreathing(items[items.length - 1]) ? 0 : COOL_DOWN_SECONDS);
 }
