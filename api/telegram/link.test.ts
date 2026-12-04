@@ -1,0 +1,87 @@
+import { describe, expect, test, vi } from 'vitest';
+import { handleLink } from './link';
+import { sanitizeName } from '../_shared';
+
+// T-33 / SPEC §9.1 / CONTRACT §8.2. Mocked Bot API; written before the implementation.
+const BOT = 'bot-secret-123';
+const TOKEN = '3f2b8c1e-9d4a-4c6b-8e2f-1a2b3c4d5e6f';
+const req = (b: unknown, method = 'POST') => new Request('https://app.example/api/telegram/link',
+  { method, body: method === 'GET' ? undefined : JSON.stringify(b) });
+const updates = (texts: [string, number][]) => ({
+  ok: true, result: texts.map(([text, id], i) => ({ update_id: i, message: { text, chat: { id } } })),
+});
+
+function bot(getUpdatesBody: unknown, sendStatus = 200) {
+  return vi.fn(async (url: string, _init?: RequestInit) => (url.endsWith('/getUpdates')
+    ? new Response(JSON.stringify(getUpdatesBody), { status: 200 })
+    : new Response('{"ok":true}', { status: sendStatus })));
+}
+async function call(r: Request, f = bot(updates([])), env: Record<string, string | undefined> = { TELEGRAM_BOT_TOKEN: BOT }) {
+  const res = await handleLink(r, env, f as unknown as typeof fetch);
+  const text = await res.text();
+  return { status: res.status, json: JSON.parse(text), text, f };
+}
+
+describe('sanitizeName', () => {
+  test('strips markup <>&*_[]` and trims to 30', () => {
+    expect(sanitizeName('  <b>Ah*Ma_</b> [x](y) `z` & ')).toBe('bAhMa/b x(y) z');
+    expect(sanitizeName('a'.repeat(40))).toHaveLength(30);
+  });
+  test('non-string → empty', () => expect(sanitizeName(5)).toBe(''));
+});
+
+describe('found', () => {
+  test('finds "/start <token>", sends Connected ✅ with sanitised name, returns { chatId }', async () => {
+    const f = bot(updates([['/start other', 1], [`/start ${TOKEN}`, 777]]));
+    const { status, json } = await call(req({ token: TOKEN, name: '<i>Ah Ma</i>' }), f);
+    expect(status).toBe(200);
+    expect(json).toEqual({ chatId: 777 });
+    const send = f.mock.calls.find(([u]) => String(u).endsWith('/sendMessage'))!;
+    expect(send[0]).toBe(`https://api.telegram.org/bot${BOT}/sendMessage`);
+    const sent = JSON.parse((send[1] as RequestInit).body as string);
+    expect(sent.chat_id).toBe(777);
+    expect(sent.text).toBe("Connected ✅ You'll get updates about iAh Ma/i's exercise.");
+  });
+  test('only an exact text match counts (no prefix tricks)', async () => {
+    const { json } = await call(req({ token: TOKEN, name: 'Ah Ma' }), bot(updates([[`/start ${TOKEN}x`, 5], [`x/start ${TOKEN}`, 6]])));
+    expect(json).toEqual({ pending: true });
+  });
+});
+
+describe('pending and errors', () => {
+  test('no match → { pending: true }, no message sent', async () => {
+    const f = bot(updates([['hello', 1]]));
+    const { json } = await call(req({ token: TOKEN, name: 'Ah Ma' }), f);
+    expect(json).toEqual({ pending: true });
+    expect(f.mock.calls.some(([u]) => String(u).endsWith('/sendMessage'))).toBe(false);
+  });
+  test.each([
+    ['not a uuid', { token: 'abc', name: 'A' }],
+    ['uuid v1', { token: '3f2b8c1e-9d4a-1c6b-8e2f-1a2b3c4d5e6f', name: 'A' }],
+    ['missing name', { token: TOKEN }],
+    ['name not string', { token: TOKEN, name: 3 }],
+    ['not object', 'x'],
+  ])('400: %s', async (_, b) => {
+    const { status, f } = await call(req(b));
+    expect(status).toBe(400);
+    expect(f).not.toHaveBeenCalled();
+  });
+  test('405 for GET', async () => expect((await call(req(null, 'GET'))).status).toBe(405));
+  test('503 when TELEGRAM_BOT_TOKEN unset', async () => {
+    expect((await call(req({ token: TOKEN, name: 'A' }), bot(updates([])), {})).status).toBe(503);
+  });
+  test('Telegram failure → 502, bot token never in the response', async () => {
+    const f = vi.fn(async () => new Response(`bad token ${BOT}`, { status: 401 }));
+    const { status, text } = await call(req({ token: TOKEN, name: 'A' }), f);
+    expect(status).toBe(502);
+    expect(text).not.toContain(BOT);
+  });
+  test('network error → 502', async () => {
+    const f = vi.fn(async () => { throw new TypeError('fetch failed'); });
+    expect((await call(req({ token: TOKEN, name: 'A' }), f)).status).toBe(502);
+  });
+  test('found but sendMessage fails → 502 (family would not see Connected)', async () => {
+    const f = bot(updates([[`/start ${TOKEN}`, 9]]), 500);
+    expect((await call(req({ token: TOKEN, name: 'A' }), f)).status).toBe(502);
+  });
+});
