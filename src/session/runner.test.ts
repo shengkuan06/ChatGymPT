@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { buildLog, frameStep, initialRun, sessionSummary, telHref } from './runner';
+import { buildLog, frameStep, initialRun, sessionSummary, telHref, upsertLog } from './runner';
 import { getExercise } from '../exercises/library';
 import type { TrackerOutput } from '../exercises/tracker';
 
@@ -56,5 +56,18 @@ describe('telHref', () => {
   });
   test('drops anything that is not a digit or leading +', () => {
     expect(telHref('01+2<script>3')).toBe('tel:0123');
+  });
+});
+
+describe('upsertLog', () => {
+  const log = (startedAt: string, extra = {}) => ({ date: '2026-12-05', startedAt, results: [], endedBy: 'help' as const, ...extra });
+  test('appends a new session', () => {
+    expect(upsertLog([log('a')], log('b'))).toEqual([log('a'), log('b')]);
+  });
+  test('replaces the same session (same startedAt), e.g. alertNotSent after a failed send', () => {
+    const before = [log('a'), log('b')];
+    const after = upsertLog(before, log('b', { alertNotSent: true }));
+    expect(after).toEqual([log('a'), log('b', { alertNotSent: true })]);
+    expect(before[1]).toEqual(log('b')); // input not mutated
   });
 });

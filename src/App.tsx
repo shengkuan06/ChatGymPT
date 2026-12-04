@@ -3,6 +3,7 @@ import Onboarding from './onboarding/Onboarding';
 import Home from './onboarding/Home';
 import SessionScreen from './session/SessionScreen';
 import Settings from './onboarding/Settings';
+import { upsertLog } from './session/runner';
 import { loadState, saveState, type StoredState } from './onboarding/store';
 
 export default function App() {
@@ -28,7 +29,7 @@ export default function App() {
   if (view === 'session') {
     return (
       <SessionScreen profile={profile} routine={routine} onExit={() => setView('home')}
-        onSave={(log) => save({ ...state, sessions: [...state.sessions, log] })} />
+        onSave={(log) => save({ ...state, sessions: upsertLog(state.sessions, log) })} />
     );
   }
   if (view === 'settings') {

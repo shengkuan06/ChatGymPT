@@ -9,6 +9,7 @@ import { buildLog, sessionSummary, telHref } from './runner';
 import { sendNotify } from '../notify/telegram';
 import { speakKey, stopSpeech } from './voice';
 
+/** onSave adds the log, or replaces the one with the same startedAt. */
 interface Props { profile: Profile; routine: Routine; onSave: (log: SessionLog) => void; onExit: () => void }
 
 /** Plays the routine in order with one camera for the whole session; saves a 'completed' log at the end. */
@@ -51,9 +52,16 @@ export default function SessionScreen({ profile, routine, onSave, onExit }: Prop
     const log = buildLog(startedAt.current, new Date(), results, endedBy);
     if (endedBy === 'stopped_pain') return onSave(log); // no alert for pain
     // I need help: alert the family immediately; the screen works the same when Telegram isn't linked.
-    onSave(chatId === undefined ? { ...log, alertNotSent: true } : log);
-    if (chatId === undefined) return setHelpSent(false);
-    sendNotify({ chatId, type: 'help', lang, name: profile.name }).then(setHelpSent);
+    // alertNotSent = due but not delivered (CONTRACT §1): not linked, or the send failed.
+    if (chatId === undefined) {
+      onSave({ ...log, alertNotSent: true });
+      return setHelpSent(false);
+    }
+    onSave(log);
+    sendNotify({ chatId, type: 'help', lang, name: profile.name }).then((ok) => {
+      setHelpSent(ok);
+      if (!ok) onSave({ ...log, alertNotSent: true }); // same startedAt → replaces the saved log
+    });
   }
 
   if (ended === 'stopped_pain') {

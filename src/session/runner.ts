@@ -28,3 +28,9 @@ export function sessionSummary(results: SessionLog['results'], start: Date, end:
 
 /** Safe tel: link from a stored phone: digits, plus one leading +. */
 export const telHref = (phone: string) => `tel:${phone.trim().startsWith('+') ? '+' : ''}${phone.replace(/\D/g, '')}`;
+
+/** Adds a session log, or replaces the one with the same startedAt (a session saved again, e.g. alertNotSent). */
+export const upsertLog = (sessions: SessionLog[], log: SessionLog): SessionLog[] =>
+  sessions.some((s) => s.startedAt === log.startedAt)
+    ? sessions.map((s) => (s.startedAt === log.startedAt ? log : s))
+    : [...sessions, log];
