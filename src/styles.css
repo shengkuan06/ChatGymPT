@@ -50,3 +50,31 @@ h1 { font-size: 1.8rem; margin: 8px 0; }
   font: inherit; font-size: 1.4rem; border: 3px solid var(--fg); border-radius: 12px;
 }
 .dev-recorder { min-height: 48px; padding: 8px 16px; border: 2px dashed #b00; background: #fff4f4; color: #900; font: inherit; font-size: 0.9rem; cursor: pointer; }
+.disclaimer { margin: 0; padding: 12px 16px; border-left: 6px solid #b45309; background: #fff7ed; text-align: left; }
+.yes-no, .days { width: 100%; border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.yes-no legend, .days legend { width: 100%; font-weight: 600; margin-bottom: 8px; }
+.yes-no .choice { flex: 1 1 160px; }
+.days .choice { flex: 0 0 auto; min-width: 96px; }
+.field { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 6px; text-align: left; font-weight: 600; }
+.hint { margin: 0; color: #b00020; font-weight: 600; }
+.camera-setup { width: 100%; display: flex; flex-direction: column; gap: 16px; align-items: center; }
+.ok { color: #1b5e20; }
+.plan-list { text-align: left; font-size: 1.2rem; margin: 0; }
+.home { justify-content: center; }
+.btn-start {
+  width: min(90vw, 420px); min-height: 160px; border: 0; border-radius: 32px;
+  background: #1b5e20; color: #fff; font-size: 2.6rem; font-weight: 800; cursor: pointer;
+}
+.btn-start:focus-visible { outline: 6px solid #000; outline-offset: 6px; }
+footer.disclaimer { margin-top: 24px; font-size: 0.9rem; }
+.session { max-width: 1200px; display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+@media (orientation: portrait), (max-width: 800px) { .session { grid-template-columns: 1fr; } }
+.exercise, .session-camera { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+.demo { width: 100%; max-height: 40vh; border-radius: 12px; background: #000; }
+.counter { margin: 0; font-size: 3rem; font-weight: 800; }
+.did-it { min-height: 96px; width: min(90%, 360px); }
+.warn { color: #b00020; }
+.session { padding-bottom: 140px; }
+.controls { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 16px; justify-content: center; padding: 16px; background: rgba(255, 255, 255, 0.95); border-top: 3px solid var(--fg); }
+.btn-stop { min-height: 88px; padding: 0 32px; border: 0; border-radius: 20px; background: #b00020; color: #fff; font: inherit; font-size: 1.5rem; font-weight: 800; cursor: pointer; }
+.btn-stop:focus-visible { outline: 6px solid #000; outline-offset: 4px; }

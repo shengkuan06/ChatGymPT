@@ -1,0 +1,32 @@
+import type { Profile, Routine, SessionLog } from '../types';
+import { estimateSeconds } from '../plan/duration';
+import type { Draft } from './flow';
+
+const REQUIRED = ['name', 'ageBand', 'mobility', 'activityLevel', 'usualDuration', 'fellPast12m', 'screening',
+  'schedule', 'sessionMinutes', 'emergencyContact'] as const;
+
+/** Completes onboarding answers into a Profile, or null if anything required is missing or consent wasn't given. */
+export function buildProfile(d: Draft, now = new Date()): Profile | null {
+  if (REQUIRED.some((k) => d[k] === undefined) || d.cameraConsent !== true) return null;
+  return {
+    language: 'en', painAreas: [], usualExercise: [], doctorCleared: false,
+    ...d,
+    createdAt: now.toISOString(),
+  } as Profile;
+}
+
+/** 'YYYY-MM-DD' in the device's local calendar (SessionLog.date). */
+export function localDate(d = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+export function doneToday(sessions: SessionLog[], today = localDate()): boolean {
+  return sessions.some((s) => s.date === today && s.endedBy === 'completed');
+}
+
+export const fillName = (message: string, name: string) => message.replaceAll('{name}', name);
+
+/** Exercises shown to the family: breathing is warm-up/cool-down, so it isn't counted. */
+export const planExercises = (r: Routine) => r.items.filter((i) => i.exerciseId !== 'breathing').length;
+export const planMinutes = (r: Routine) => Math.round(estimateSeconds(r.items) / 60);

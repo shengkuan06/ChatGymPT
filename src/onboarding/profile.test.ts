@@ -1,0 +1,58 @@
+import { describe, expect, test } from 'vitest';
+import { buildProfile, doneToday, fillName, localDate, planExercises, planMinutes } from './profile';
+import type { SessionLog } from '../types';
+import type { Draft } from './flow';
+
+const NO = { heartCondition: false, chestPain: false, dizziness: false, recentSurgery: false };
+const full: Draft = {
+  language: 'en', name: 'Ah Ma', ageBand: '70-79', mobility: 'aid', painAreas: ['knee'],
+  activityLevel: '1-2', usualExercise: ['walking'], usualDuration: '10-20', fellPast12m: false,
+  screening: NO, doctorCleared: false, schedule: { time: '09:00', days: [1, 3] }, sessionMinutes: 10,
+  emergencyContact: { name: 'Mei', relationship: 'Daughter', phone: '0123456789' }, cameraConsent: true,
+};
+const NOW = new Date('2026-12-05T01:00:00.000Z');
+
+describe('buildProfile', () => {
+  test('complete draft → Profile with createdAt', () => {
+    expect(buildProfile(full, NOW)).toEqual({ ...full, createdAt: '2026-12-05T01:00:00.000Z' });
+  });
+  test.each(['name', 'ageBand', 'mobility', 'activityLevel', 'usualDuration', 'fellPast12m', 'screening',
+    'schedule', 'sessionMinutes', 'emergencyContact'] as const)('missing %s → null', (k) => {
+    const d = { ...full };
+    delete d[k];
+    expect(buildProfile(d, NOW)).toBeNull();
+  });
+  test('no camera consent → null', () => {
+    expect(buildProfile({ ...full, cameraConsent: false }, NOW)).toBeNull();
+  });
+  test('optional lists default to empty, doctorCleared to false', () => {
+    const { painAreas: _p, usualExercise: _u, doctorCleared: _d, ...rest } = full;
+    expect(buildProfile(rest, NOW)).toMatchObject({ painAreas: [], usualExercise: [], doctorCleared: false });
+  });
+});
+
+describe('doneToday', () => {
+  const log = (date: string, endedBy: SessionLog['endedBy']): SessionLog => ({ date, startedAt: '', results: [], endedBy });
+  test('true only for a completed session today', () => {
+    expect(doneToday([log('2026-12-05', 'completed')], '2026-12-05')).toBe(true);
+    expect(doneToday([log('2026-12-04', 'completed')], '2026-12-05')).toBe(false);
+    expect(doneToday([log('2026-12-05', 'stopped_pain')], '2026-12-05')).toBe(false);
+    expect(doneToday([], '2026-12-05')).toBe(false);
+  });
+});
+
+test('localDate uses the local calendar day', () => {
+  expect(localDate(new Date(2026, 11, 5, 23, 59))).toBe('2026-12-05');
+  expect(localDate(new Date(2026, 0, 2, 0, 1))).toBe('2026-01-02');
+});
+
+test('fillName replaces every {name}', () => {
+  expect(fillName('Hi {name}! Well done {name}.', 'Ah Ma')).toBe('Hi Ah Ma! Well done Ah Ma.');
+});
+
+test('plan summary counts exercises without breathing, minutes from estimateSeconds', () => {
+  const r = { items: [{ exerciseId: 'breathing', reps: 1 }, { exerciseId: 'arm_raise', reps: 8 }, { exerciseId: 'breathing', reps: 1 }],
+    message: '', source: 'default' as const, createdAt: '' };
+  expect(planExercises(r)).toBe(1);
+  expect(planMinutes(r)).toBe(3); // 60 + (8×4 + 20) + 60 = 172 s
+});

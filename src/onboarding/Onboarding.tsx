@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react';
 import { t } from '../i18n';
 import { speakKey, stopSpeech } from '../session/voice';
-import type { ActivityLevel, AgeBand, BodyArea, Lang, Mobility, UsualDuration, UsualExercise } from '../types';
-import { QUESTION_KEY, screenOrder, type Draft } from './flow';
+import type { ActivityLevel, AgeBand, BodyArea, Lang, Mobility, Profile, Routine, UsualDuration, UsualExercise } from '../types';
+import { buildProfile } from './profile';
+import CameraSetup from './screens/CameraSetup';
+import { PlanReady } from './screens/PlanReady';
+import { anyScreening, QUESTION_KEY, screenOrder, type Draft } from './flow';
+import { Contact } from './screens/Contact';
+import { HealthCheck } from './screens/HealthCheck';
+import { Minutes } from './screens/Minutes';
+import { Schedule } from './screens/Schedule';
 import { Choice } from './screens/Choice';
 import { MultiChoice } from './screens/MultiChoice';
 
@@ -15,14 +22,17 @@ const ACTIVITY: readonly ActivityLevel[] = ['none', '1-2', '3+'];
 const USUAL: readonly UsualExercise[] = ['walking', 'taichi', 'dance', 'stretching', 'gardening', 'swimming', 'other'];
 const DURATION: readonly UsualDuration[] = ['none', '<10', '10-20', '20-30', '30+'];
 const NAME_MAX = 30;
+const YES_NO = ['yes', 'no'] as const;
+const yesNo = (b?: boolean) => (b === undefined ? undefined : b ? 'yes' : 'no');
 
-export default function Onboarding({ onFinish }: { onFinish: (draft: Draft) => void }) {
+export default function Onboarding({ onFinish }: { onFinish: (profile: Profile, routine: Routine) => void }) {
   const [draft, setDraft] = useState<Draft>({ language: 'en', painAreas: [], usualExercise: [] });
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   const order = screenOrder(draft);
   const id = order[step];
   const lang = draft.language ?? 'en';
+  const profile = id === 'plan' ? buildProfile(draft) : null;
 
   useEffect(() => {
     speakKey(QUESTION_KEY[id], lang);
@@ -32,9 +42,9 @@ export default function Onboarding({ onFinish }: { onFinish: (draft: Draft) => v
   function next(patch: Draft = {}) {
     const d = { ...draft, ...patch };
     if (d.activityLevel === 'none') Object.assign(d, { usualExercise: [], usualDuration: 'none' });
+    if (d.screening && !anyScreening(d.screening)) d.doctorCleared = false;
     setDraft(d);
-    if (step + 1 >= screenOrder(d).length) onFinish(d);
-    else setStep(step + 1);
+    setStep(Math.min(step + 1, screenOrder(d).length - 1));
   }
 
   return (
@@ -78,6 +88,26 @@ export default function Onboarding({ onFinish }: { onFinish: (draft: Draft) => v
         <MultiChoice options={USUAL} labelKey="ob.usual" initial={draft.usualExercise ?? []} lang={lang}
           onDone={(usualExercise) => next({ usualExercise })} />
       )}
+      {id === 'fall' && (
+        <Choice options={YES_NO} labelKey="common" value={yesNo(draft.fellPast12m)} lang={lang}
+          onPick={(v) => next({ fellPast12m: v === 'yes' })} />
+      )}
+      {id === 'health' && <HealthCheck initial={draft.screening} lang={lang} onDone={(screening) => next({ screening })} />}
+      {id === 'doctor' && (
+        <Choice options={['cleared', 'not_yet'] as const} labelKey="ob.doctor" lang={lang}
+          value={draft.doctorCleared === undefined ? undefined : draft.doctorCleared ? 'cleared' : 'not_yet'}
+          onPick={(v) => next({ doctorCleared: v === 'cleared' })} />
+      )}
+      {id === 'schedule' && <Schedule initial={draft.schedule} lang={lang} onDone={(schedule) => next({ schedule })} />}
+      {id === 'minutes' && <Minutes draft={draft} lang={lang} onPick={(sessionMinutes) => next({ sessionMinutes })} />}
+      {id === 'contact' && (
+        <Contact initial={draft.emergencyContact} lang={lang} onDone={(emergencyContact) => next({ emergencyContact })} />
+      )}
+      {id === 'consent' && (
+        <button className="btn-primary" onClick={() => next({ cameraConsent: true })}>{t('ob.consent.agree', lang)}</button>
+      )}
+      {id === 'camera' && <CameraSetup lang={lang} onDone={() => next()} />}
+      {id === 'plan' && profile && <PlanReady profile={profile} onDone={(routine) => onFinish(profile, routine)} />}
       {id === 'duration' && <Choice options={DURATION} labelKey="ob.duration" value={draft.usualDuration} lang={lang} onPick={(usualDuration) => next({ usualDuration })} />}
     </main>
   );

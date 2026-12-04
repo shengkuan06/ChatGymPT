@@ -20,3 +20,18 @@ describe('visibleBones', () => {
     }
   });
 });
+
+import { allKeyPointsVisible, KEY_POINTS } from './skeleton';
+
+describe('allKeyPointsVisible (screen 15 green check)', () => {
+  test('true when head, arms, hips, knees and ankles are visible', () => {
+    expect(allKeyPointsVisible(pose(() => 1))).toBe(true);
+  });
+  test('false when any key point (e.g. an ankle) is hidden, or no person', () => {
+    expect(allKeyPointsVisible(pose((i) => (i === 28 ? 0.1 : 1)))).toBe(false);
+    expect(allKeyPointsVisible(null)).toBe(false);
+  });
+  test('includes feet (SPEC §4 #15)', () => {
+    expect(KEY_POINTS).toEqual(expect.arrayContaining([27, 28]));
+  });
+});
