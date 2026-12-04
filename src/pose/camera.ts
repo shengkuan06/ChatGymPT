@@ -17,7 +17,15 @@ export async function openCamera(video: HTMLVideoElement): Promise<MediaStream> 
   video.srcObject = stream;
   video.muted = true;
   video.playsInline = true;
-  await video.play();
+  try {
+    await video.play();
+  } catch (err) {
+    // play() can reject (e.g. aborted by a fast unmount); never leave this camera stream running,
+    // but don't detach a newer stream another mount already put on the same <video>.
+    if (video.srcObject === stream) video.srcObject = null;
+    stopCamera(stream);
+    throw err;
+  }
   return stream;
 }
 
