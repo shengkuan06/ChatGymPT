@@ -1,0 +1,8 @@
+== T-9 recheck 2026-12-05T01:54:49+08:00
+      Tests  14 passed (14)
+   Start at  01:54:52
+   Duration  332ms (import 40%, tests 26%, transform 21%, worker 12%, environment 1%)
+
+exit=0
+nested arrays frozen (info only): true true
+RESULT: all ok

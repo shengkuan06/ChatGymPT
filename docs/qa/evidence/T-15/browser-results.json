@@ -1,0 +1,6 @@
+{"tool":"chrome-devtools MCP, isolated context, http://localhost:5173/ (dev, working tree)","date":"2026-12-05T01:53+08:00",
+ "emptyLoad":{"sessions":[]},
+ "saveState(full synthetic Profile+Routine+1 SessionLog) -> reload -> loadState deep-equal":true,
+ "corrupt values -> loadState":{"garbage":{"sessions":[]},"[1,2]":{"sessions":[]},"{\"profile\":{}}":{"sessions":[]},"null":{"sessions":[]},"{\"sessions\":5}":{"sessions":[]}},
+ "console on garbage":"error: eec.v1 unreadable, starting fresh SyntaxError ...",
+ "reload with eec.v1='garbage'":{"h1":"Elderly Exercise Coach","button":"Start camera","screenshot":"garbage-reload-app-loads.png"}}

@@ -1,0 +1,98 @@
+== npm test (vitest, src/exercises) 2026-12-05T01:52:17+08:00
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  01:52:20
+   Duration  455ms (import 37%, tests 28%, transform 22%, worker 12%, environment 1%)
+
+exit=0
+== tsc on exercises
+(none = ok)
+== qa independent check (SPEC §5 parsed from SPEC.md)
+ok   7 rows in SPEC (7) and LIBRARY (7)
+ok   breathing name "Deep breathing (warm-up / cool-down)"
+ok   breathing position seated
+ok   breathing stresses 
+ok   breathing timed 60s, body none
+ok   arm_raise name "Overhead arm raise"
+ok   arm_raise position seated
+ok   arm_raise stresses shoulder
+ok   arm_raise rest/count/target 0/0.3/0.6
+ok   arm_raise rest < count < target (hysteresis)
+ok   arm_raise reps 6,8,10
+ok   arm_raise repsRange 6,10
+ok   arm_raise secondsPerRep 4
+ok   arm_raise alternating false
+ok   arm_raise needsBaseline false
+ok   arm_raise requiredLandmarks ⊇ metric points [11,12,23,24,15,16]
+ok   arm_raise body upper
+ok   arm_raise visibilityHint arms
+ok   side_raise name "Side arm raise"
+ok   side_raise position seated
+ok   side_raise stresses shoulder
+ok   side_raise rest/count/target 30/70/85
+ok   side_raise rest < count < target (hysteresis)
+ok   side_raise reps 6,8,10
+ok   side_raise repsRange 6,10
+ok   side_raise secondsPerRep 4
+ok   side_raise alternating false
+ok   side_raise needsBaseline false
+ok   side_raise requiredLandmarks ⊇ metric points [11,12,23,24,15,16]
+ok   side_raise body upper
+ok   side_raise visibilityHint arms
+ok   bicep_curl name "Elbow curl (palms up)"
+ok   bicep_curl position seated
+ok   bicep_curl stresses wrist
+ok   bicep_curl rest/count/target 40/100/120
+ok   bicep_curl rest < count < target (hysteresis)
+ok   bicep_curl reps 8,10,12
+ok   bicep_curl repsRange 8,12
+ok   bicep_curl secondsPerRep 3
+ok   bicep_curl alternating false
+ok   bicep_curl needsBaseline false
+ok   bicep_curl requiredLandmarks ⊇ metric points [11,12,13,14,15,16]
+ok   bicep_curl body upper
+ok   bicep_curl visibilityHint arms
+ok   seated_march name "Seated marching"
+ok   seated_march position seated
+ok   seated_march stresses hip
+ok   seated_march rest/count/target 0.05/0.12/0.2
+ok   seated_march rest < count < target (hysteresis)
+ok   seated_march reps 10,14,20
+ok   seated_march repsRange 10,20
+ok   seated_march secondsPerRep 2
+ok   seated_march alternating true
+ok   seated_march needsBaseline true
+ok   seated_march requiredLandmarks ⊇ metric points [11,12,23,24,25,26]
+ok   seated_march body lower
+ok   seated_march visibilityHint legs
+ok   knee_extension name "Seated knee straighten"
+ok   knee_extension position seated
+ok   knee_extension stresses knee
+ok   knee_extension rest/count/target 0.1/0.3/0.5
+ok   knee_extension rest < count < target (hysteresis)
+ok   knee_extension reps 6,8,10
+ok   knee_extension repsRange 6,10
+ok   knee_extension secondsPerRep 4
+ok   knee_extension alternating true
+ok   knee_extension needsBaseline true
+ok   knee_extension requiredLandmarks ⊇ metric points [11,12,23,24,27,28]
+ok   knee_extension body lower
+ok   knee_extension visibilityHint legs
+ok   sit_to_stand name "Sit to stand"
+ok   sit_to_stand position standing
+ok   sit_to_stand stresses knee,hip,back
+ok   sit_to_stand rest/count/target 0.15/0.5/0.7
+ok   sit_to_stand rest < count < target (hysteresis)
+ok   sit_to_stand reps 4,6,8
+ok   sit_to_stand repsRange 4,8
+ok   sit_to_stand secondsPerRep 5
+ok   sit_to_stand alternating false
+ok   sit_to_stand needsBaseline true
+ok   sit_to_stand requiredLandmarks ⊇ metric points [11,12,23,24]
+ok   sit_to_stand body lower
+ok   sit_to_stand visibilityHint legs
+ok   getExercise unknown → undefined
+ok   LIBRARY and entries frozen
+nested arrays frozen (info only): false false
+RESULT: all ok
+exit=0

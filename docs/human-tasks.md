@@ -22,6 +22,7 @@ Agents never fake these. Each line says who it unblocks. Tick when done.
 - [ ] **H-10** Family onboarding timed at under 5 min on the elder's device, and the profile is still there after a reload (F1).
 - [ ] **H-11** Link the family's Telegram for real and confirm that the session summary, a "help" message and a test message arrive within 10s (F6/F7/F8).
 - [ ] **H-12** Staged falls on a mat by a **team member only, never the elder**. Check that a real fall triggers "Are you okay?", a fast sit-down and bending over don't, and that `fall_possible` arrives at ~30s, `fall_no_response` at 3 min and `fall_ok` when "I'm OK" is pressed in between (F9).
+- [ ] **H-17** (added by qa) On the elder's device, tap "Start camera" and press **Block** on Chrome's camera prompt: the screen should say "The camera is blocked…" with a Try again button, not a blank page. Then allow it and check "I can see you ✓" appears with the elder in view. qa could only simulate both (T-5).
 - [ ] **H-13** Optional: record a dev-only landmark JSON (no images) from H-8/H-12 so qa can replay real data in tests (SPEC §14).
 
 ## Android (Should, only if the web app is done)

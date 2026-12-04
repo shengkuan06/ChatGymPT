@@ -1,0 +1,4 @@
+{"tool":"chrome-devtools MCP, isolated context, http://localhost:5173/ (dev, working tree)","date":"2026-12-05T01:54+08:00",
+ "denied (SIMULATED: getUserMedia rejects DOMException NotAllowedError via initScript)":{"alert":"The camera is blocked. Please allow camera access in the browser settings, then try again.","button":"Try again","consoleErrors":0,"screenshot":"camera-denied-simulated.png"},
+ "running (SIMULATED camera: 640x480 canvas.captureStream)":{"getUserMediaConstraints":{"video":{"facingMode":"user","width":{"ideal":640},"height":{"ideal":480}},"audio":false},"video":"visible, 640x480, playing","status":"Please step into view","cdn":"vision_wasm_internal.js/.wasm 200, pose_landmarker_lite.task 200","gpu":"no 'GPU delegate failed' warning; 'Graph successfully started running'","screenshot":"running-synthetic-stream.png"},
+ "not measured":"runtime fps (no readout until T-6); real person detection; real Chrome permission prompt -> HUMAN H-7, H-17"}

@@ -1,0 +1,96 @@
+== vitest src/i18n 2026-12-05T01:55:07+08:00
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  01:55:09
+   Duration  362ms (import 36%, transform 34%, tests 17%, worker 12%, environment 1%)
+
+exit=0
+== npm test (all)
+      Tests  54 passed (54)
+   Start at  01:55:11
+   Duration  441ms (import 37%, transform 24%, tests 23%, worker 15%, environment 1%)
+
+exit=0
+== npm run build
+dist/assets/index-HQpascL5.js          227.80 kB │ gzip: 72.12 kB
+
+[32m✓ built in 286ms[39m
+exit=0
+== qa independent key check
+ok   CONTRACT §6.3 has 14 CueIds
+ok   cue.cant_see_arms present
+ok   cue.cant_see_legs present
+ok   cue.sit_up present
+ok   cue.slow_down present
+ok   cue.move_on present
+ok   cue.range_arm_raise present
+ok   cue.range_side_raise present
+ok   cue.range_bicep_curl present
+ok   cue.range_seated_march present
+ok   cue.range_knee_extension present
+ok   cue.range_sit_to_stand present
+ok   cue.praise_1 present
+ok   cue.praise_2 present
+ok   cue.praise_3 present
+ok   cue.slow_down starts with praise (F5)
+ok   cue.range_arm_raise starts with praise (F5)
+ok   cue.range_side_raise starts with praise (F5)
+ok   cue.range_bicep_curl starts with praise (F5)
+ok   cue.range_seated_march starts with praise (F5)
+ok   cue.range_knee_extension starts with praise (F5)
+ok   cue.range_sit_to_stand starts with praise (F5)
+ok   disclaimer verbatim = SPEC §12
+ok   consent text = SPEC §4 screen 14
+ok   onboarding question ob.welcome.body (SPEC §4)
+ok   onboarding question ob.language.q (SPEC §4)
+ok   onboarding question ob.name.q (SPEC §4)
+ok   onboarding question ob.age.q (SPEC §4)
+ok   onboarding question ob.mobility.q (SPEC §4)
+ok   onboarding question ob.pain.q (SPEC §4)
+ok   onboarding question ob.activity.q (SPEC §4)
+ok   onboarding question ob.usual.q (SPEC §4)
+ok   onboarding question ob.duration.q (SPEC §4)
+ok   onboarding question ob.fall.q (SPEC §4)
+ok   onboarding question ob.health.q (SPEC §4)
+ok   onboarding question ob.doctor.q (SPEC §4)
+ok   onboarding question ob.schedule.q (SPEC §4)
+ok   onboarding question ob.minutes.q (SPEC §4)
+ok   onboarding question ob.contact.q (SPEC §4)
+ok   onboarding question ob.telegram.q (SPEC §4)
+ok   onboarding question ob.consent.q (SPEC §4)
+ok   onboarding question ob.camera.q (SPEC §4)
+ok   onboarding question ob.plan.q (SPEC §4)
+ok   option ob.age.60-69
+ok   option ob.age.70-79
+ok   option ob.age.80+
+ok   option ob.mobility.independent
+ok   option ob.mobility.aid
+ok   option ob.mobility.seated_only
+ok   option ob.pain.neck
+ok   option ob.pain.shoulder
+ok   option ob.pain.back
+ok   option ob.pain.hip
+ok   option ob.pain.knee
+ok   option ob.pain.ankle
+ok   option ob.pain.wrist
+ok   option ob.activity.none
+ok   option ob.activity.1-2
+ok   option ob.activity.3+
+ok   option ob.usual.walking
+ok   option ob.usual.taichi
+ok   option ob.usual.dance
+ok   option ob.usual.stretching
+ok   option ob.usual.gardening
+ok   option ob.usual.swimming
+ok   option ob.usual.other
+ok   option ob.duration.none
+ok   option ob.duration.<10
+ok   option ob.duration.10-20
+ok   option ob.duration.20-30
+ok   option ob.duration.30+
+ok   option ob.health.heartCondition
+ok   option ob.health.chestPain
+ok   option ob.health.dizziness
+ok   option ob.health.recentSurgery
+RESULT: all ok
+exit=0

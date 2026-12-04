@@ -1,0 +1,36 @@
+== 2026-12-05T01:50:14+08:00 HEAD=909aaa7 node=v24.14.1 npm=11.11.0
+== npm ci
+
+added 48 packages, and audited 49 packages in 5s
+
+12 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+exit=0
+== npm run build
+
+> elderly-exercise-coach@0.1.0 build
+> tsc --noEmit && vite build
+
+src/onboarding/store.test.ts(2,49): error TS2307: Cannot find module './store' or its corresponding type declarations.
+src/pose/pose.test.ts(2,33): error TS2307: Cannot find module './camera' or its corresponding type declarations.
+src/pose/pose.test.ts(3,58): error TS2307: Cannot find module './landmarker' or its corresponding type declarations.
+exit=1
+== npm test
+ ❯ src/pose/pose.test.ts:2:1
+      1| import { describe, expect, test } from 'vitest';
+      2| import { cameraErrorKind } from './camera';
+       | ^
+      3| import { shouldProcess, toPose, FRAME_INTERVAL_MS } from './landmarker…
+      4|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  14 passed (14)
+   Start at  01:50:25
+   Duration  556ms (transform 51%, import 23%, worker 17%, tests 9%, environment 1%)
+
+exit=1

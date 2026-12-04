@@ -1,0 +1,1 @@
+{"realVoices":[],"caseRealVoices":{"spoken":[{"text":"Very good!","lang":"en","voice":null,"rate":0.8999999761581421}],"audio":[]},"caseNoEnVoice":{"spoken":[],"audio":["/audio/en/range_arm_raise.mp3"]},"caseEmptyVoiceList":{"spoken":[{"text":"Sit up straight, please.","lang":"en","voice":null,"rate":0.8999999761581421}],"audio":[]},"stopSpeechCallsCancel":true}

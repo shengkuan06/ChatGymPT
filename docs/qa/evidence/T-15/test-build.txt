@@ -1,0 +1,30 @@
+== 2026-12-05T01:52:44+08:00 HEAD=909aaa7 (working tree, uncommitted ui files)
+== vitest store + pose
+
+ RUN  v5.1.2 C:/Users/User/Desktop/Claude Playground/IlmuHackathon
+
+
+ Test Files  2 passed (2)
+      Tests  19 passed (19)
+   Start at  01:52:48
+   Duration  626ms (import 37%, tests 25%, transform 24%, worker 14%, environment 1%)
+
+exit=0
+== npm test (all)
+
+ Test Files  4 passed (4)
+      Tests  33 passed (33)
+   Start at  01:52:51
+   Duration  492ms (import 40%, tests 25%, transform 19%, worker 15%, environment 1%)
+
+exit=0
+== npm run build
+rendering chunks...
+computing gzip size...
+dist/index.html                          0.40 kB │ gzip:  0.27 kB
+dist/assets/index-DH5OA-fO.css           0.81 kB │ gzip:  0.45 kB
+dist/assets/vision_bundle-B2EdvZ-0.js  153.52 kB │ gzip: 45.22 kB
+dist/assets/index-iEYjlpuI.js          223.55 kB │ gzip: 70.40 kB
+
+[32m✓ built in 339ms[39m
+exit=0
