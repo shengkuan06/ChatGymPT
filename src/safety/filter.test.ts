@@ -1,0 +1,122 @@
+import { describe, expect, test } from 'vitest';
+import type { ActivityLevel, AgeBand, BodyArea, Level, Profile } from '../types';
+import { filterExercises } from './filter';
+
+// [SAFETY] SPEC §6 / §14 table tests, §15 F2. Written before the implementation.
+const NO = { heartCondition: false, chestPain: false, dizziness: false, recentSurgery: false };
+const profile = (o: Partial<Profile> = {}): Profile => ({
+  name: 'Ah Ma', language: 'en', ageBand: '70-79', mobility: 'independent', painAreas: [],
+  activityLevel: '1-2', usualExercise: [], usualDuration: '10-20', fellPast12m: false,
+  screening: NO, doctorCleared: false, schedule: { time: '09:00', days: [1, 3, 5] }, sessionMinutes: 10,
+  emergencyContact: { name: 'Mei', relationship: 'daughter', phone: '0123456789' },
+  cameraConsent: true, createdAt: '2026-12-05T09:00:00+08:00', ...o,
+});
+const ids = (p: Profile) => filterExercises(p).allowed.map((e) => e.id).sort();
+const ALL7 = ['arm_raise', 'bicep_curl', 'breathing', 'knee_extension', 'seated_march', 'side_raise', 'sit_to_stand'];
+
+describe('SPEC §14 table', () => {
+  test('healthy independent elder → all 7, not seated-only', () => {
+    const r = filterExercises(profile());
+    expect(ids(profile())).toEqual(ALL7);
+    expect(r.seatedOnly).toBe(false);
+    expect(r.screeningFlag).toBe(false);
+    expect(r.gentle).toBe(false);
+  });
+  test('knee pain removes knee_extension and sit_to_stand', () => {
+    const got = ids(profile({ painAreas: ['knee'] }));
+    expect(got).not.toContain('knee_extension');
+    expect(got).not.toContain('sit_to_stand');
+    expect(got).toEqual(['arm_raise', 'bicep_curl', 'breathing', 'seated_march', 'side_raise']);
+  });
+  test('screening yes without clearance → gentle seated only {breathing, arm_raise, side_raise, bicep_curl}, level 1', () => {
+    const p = profile({ activityLevel: '3+', usualDuration: '30+', screening: { ...NO, heartCondition: true } });
+    const r = filterExercises(p);
+    expect(ids(p)).toEqual(['arm_raise', 'bicep_curl', 'breathing', 'side_raise']);
+    expect(r.screeningFlag).toBe(true);
+    expect(r.seatedOnly).toBe(true);
+    expect(r.level).toBe(1);
+  });
+  test('screening yes WITH doctor clearance → normal rules', () => {
+    const p = profile({ screening: { ...NO, chestPain: true }, doctorCleared: true });
+    expect(filterExercises(p).screeningFlag).toBe(false);
+    expect(ids(p)).toEqual(ALL7);
+  });
+  test('fall in the past 12 months → seated only (no sit_to_stand)', () => {
+    const p = profile({ fellPast12m: true });
+    expect(filterExercises(p).seatedOnly).toBe(true);
+    expect(ids(p)).toEqual(ALL7.filter((id) => id !== 'sit_to_stand'));
+  });
+  test.each(['aid', 'seated_only'] as const)('mobility %s → seated only', (mobility) => {
+    expect(filterExercises(profile({ mobility })).seatedOnly).toBe(true);
+    expect(ids(profile({ mobility }))).not.toContain('sit_to_stand');
+  });
+});
+
+describe('breathing is always allowed', () => {
+  test('every body area in pain + screening + fall still leaves breathing', () => {
+    const all: BodyArea[] = ['neck', 'shoulder', 'back', 'hip', 'knee', 'ankle', 'wrist'];
+    const p = profile({ painAreas: all, fellPast12m: true, mobility: 'seated_only', screening: { ...NO, dizziness: true } });
+    expect(ids(p)).toEqual(['breathing']);
+    expect(filterExercises(p).gentle).toBe(true);
+  });
+});
+
+describe('pain areas', () => {
+  test.each([
+    ['shoulder', ['arm_raise', 'side_raise']],
+    ['wrist', ['bicep_curl']],
+    ['hip', ['seated_march', 'sit_to_stand']],
+    ['back', ['sit_to_stand']],
+  ] as [BodyArea, string[]][])('%s pain removes %j', (area, removed) => {
+    const got = ids(profile({ painAreas: [area] }));
+    for (const id of removed) expect(got).not.toContain(id);
+    expect(got).toHaveLength(7 - removed.length);
+  });
+  test('neck / ankle pain removes nothing in v1 library', () => {
+    expect(ids(profile({ painAreas: ['neck', 'ankle'] }))).toEqual(ALL7);
+  });
+});
+
+describe('gentle flag (< 2 non-breathing left)', () => {
+  test('exactly 1 non-breathing left → gentle', () => {
+    // screening keeps arm/side/bicep; shoulder pain removes arm/side → only bicep_curl
+    const p = profile({ screening: { ...NO, chestPain: true }, painAreas: ['shoulder'] });
+    expect(ids(p)).toEqual(['bicep_curl', 'breathing']);
+    expect(filterExercises(p).gentle).toBe(true);
+  });
+  test('exactly 2 non-breathing left → not gentle', () => {
+    const p = profile({ screening: { ...NO, chestPain: true }, painAreas: ['wrist'] });
+    expect(ids(p)).toEqual(['arm_raise', 'breathing', 'side_raise']);
+    expect(filterExercises(p).gentle).toBe(false);
+  });
+});
+
+describe('level table (SPEC §6 + §6.1)', () => {
+  const table: [ActivityLevel, AgeBand, Level][] = [
+    ['none', '60-69', 1], ['none', '70-79', 1], ['none', '80+', 1],
+    ['1-2', '60-69', 2], ['1-2', '70-79', 2], ['1-2', '80+', 1],
+    ['3+', '60-69', 3], ['3+', '70-79', 3], ['3+', '80+', 2],
+  ];
+  test.each(table)('activity %s × age %s → level %i', (activityLevel, ageBand, want) => {
+    expect(filterExercises(profile({ activityLevel, ageBand, usualDuration: '20-30' })).level).toBe(want);
+  });
+  test.each(['none', '<10'] as const)('usualDuration %s forces level 1', (usualDuration) => {
+    expect(filterExercises(profile({ activityLevel: '3+', ageBand: '60-69', usualDuration })).level).toBe(1);
+  });
+  test('screening flag forces level 1', () => {
+    expect(filterExercises(profile({ activityLevel: '3+', ageBand: '60-69', usualDuration: '30+', screening: { ...NO, recentSurgery: true } })).level).toBe(1);
+  });
+});
+
+describe('output safety', () => {
+  test('allowed is always a subset of the library and in library order', () => {
+    const r = filterExercises(profile({ painAreas: ['knee'] }));
+    expect(r.allowed.map((e) => e.id)).toEqual(['breathing', 'arm_raise', 'side_raise', 'bicep_curl', 'seated_march']);
+  });
+  test('does not mutate the profile', () => {
+    const p = profile({ painAreas: ['knee'] });
+    const copy = structuredClone(p);
+    filterExercises(p);
+    expect(p).toEqual(copy);
+  });
+});
