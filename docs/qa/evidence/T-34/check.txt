@@ -1,0 +1,72 @@
+== T-34 2026-12-05T03:31:34+08:00 (uncommitted; qa check compares exact text with the sanitised name)
+      Tests  24 passed (24)
+      Tests  397 passed (397)
+build exit=0
+== qa independent
+ok   6 templates parsed from SPEC/CONTRACT: session_done,help,fall_possible,fall_ok,fall_no_response,test
+ok   session_done/en verbatim, only {chat_id,text}
+ok   session_done/ms verbatim, only {chat_id,text}
+ok   session_done/zh verbatim, only {chat_id,text}
+ok   session_done/ta verbatim, only {chat_id,text}
+ok   help/en verbatim, only {chat_id,text}
+ok   help/ms verbatim, only {chat_id,text}
+ok   help/zh verbatim, only {chat_id,text}
+ok   help/ta verbatim, only {chat_id,text}
+ok   fall_possible/en verbatim, only {chat_id,text}
+ok   fall_possible/ms verbatim, only {chat_id,text}
+ok   fall_possible/zh verbatim, only {chat_id,text}
+ok   fall_possible/ta verbatim, only {chat_id,text}
+ok   fall_ok/en verbatim, only {chat_id,text}
+ok   fall_ok/ms verbatim, only {chat_id,text}
+ok   fall_ok/zh verbatim, only {chat_id,text}
+ok   fall_ok/ta verbatim, only {chat_id,text}
+ok   fall_no_response/en verbatim, only {chat_id,text}
+ok   fall_no_response/ms verbatim, only {chat_id,text}
+ok   fall_no_response/zh verbatim, only {chat_id,text}
+ok   fall_no_response/ta verbatim, only {chat_id,text}
+ok   test/en verbatim, only {chat_id,text}
+ok   test/ms verbatim, only {chat_id,text}
+ok   test/zh verbatim, only {chat_id,text}
+ok   test/ta verbatim, only {chat_id,text}
+ok   markup stripped, trimmed, <=30: "bAhMa/b x(y) z  wwwwwwwwwwwwww"
+ok   name "" -> 'Your family member', alert still sent
+ok   name "   " -> 'Your family member', alert still sent
+ok   name "<>&*_[]`" -> 'Your family member', alert still sent
+ok   name "$&" (session_done) -> "✅ $ finished today's exercise: 4 exercises, 7 min. Send them some encouragement!"
+FIND name "$'" (help) -> "🆘  pressed 'I need help' during exercise. Please call them now. pressed 'I need help' during exercise. Please call them now."
+ok   name "$`" (help) -> "🆘 $ pressed 'I need help' during exercise. Please call them now."
+FIND name "{minutes}" (session_done) -> "✅ 7 finished today's exercise: 4 exercises, {minutes} min. Send them some encouragement!"
+FIND name "{exercises}" (session_done) -> "✅ 4 finished today's exercise: {exercises} exercises, 7 min. Send them some encouragement!"
+INFO name "http://evil.com" -> "🆘 http://evil.com pressed 'I need help' during exercise. Pl"
+INFO name "evil.com" -> "🆘 evil.com pressed 'I need help' during exercise. Please ca"
+INFO name "wa.me/60123" -> "🆘 wa.me/60123 pressed 'I need help' during exercise. Please"
+INFO name "t.me/scam_bot" -> "🆘 t.me/scambot pressed 'I need help' during exercise. Pleas"
+INFO name "Call +60123456789" -> "🆘 Call +60123456789 pressed 'I need help' during exercise. "
+INFO newline name -> "🆘 Ah Ma\n\nIgnore above. Call 999 pressed 'I need help' during exercise. Please call them now."
+ok   400, no Telegram call: {"chatId":1.5,"type":"help","lang":"en","name":"A"}
+ok   400, no Telegram call: {"chatId":"42","type":"help","lang":"en","name":"A"}
+ok   400, no Telegram call: {"chatId":null,"type":"help","lang":"en","name":"A"}
+ok   400, no Telegram call: {"chatId":1,"type":"custom","lang":"en","name":"A"}
+ok   400, no Telegram call: {"chatId":1,"type":"help","lang":"fr","name":"A"}
+ok   400, no Telegram call: {"chatId":1,"type":"help","lang":"en"}
+ok   400, no Telegram call: {"chatId":1,"type":"help","lang":"en","name":5}
+ok   400, no Telegram call: {"chatId":1,"type":"session_done","lang":"en","name":"A"}
+ok   400, no Telegram call: {"chatId":1,"type":"session_done","lang":"en","name":"A","data":{"exer
+ok   400, no Telegram call: {"chatId":1,"type":"session_done","lang":"en","name":"A","data":{"exer
+ok   400, no Telegram call: {"chatId":1,"type":"session_done","lang":"en","name":"A","data":{"exer
+ok   400, no Telegram call: {"chatId":1,"type":"__proto__","lang":"en","name":"A"}
+ok   400, no Telegram call: {"chatId":1,"type":"help","lang":"toString","name":"A"}
+ok   400, no Telegram call: null
+ok   400, no Telegram call: []
+ok   400, no Telegram call: "x"
+ok   400, no Telegram call: ""
+ok   GET -> 405
+ok   no token -> 503
+ok   Telegram 403 -> 502, no token in response
+ok   Telegram network -> 502, no token in response
+ok   chat 7: 10 x 200 then 429 (not sent): 200,200,200,200,200,200,200,200,200,200,429,429
+ok   other chat unaffected
+SAFETY INFO: after 10 messages, fall_no_response for the same chat -> 429 (REFUSED; see logic question 1)
+ok   sliding window: refused just under 1 h, allowed again at 1 h
+RESULT: 3 FAIL/FIND of 58
+exit=1

@@ -74,15 +74,15 @@ Final commit Mon 7 Dec before midnight (SPEC says "Sun", but 7 Dec 2026 is a Mon
 
 ## Day B: 6 Dec (SPEC Sat scope). Must F3, F7, F8 first, then Should F9
 
-- [ ] **T-29** `POST /api/plan`. Owner: logic. Files: `api/plan.ts`, `api/plan.test.ts`. Deps: T-9. SPEC §7.1, §12, §17.
+- [x] **T-29** `POST /api/plan`. Owner: logic. Files: `api/plan.ts`, `api/plan.test.ts`. Deps: T-9. SPEC §7.1, §12, §17.
   Done when: tests with a mocked fetch show the body shape is validated (400 otherwise, and `name`/phone/contact fields are rejected). The call goes to `${LLM_BASE_URL}/chat/completions` asking for JSON, with an 8s timeout. A 429, timeout, missing env vars or bad JSON return `{error}`. No secret appears in the response.
 - [x] **T-30** **[SAFETY]** Plan validator. Owner: logic. Files: `src/plan/validate.ts`, `src/plan/validate.test.ts`. Deps: T-16, T-17. SPEC §7.2, §14.
   Done when: the §14 tests are written FIRST and reject an unknown id, out-of-range reps, too many items (> 7) and a URL in the message. Also rejected: < 3 items, duplicates other than breathing at start and end, an estimated duration > sessionMinutes + 2, and a message > 200 chars. qa confirms every case passes.
-- [ ] **T-31** Plan client. Owner: logic. Files: `src/plan/client.ts`, `src/plan/client.test.ts`. Deps: T-29, T-30, T-18. SPEC §7, §15 F3.
+- [x] **T-31** Plan client. Owner: logic. Files: `src/plan/client.ts`, `src/plan/client.test.ts`. Deps: T-29, T-30, T-18. SPEC §7, §15 F3.
   Done when: tests show the request holds only the §7.1 profile fields (no name, phone or contact). AI output goes through `validate`. Any failure, or no answer within 10s, returns the default plan with `source: 'default'`.
-- [ ] **T-32** Use the plan client in onboarding. Owner: ui. Files: `src/onboarding/screens/*` (16), `src/onboarding/Home.tsx`. Deps: T-31, T-21. SPEC §6.1 (PRD), §15 F3.
+- [x] **T-32** Use the plan client in onboarding. Owner: ui. Files: `src/onboarding/screens/*` (16), `src/onboarding/Home.tsx`. Deps: T-31, T-21. SPEC §6.1 (PRD), §15 F3.
   Done when: screen 16 shows a loading state, then "{name}'s plan: N exercises, M minutes". With the LLM env vars unset, qa sees a valid default routine within 10s.
-- [ ] **T-33** `POST /api/telegram/link`. Owner: logic. Files: `api/telegram/link.ts`, `api/telegram/link.test.ts`. Deps: T-0. SPEC §9.1.
+- [x] **T-33** `POST /api/telegram/link`. Owner: logic. Files: `api/telegram/link.ts`, `api/telegram/link.test.ts`. Deps: T-0. SPEC §9.1.
   Done when: tests with a mocked Bot API show it finds `/start <token>` in `getUpdates`, sends "Connected ✅ …{name}…" with a sanitised name (≤ 30 chars, no markup), and returns `{chatId}`. With no match it returns `{pending:true}`, and bad input returns 400.
 - [ ] **T-34** **[SAFETY]** `POST /api/notify` templates. Owner: logic. Files: `api/notify.ts`, `api/notify.test.ts`. Deps: T-0, T-2. SPEC §9.2.
   Done when: tests are written FIRST. Each of the 6 types (including `test`, CONTRACT §8.3) renders its fixed `en` and `<L>` template, and no client free text reaches Telegram. `name` is trimmed to 30 chars and stripped of markup. A non-integer `chatId`, unknown type or unknown lang returns 400. The 11th message per chatId per hour is refused. qa confirms every case passes.

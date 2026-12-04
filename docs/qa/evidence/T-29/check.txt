@@ -1,0 +1,61 @@
+== T-29 2026-12-05T03:22:37+08:00 (uncommitted)
+      Tests  32 passed (32)
+      Tests  347 passed (347)
+build exit=1
+== qa independent
+ok   200 returns { routine, message }
+ok   default LLM_BASE_URL + /chat/completions
+ok   POST, bearer key, model, response_format json_object
+ok   request carries an AbortSignal
+ok   LLM_BASE_URL override used
+ok   client-sent allowed name/stresses never reach the LLM (server library data used)
+ok   extra profile key name -> 400, no LLM call
+ok   extra profile key phone -> 400, no LLM call
+ok   extra profile key emergencyContact -> 400, no LLM call
+ok   extra profile key notes -> 400, no LLM call
+ok   extra profile key __proto__x -> 400, no LLM call
+ok   extra top-level key -> 400
+ok   __proto__ key in profile -> 400
+ok   profile.painAreas=["AhMa-60123456789"] -> 400
+ok   profile.usualExercise=["walking","AhMa-60123456789"] -> 400
+ok   profile.language="AhMa-60123456789" -> 400
+ok   profile.level="2" -> 400
+ok   profile.sessionMinutes=7 -> 400
+ok   profile.ageBand="90+" -> 400
+ok   profile.painAreas="knee" -> 400
+ok   missing profile key -> 400
+ok   allowed=[] -> 400
+ok   allowed=[{"id":"arm_raise","name":"Overhead arm  -> 400
+ok   allowed=[{"id":"nope"}] -> 400
+ok   allowed=[{"id":"arm_raise","name":"Overhead arm  -> 400
+ok   allowed=["arm_raise"] -> 400
+ok   allowed=null -> 400
+ok   body "not json" -> 400
+ok   body "" -> 400
+ok   body "null" -> 400
+ok   body "[]" -> 400
+ok   body "{\"profile\":null,\"allowed\":[]}" -> 400
+ok   GET -> 405
+ok   PUT -> 405
+ok   DELETE -> 405
+ok   env [] -> 503 {error}
+ok   env ["LLM_API_KEY"] -> 503 {error}
+ok   env ["LLM_MODEL"] -> 503 {error}
+ok   env ["LLM_API_KEY","LLM_MODEL"] -> 503 {error}
+ok   429 -> 429 {error}, no key/model/upstream body in response (got 429 {"error":"planner rate limited"})
+ok   500 -> 502 {error}, no key/model/upstream body in response (got 502 {"error":"planner error"})
+ok   401 -> 502 {error}, no key/model/upstream body in response (got 502 {"error":"planner error"})
+ok   network error -> 502 {error}, no key/model/upstream body in response (got 502 {"error":"planner unreachable"})
+ok   timeout -> 504 {error}, no key/model/upstream body in response (got 504 {"error":"planner timed out"})
+ok   abort -> 504 {error}, no key/model/upstream body in response (got 504 {"error":"planner timed out"})
+ok   non-JSON upstream -> 502 {error}, no key/model/upstream body in response (got 502 {"error":"planner returned bad JSON"})
+ok   no choices -> 502 {error}, no key/model/upstream body in response (got 502 {"error":"planner returned bad JSON"})
+ok   content not JSON -> 502 {error}, no key/model/upstream body in response (got 502 {"error":"planner returned bad JSON"})
+ok   content missing routine -> 502 {error}, no key/model/upstream body in response (got 502 {"error":"planner returned bad JSON"})
+ok   content message not string -> 502 {error}, no key/model/upstream body in response (got 502 {"error":"planner returned bad JSON"})
+ok   content is array -> 502 {error}, no key/model/upstream body in response (got 502 {"error":"planner returned bad JSON"})
+ok   real hanging upstream -> 504 after 8008 ms (8 s timeout)
+ok   response keeps only routine id/reps + message
+RESULT: all ok (53 checks)
+exit=0
+build re-run 03:23:15 exit=0 (first run exit=1 was transient while ui edited index.html for the CSP)

@@ -1,0 +1,18 @@
+== T-31 2026-12-05T03:25:09+08:00 (uncommitted)
+      Tests  11 passed (11)
+      Tests  358 passed (358)
+build exit=0
+== qa independent
+ok   server accepted every device request (400s: 0 of 12960)
+profiles: 12960; source ai 11340, default 1620 (default = AI plan failed validation, e.g. over the duration cap or <3 items)
+sample request body: {"profile":{"ageBand":"80+","mobility":"seated_only","painAreas":["neck","back","hip","ankle"],"activityLevel":"3+","usualExercise":["walking","taichi","dance","stretching","gardening","swimming","other"],"usualDuration":"30+","level":1,"sessionMinutes":5,"language":"en"},"allowed":[{"id":"breathing","name":"Deep breathing (warm-up / cool-down)","stresses":[],"repsRange":[1,1],"secondsPerRep":0},{"id":"arm_raise","name":"Overhead arm raise","stresses":["shoulder"],"repsRange":[6,10],"secondsPerRep":4},{"id":"side_raise","name":"Side arm raise","stresses":["shoulder"],"repsRange":[6,10],"secondsPerRep":4},{"id":"bicep_curl","name":"Elbow curl (palms up)","stresses":["wrist"],"repsRange":[8,12],"secondsPerRep":3}]}
+ok   503 -> default plan
+ok   429 -> default plan
+ok   non-JSON 200 -> default plan
+ok   network error -> default plan
+ok   AI plan with non-allowed id -> default plan
+ok   hanging server -> default plan after 8003 ms (<= 10 s; 8 s abort fires first)
+ok   fetch that ignores abort -> default at the 10 s deadline (10001 ms)
+ok   stored 15 min + screening yes -> request says 5
+RESULT: all ok (25929 checks)
+exit=0

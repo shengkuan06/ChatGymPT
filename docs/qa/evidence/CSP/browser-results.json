@@ -1,0 +1,6 @@
+{"date":"2026-12-05T03:24+08:00","tree":"working tree (uncommitted), dev server :5173, real MediaPipe model (no detect patch), synthetic canvas camera",
+ "csp":"connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com (index.html and dist/index.html)",
+ "(1) telemetry":"odml.pa.googleapis.com/v1/log blocked after Stop: 1 securitypolicyviolation (connect-src) + console 'Refused to connect'; 0 resource entries for odml",
+ "(2) model":"vision_wasm_internal.js/.wasm from cdn.jsdelivr.net and pose_landmarker_lite.task from storage.googleapis.com loaded; 'Graph successfully started running'; fps 14 steady for 20 s; detection on blank synthetic frames (rep counting is pure JS, unaffected by connect-src; counting verified earlier under T-22)",
+ "(3) HMR":"'[vite] connecting... / connected.' and 15 '[vite] hot updated' messages during the run: websocket not blocked",
+ "(4) other violations":"none (only the odml one)"}
