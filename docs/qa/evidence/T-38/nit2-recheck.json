@@ -1,0 +1,4 @@
+{"date":"2026-12-05T03:50:06+08:00","tree":"working tree (uncommitted), dev, linked chatId 12345, /api/notify mocked with 600 ms delay","suite":"Tests 442 passed (442)","build_exit":0,
+ "502":{"while sending":"screen 'Telling your family…'; log already saved: endedBy help, no alertNotSent","final":"'We couldn't send a message. Please call Mei now.'; exactly 1 new session entry: endedBy help, alertNotSent true"},
+ "200":{"while sending":"same, no flag","final":"'We've let Mei know.'; exactly 1 new entry, no alertNotSent"},
+ "notify calls":"1 per help press (2 total)"}

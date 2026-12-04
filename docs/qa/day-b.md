@@ -25,7 +25,7 @@ Per-task verdicts and details: `docs/qa/day-a.md` (it also holds the Day B task 
 | T-5 / T-22 | Camera stream left running; then the fix stopped the camera from starting in dev | Fixed, re-checked PASS |
 | CSP | MediaPipe's own usage log went to `odml.pa.googleapis.com` | Blocked with a connect-src CSP; model + HMR unaffected |
 
-Open nits (not blocking): the help log's missing finished steps is fixed and re-checked (`T-38/nit1-recheck.json`); `alertNotSent` isn't set when a linked send fails (with lead); dev StrictMode fires duplicate first requests (plan, link poll).
+Open nits (not blocking): the help log's missing finished steps is fixed and re-checked (`T-38/nit1-recheck.json`); `alertNotSent` on a failed linked send is fixed and re-checked (`T-38/nit2-recheck.json`); dev StrictMode fires duplicate first requests (plan, link poll).
 
 ## Not covered here (needs HUMAN or deploy)
 

@@ -134,3 +134,8 @@ Final commit Mon 7 Dec before midnight (SPEC says "Sun", but 7 Dec 2026 is a Mon
   Done when: the extra languages have full keys and templates, and a native speaker has checked them (HUMAN).
 - F12 Telegram daily reminder: **not planned**. It needs server storage and cron, which v1 rules out (SPEC §11, PRD §4).
 - SPEC §6.1 progression prompt ("Ready for +2 reps?"): not in the PRD, so it is held here and not planned unless lead adds it.
+
+## Review follow-ups (5 Dec security review; no CRITICAL/HIGH). Do after F9 is PASS
+- [ ] **T-55** Signed notify links (MEDIUM: anyone who guesses a chatId can send fake alerts). Owner: logic (api/, src/notify) then ui (store the secret). `/api/telegram/link` also returns `linkSig = HMAC-SHA256(chatId, TELEGRAM_BOT_TOKEN)`, and `/api/notify` requires a matching `sig`, otherwise 403. Needs a CONTRACT §7/§8 change from lead first. Done when the tests cover a valid sig, a wrong sig and a missing sig, and qa confirms.
+- [ ] **T-56** Hardening (LOW). Owner: logic. sanitizeName strips `@`, zero-width and bidi characters and applies NFKC before the URL test. `vercel.json` sets security headers (full CSP incl. `object-src 'none'`, `base-uri 'self'`, frame-ancestors, X-Content-Type-Options). Done when tests pass and qa sees the headers on the live URL.
+- Not planned for v1: shared-storage rate limits and an IP limit on `/api/plan` (needs KV; the free-tier Gemini key caps the cost).
