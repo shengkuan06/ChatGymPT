@@ -1,0 +1,19 @@
+== T-18 2026-12-05T03:06:24+08:00 (uncommitted)
+03:04:58 src/plan/defaultPlan.test.ts
+03:05:17 src/plan/defaultPlan.ts
+      Tests  26 passed (26)
+      Tests  263 passed (263)
+[32m✓ built in 309ms[39m
+build exit=0
+== qa independent
+ok   est breathing+arm8+breathing = 172
+ok   est arm8 alone = 172 (+60 +60)
+ok   est [breathing] = 60
+ok   est breathing in middle counts 60, missing end adds 60
+ok   est empty 0, unknown Infinity
+structure checks over 55296 profile x minutes combos
+sessionMinutes 5: estimate 120-360s (2.0-6.0 min); below 5-1 min in 11328/18432 plans
+sessionMinutes 10: estimate 120-476s (2.0-7.9 min); below 10-1 min in 18432/18432 plans
+sessionMinutes 15: estimate 120-476s (2.0-7.9 min); below 15-1 min in 18432/18432 plans
+RESULT: all ok (55301 checks)
+exit=0

@@ -1,0 +1,11 @@
+== T-21 2026-12-05T03:10:09+08:00 (uncommitted)
+      Tests  268 passed (268)
+[32m✓ built in 340ms[39m
+build exit=0
+src/onboarding/screens/PlanReady.tsx:4:import { filterExercises } from '../../safety/filter';
+src/onboarding/screens/PlanReady.tsx:6:import { estimateSeconds } from '../../plan/duration';
+src/onboarding/screens/PlanReady.tsx:7:import { defaultPlan } from '../../plan/defaultPlan';
+src/onboarding/screens/PlanReady.tsx:10:export const planMinutes = (r: Routine) => Math.round(estimateSeconds(r.items) / 60);
+src/onboarding/screens/PlanReady.tsx:12:/** Screen 16: routine from filter → defaultPlan, with {name} filled in on the device. */
+src/onboarding/screens/PlanReady.tsx:15:  const routine = useMemo(() => defaultPlan(filterExercises(profile), profile.sessionMinutes, lang), [profile, lang]);
+ls: cannot access 'src/onboarding/defaultPlanMock*': No such file or directory

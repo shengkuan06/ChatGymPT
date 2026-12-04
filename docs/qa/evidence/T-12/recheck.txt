@@ -1,0 +1,10 @@
+== T-12 sit_up re-check 2026-12-05T03:15:21+08:00
+      Tests  16 passed (16)
+ok   slow_down text starts with praise (F5)
+ok   F5 fuzz: 2289 cues over 200 simulated minutes, smallest gap 5016 ms (>= 5000)
+RESULT: all ok (17 checks)
+ok   sit_to_stand lean 45, no event -> undefined
+ok   sit_to_stand lean 45 + short rep -> range_sit_to_stand
+ok   arm_raise lean 45 -> sit_up
+ok   seated_march lean 21 -> sit_up
+ok   knee_extension lean 21 -> sit_up

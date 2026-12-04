@@ -1,0 +1,7 @@
+{"date":"2026-12-05T03:17+08:00","tree":"working tree (uncommitted), dev (React StrictMode), synthetic canvas camera, clock x10",
+ "run_a":{"after 'Well done!'":"all getUserMedia tracks 'ended' (leak gone)","but":"tracks already 'ended' 0.8 s into breathing"},
+ "run_b":{"breathing +1.5 s":{"tracks":["ended","ended"],"pose-view video":"srcObject null, paused, videoWidth 0","fps":"… fps"},"exercise +1.5 s":{"tracks":["ended","ended"],"video":"no stream","fps":"… fps","error shown":"none (screen shows 'Sit still for a moment', no camera message)"}},
+ "verdict":"REGRESSION: the camera never runs in dev. Leak fixed, but now both mounts lose their stream.",
+ "likely cause (code read)":"catch in openCamera sets video.srcObject = null on the SHARED <video>. StrictMode mount 1's play() is aborted by mount 2's load; mount 1's catch then nulls srcObject, which kills mount 2's stream -> mount 2's play() rejects -> stopped too. Errors are swallowed for the cancelled mount, and mount 2's error isn't surfaced either.",
+ "suggested fix":"in the catch only clear srcObject if it is still this stream: if (video.srcObject === stream) video.srcObject = null; stopCamera(stream); throw e. Test: two overlapping openCamera calls on one <video> -> the second stream stays live.",
+ "I did it disabled after done":"true (nit fixed)"}

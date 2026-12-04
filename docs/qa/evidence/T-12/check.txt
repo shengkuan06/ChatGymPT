@@ -1,0 +1,27 @@
+== T-12 2026-12-05T03:07:20+08:00 (uncommitted)
+03:05:57 src/exercises/cues.test.ts
+03:06:14 src/exercises/cues.ts
+      Tests  13 passed (13)
+      Tests  268 passed (268)
+[32m✓ built in 297ms[39m
+build exit=0
+== qa independent
+ok   priority 1: not visible 2000 ms beats lean + short + fast
+ok   legs exercise -> cant_see_legs
+ok   priority 2: 1999 ms not visible -> lean 25 wins over range/tempo
+ok   lean boundary: 20 none, 20.01 sit_up, null none
+ok   priority 3: short + fast -> range
+ok   priority 4: full range but < 1000 ms -> slow_down
+ok   single good rep -> no cue (praise every 3rd)
+ok   arm_raise: peak at count (< target) -> range_arm_raise, en text starts "Good!"
+ok   side_raise: peak at count (< target) -> range_side_raise, en text starts "Good!"
+ok   bicep_curl: peak at count (< target) -> range_bicep_curl, en text starts "Good!"
+ok   seated_march: peak at count (< target) -> range_seated_march, en text starts "Good!"
+ok   knee_extension: peak at count (< target) -> range_knee_extension, en text starts "Good!"
+ok   sit_to_stand: peak at count (< target) -> range_sit_to_stand, en text starts "Good!"
+ok   slow_down text starts with praise (F5)
+ok   praise rhythm 3:praise_1,6:praise_2,9:praise_3
+ok   F5 fuzz: 2289 cues over 200 simulated minutes, smallest gap 5016 ms (>= 5000)
+ok   input state not mutated
+RESULT: all ok (17 checks)
+exit=0

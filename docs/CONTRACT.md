@@ -171,7 +171,8 @@ export function validatePlan(ai: unknown, allowed: ExerciseDef[], sessionMinutes
 // Returns a Routine with source 'ai' when every rule passes, otherwise null.
 // Rules: ids ∈ allowed; no duplicates except breathing at first and last; 3–7 items;
 // reps ∈ repsRange (breathing: reps === 1); estimateSeconds ≤ (sessionMinutes + 2) × 60;
-// message is a string ≤ 200 chars with no URL (/https?:\/\/|www\.|\.\w{2,}\//i).
+// message is a string ≤ 200 chars with no URL: rejects /https?:\/\/|www\./i and bare domains
+// /\b[a-z0-9-]+\.[a-z]{2,}\b/i (over-matching is safe: it falls back to the default plan).
 ```
 
 ### 4.4 `src/plan/client.ts`

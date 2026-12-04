@@ -1,0 +1,27 @@
+== T-17 follow-up recheck 2026-12-05T03:04:00+08:00
+2d06b2d docs: tick T-11/16/17, qa evidence
+9e61ae5 feat(T-16): safety filter [safety]
+ac01b5d feat(T-17): session length and duration estimate [safety]
+e974980 feat(T-11): rep counter and exerciseDone [safety]
+b18995e docs: tick T-3/4/6/7/14/19, add exerciseDone to contract, qa evidence
+6e8891d feat(T-19,T-6,T-7): onboarding screens 1-7c, stick figure, dev landmark recorder
+?? src/exercises/metrics.test.ts
+?? src/exercises/metrics.ts
+?? src/exercises/testPose.ts
+?? src/exercises/tracker.test.ts
+?? src/exercises/tracker.ts
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/exercises/metrics.test.ts > degenerate input > zero torso → NaN (rep counter ignores it)
+      Tests  1 failed | 113 passed (114)
+src/exercises/repCounter.ts: JavaScript source, Unicode text, UTF-8 text
+ok   ["breathingx1","arm_raisex8","breathingx1"] -> 172 want 172
+ok   ["arm_raisex8"] -> 172 want 172
+ok   ["breathingx1"] -> 120 want 120
+ok   [] -> 0 want 0
+ok   ["xx1"] -> Infinity want Infinity
+ok   ["seated_marchx14","bicep_curlx10"] -> 218 want 218
+ok   breathing + arm_raise 8 + breathing = 172 s
+FAIL seated_march 14 = 48 s
+FAIL sit_to_stand 6 + bicep 10 = 100 s
+info: a plan without breathing items gets no 60+60 s warm-up/cool-down added (172 s for arm_raise 8). CONTRACT §4.1 reading; flag for T-30 validator.
+RESULT: 2 FAIL of 911

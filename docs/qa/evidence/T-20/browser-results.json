@@ -1,0 +1,11 @@
+{"tool":"chrome-devtools MCP, 800x1280 touch, http://localhost:5173/ (dev, working tree, uncommitted)","date":"2026-12-05T02:2x+08:00",
+ "s8":"Have you fallen in the past 12 months? Yes / No",
+ "s9":{"disclaimer_on_top":"This app supports gentle exercise. It is not medical advice. Stop if you feel pain, dizziness or chest discomfort. (= SPEC §12)","nextDisabledAfter3of4":true,"nextEnabledAfter4of4":true},
+ "path_c_all_no":"no 9b, straight to screen 10",
+ "s10":{"defaults":"09:00, all 7 days on","zeroDaysNextDisabled":true,"3days+08:30 Next enabled":true},
+ "path_a_80plus_usual20-30_allNo":{"s11":"5 minutes | 10 minutes (suggested) [pre-selected]","15 hidden":true},
+ "path_b_chestPain_yes_NotYet":{"9b":"Please check with a doctor first. [Doctor has approved light exercise] [Not yet]","s11":"5 minutes (suggested) only"},
+ "path_b2_same_but_cleared (70-79, usual 30+)":{"s11":"5 | 10 | 15 (suggested, pre-selected)"},
+ "path_d_phone":{"abc":"hint 'Please enter a phone number with 7 to 15 digits.', Next disabled","12345":"hint, Next disabled","   ":"Next disabled","+60 12-345 6789":"ok","012-345 6789":"ok","blank name":"Next disabled"},
+ "s12_saves":"Contact.onDone -> next({ emergencyContact }) into the draft; nothing in localStorage yet (persistence is T-21)",
+ "tap_targets":"no button/input under 64 px on screens 8-12"}

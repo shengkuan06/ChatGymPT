@@ -1,0 +1,58 @@
+== T-30 2026-12-05T03:18:35+08:00 (uncommitted)
+(qa saw validate.test.ts red at 03:15:14 before validate.ts was complete)
+      Tests  32 passed (32)
+      Tests  345 passed (345)
+build exit=0
+== qa independent
+ok   baseline good plan accepted, source ai
+ok   F2: knee_extension rejected for knee-pain allowed list
+ok   F2: sit_to_stand rejected for knee-pain allowed list
+ok   weird id "__proto__" rejected
+ok   weird id "constructor" rejected
+ok   weird id "toString" rejected
+ok   weird id "hasOwnProperty" rejected
+ok   weird id "ARM_RAISE" rejected
+ok   weird id " arm_raise" rejected
+ok   weird id "arm_raise " rejected
+ok   weird id "" rejected
+ok   reps Infinity rejected
+ok   reps -Infinity rejected
+ok   reps 0 rejected
+ok   reps 1e+308 rejected
+ok   reps 8.0000001 rejected
+ok   reps true rejected
+ok   reps null rejected
+ok   reps 8 rejected
+ok   reps [object Object] rejected
+ok   breathing reps 2 rejected
+ok   breathing twice at start rejected
+ok   breathing 3 times rejected
+ok   single breathing in the middle accepted (no rule against it)
+ok   duplicate exercise rejected
+ok   < 3 items rejected
+ok   8 items rejected
+ok   duration: 416s plan at 5 min (limit 420 s) -> accepted
+ok   duration: 476s plan at 5 min -> rejected
+ok   message URL rejected: Visit https://x.y
+ok   message URL rejected: HTTP://EVIL.COM
+ok   message URL rejected: go to www.evil
+ok   message URL rejected: see t.me/bot
+ok   message URL rejected: bit.ly/abc
+ok   message URL rejected: evil.com/x
+ok   message 200 ok / 201 rejected
+INFO (CONTRACT regex gap, not a code defect): bare domains without a slash:
+  Visit evil.com today -> ACCEPTED
+  Call me at evil.com -> ACCEPTED
+  wa.me 60123456789 -> ACCEPTED
+  Join tinyurl.com now -> ACCEPTED
+ok   malformed undefined rejected
+ok   malformed 42 rejected
+ok   malformed "str" rejected
+ok   malformed {"routine":"x","message":""} rejected
+ok   malformed {"routine":[{"id":"breathing","reps":1}, rejected
+ok   malformed {"message":"hi"} rejected
+ok   malformed {"routine":[{"id":"breathing","reps":1}, rejected
+ok   extra item keys dropped
+property fuzz: 200,000 random plans, 1472 accepted, every accepted plan satisfied all SPEC §7.2 rules + allowed list
+RESULT: all ok (1516 checks)
+exit=0

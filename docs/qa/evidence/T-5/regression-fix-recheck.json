@@ -1,0 +1,7 @@
+{"date":"2026-12-05T03:21+08:00","tree":"working tree (uncommitted), dev StrictMode, synthetic canvas camera",
+ "camera runs":"during breathing and exercise: 1 stream 'live' attached to .pose-view video (640 wide, playing, readyState 4); StrictMode's first stream 'ended'",
+ "pose loop":"65 detectForVideo calls in 5 s; stick figure drawn on canvas (6147 px)",
+ "fps (real clock)":["… fps","15 fps","14 fps","14 fps","14 fps"],
+ "after Well done":"all tracks 'ended'","after Stop":"live -> ended within 100 ms; 'Rest. If pain continues...' shown",
+ "note":"with qa's sped-up performance.now patch, fps label stayed '…' because PoseView mixes performance.now (windowStart) with the loop's own tMs; harness artifact, not an app defect",
+ "screenshot":"regression-fix-camera-running.png"}

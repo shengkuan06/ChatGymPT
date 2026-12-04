@@ -1,0 +1,63 @@
+== T-10 2026-12-05T03:05:21+08:00 (uncommitted)
+03:03:30 src/exercises/metrics.test.ts
+03:04:09 src/exercises/metrics.ts
+03:03:30 src/exercises/tracker.test.ts
+03:03:55 src/exercises/tracker.ts
+      Tests  22 passed (22)
+      Tests  251 passed (251)
+[32m✓ built in 330ms[39m
+build exit=0
+== qa independent
+ok   arm_raise min over arms (one arm lower): 0.33333333333333326 (want 0.33333333333333337)
+ok   arm_raise hands on lap negative (<= rest 0): -1 (want -1)
+FAIL side_raise both horizontal = 90 (left hip not directly below: check): 93.81407483429035 (want 90)
+ok   side_raise one arm down -> min < rest 30: 1 (want 1)
+FAIL bicep_curl one elbow at 90 -> 90 (max): 82.40535663140855 (want 90)
+ok   bicep_curl straight arms -> 0: 0 (want 0)
+ok   march left knee up 0.06 -> 0.2: 0.20000000000000018 (want 0.2)
+ok   march right 0: 0 (want 0)
+ok   knee_ext right ankle up 0.15 -> 0.5: 0.4999999999999997 (want 0.5)
+ok   knee_ext left 0: 0 (want 0)
+ok   sit_to_stand hip up 0.21 / torso 0.3 = 0.7: 0.6999999999999997 (want 0.7)
+ok   zero torso -> NaN (not Infinity)
+ok   breathing -> no metric
+ok   arm_raise (no baseline needed) counts immediately: counting
+ok   arm_raise 4 reps -> 4, events 4
+ok   hidden 2.5 s -> not_visible, notVisibleMs 2500, reps held 4
+ok   null pose continues notVisibleMs 2600
+ok   seen again -> counting, notVisibleMs 0
+ok   reps while wrist hidden do not count
+ok   march: baseline phase until 1500 ms (t=1452): baseline
+FAIL march: counting after 1500 ms: baseline
+ok   march 5 left + 5 right -> 10 reps, 10 events (spike in baseline ignored)
+ok   sit_to_stand one stand -> 1
+ok   zero-torso frames mid-rep -> no fake rep (0)
+RESULT: 3 FAIL of 24
+exit=1
+== qa independent (rerun after fixing qa's own pose geometry) 2026-12-05T03:05:44+08:00
+ok   arm_raise min over arms (one arm lower): 0.33333333333333326 (want 0.33333333333333337)
+ok   arm_raise hands on lap negative (<= rest 0): -1 (want -1)
+ok   side_raise both arms horizontal, hips under shoulders = 90: 90 (want 90)
+ok   side_raise one arm down -> min < rest 30: 1 (want 1)
+ok   bicep_curl vertical upper arm + horizontal forearm -> 90 (max): 90 (want 90)
+ok   bicep_curl straight arms -> 0: 0 (want 0)
+ok   march left knee up 0.06 -> 0.2: 0.20000000000000018 (want 0.2)
+ok   march right 0: 0 (want 0)
+ok   knee_ext right ankle up 0.15 -> 0.5: 0.4999999999999997 (want 0.5)
+ok   knee_ext left 0: 0 (want 0)
+ok   sit_to_stand hip up 0.21 / torso 0.3 = 0.7: 0.6999999999999997 (want 0.7)
+ok   zero torso -> NaN (not Infinity)
+ok   breathing -> no metric
+ok   arm_raise (no baseline needed) counts immediately: counting
+ok   arm_raise 4 reps -> 4, events 4
+ok   hidden 2.5 s -> not_visible, notVisibleMs 2500, reps held 4
+ok   null pose continues notVisibleMs 2600
+ok   seen again -> counting, notVisibleMs 0
+ok   reps while wrist hidden do not count
+ok   march: baseline phase until 1500 ms (t=1452): baseline
+ok   march: baseline fixed on first frame >= 1500 ms (baseline), counting from the next frame (counting)
+ok   march 5 left + 5 right -> 10 reps, 10 events (spike in baseline ignored)
+ok   sit_to_stand one stand -> 1
+ok   zero-torso frames mid-rep -> no fake rep (0)
+RESULT: all ok (24 checks)
+exit=0

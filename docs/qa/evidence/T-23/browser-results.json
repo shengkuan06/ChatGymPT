@@ -1,0 +1,8 @@
+{"tool":"chrome-devtools MCP, 800x1280, dev, working tree (uncommitted); clock x10; speechSynthesis.speak/cancel and fetch/sendBeacon instrumented; sessions cleared first (profile kept)",
+ "home_before":"Today's exercise: not yet",
+ "stop_button":{"during breathing":"visible in viewport, 88 px, position fixed","during exercise":"visible in viewport, 88 px, position fixed"},
+ "state_at_tap":"Side arm raise 0 of 8 (breathing + arm_raise finished via 8 taps); speech marked as speaking",
+ "within_50ms_of_tap":{"text":"Rest. If pain continues, please see a doctor. | Back to home","speechSynthesis.cancel calls":1,"active camera track":"live -> ended","other track":"still live = the T-5 StrictMode leak (pre-existing, reported)"},
+ "log":{"endedBy":"stopped_pain","results":"breathing + arm_raise only (finished exercises), side_raise not included","endedAt":"set"},
+ "network_after_stop":{"/api/*":"none","other":"https://odml.pa.googleapis.com/v1/log (fetch at 15.4 s) = MediaPipe tasks-vision usage logging, not an alert and not frames"},
+ "home_after":"Today's exercise: not yet"}
