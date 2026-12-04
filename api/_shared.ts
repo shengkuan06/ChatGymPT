@@ -1,3 +1,5 @@
+import { URL_RE } from '../src/plan/validate';
+
 // Shared by api/telegram/link.ts and api/notify.ts. Files starting with "_" are not served as functions by Vercel.
 export type Env = Record<string, string | undefined>;
 
@@ -7,9 +9,16 @@ export const fail = (status: number, error: string) => json(status, { error });
 export const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
 const MAX_NAME = 30;
-/** SPEC §9: strip Telegram/HTML markup characters, trim, max 30 chars. */
+const MAX_DIGITS = 6;
+export const FALLBACK_NAME = 'Your family member';
+
+/** SPEC §9 + lead decision (T-34): strip markup and ':' '/', collapse all whitespace (no line breaks), max 30.
+ *  A name that looks like a link or a phone number (7+ digits) becomes FALLBACK_NAME, so it can't be abused. */
 export function sanitizeName(name: unknown): string {
-  return typeof name === 'string' ? name.replace(/[<>&*_[\]`]/g, '').trim().slice(0, MAX_NAME).trim() : '';
+  if (typeof name !== 'string') return FALLBACK_NAME;
+  const clean = name.replace(/[<>&*_[\]`:/]/g, '').replace(/\s+/g, ' ').trim();
+  if (URL_RE.test(clean) || clean.replace(/\D/g, '').length > MAX_DIGITS) return FALLBACK_NAME;
+  return clean.slice(0, MAX_NAME).trim() || FALLBACK_NAME;
 }
 
 export const telegramUrl = (token: string, method: string) => `https://api.telegram.org/bot${token}/${method}`;

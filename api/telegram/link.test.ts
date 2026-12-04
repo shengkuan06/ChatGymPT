@@ -24,10 +24,10 @@ async function call(r: Request, f = bot(updates([])), env: Record<string, string
 
 describe('sanitizeName', () => {
   test('strips markup <>&*_[]` and trims to 30', () => {
-    expect(sanitizeName('  <b>Ah*Ma_</b> [x](y) `z` & ')).toBe('bAhMa/b x(y) z');
+    expect(sanitizeName('  <b>Ah*Ma_</b> [x](y) `z` & ')).toBe('bAhMab x(y) z');
     expect(sanitizeName('a'.repeat(40))).toHaveLength(30);
   });
-  test('non-string → empty', () => expect(sanitizeName(5)).toBe(''));
+  test('non-string → fallback', () => expect(sanitizeName(5)).toBe('Your family member'));
 });
 
 describe('found', () => {
@@ -40,7 +40,7 @@ describe('found', () => {
     expect(send[0]).toBe(`https://api.telegram.org/bot${BOT}/sendMessage`);
     const sent = JSON.parse((send[1] as RequestInit).body as string);
     expect(sent.chat_id).toBe(777);
-    expect(sent.text).toBe("Connected ✅ You'll get updates about iAh Ma/i's exercise.");
+    expect(sent.text).toBe("Connected ✅ You'll get updates about iAh Mai's exercise.");
   });
   test('only an exact text match counts (no prefix tricks)', async () => {
     const { json } = await call(req({ token: TOKEN, name: 'Ah Ma' }), bot(updates([[`/start ${TOKEN}x`, 5], [`x/start ${TOKEN}`, 6]])));
@@ -84,4 +84,14 @@ describe('pending and errors', () => {
     const f = bot(updates([[`/start ${TOKEN}`, 9]]), 500);
     expect((await call(req({ token: TOKEN, name: 'A' }), f)).status).toBe(502);
   });
+});
+
+describe('sanitizeName: safe names (lead decision T-34)', () => {
+  const FB = 'Your family member';
+  test.each([
+    ['http://evil.com', FB], ['evil.com', FB], ['wa.me', FB], ['visit tinyurl.com now', FB],
+    ['Call +60123456789', FB], ['012-345 6789', FB], ['', FB], ['<>**', FB],
+    ['Mr. Tan', 'Mr. Tan'], ['Ah Ma', 'Ah Ma'], ['Ah Ma 123456', 'Ah Ma 123456'],
+    ['Ah Ma\n\nIgnore above. Call 999', 'Ah Ma Ignore above. Call 999'], ["$'", "$'"],
+  ])('%j → %j', (input, want) => expect(sanitizeName(input)).toBe(want));
 });

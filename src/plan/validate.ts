@@ -8,7 +8,7 @@ const MAX_ITEMS = 7;
 const MAX_MESSAGE = 200;
 const SLACK_MINUTES = 2;
 // CONTRACT regex plus bare domains (evil.com, wa.me): SPEC §7.2 says "no URL". Over-matching only falls back to the default plan.
-const URL_RE = /https?:\/\/|www\.|\.\w{2,}\/|\b[a-z0-9-]+\.[a-z]{2,}\b/i;
+export const URL_RE = /https?:\/\/|www\.|\.\w{2,}\/|\b[a-z0-9-]+\.[a-z]{2,}\b/i;
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
