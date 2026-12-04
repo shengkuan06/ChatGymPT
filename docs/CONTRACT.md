@@ -57,7 +57,7 @@ export interface SessionLog {
   startedAt: string; endedAt?: string;
   results: { exerciseId: string; reps: number; target: number; manualReps: number }[];
   endedBy: EndedBy;
-  alertNotSent?: boolean;             // an alert was due but Telegram wasn't linked
+  alertNotSent?: boolean;             // an alert was due but not delivered (Telegram not linked, or the send failed)
 }
 
 /** One MediaPipe pose landmark. x, y normalised 0..1, y points DOWN. */

@@ -1,0 +1,4 @@
+{"date":"2026-12-05T03:5x+08:00","tree":"working tree (uncommitted), dev, clock x10, notify mocked",
+ "help right after breathing, during arm_raise":{"results":["breathing:1"],"endedBy":"help"},
+ "help during the 1.5 s pause after bicep_curl timed out (screen still showed 'Elbow curl 0 of 10')":{"results":["breathing","arm_raise","bicep_curl"],"endedBy":"help"},
+ "code read":"SessionScreen appends results only in onDone (exercise ended); onNext advances after PAUSE_AFTER_DONE_MS, so an unfinished exercise is never logged"}

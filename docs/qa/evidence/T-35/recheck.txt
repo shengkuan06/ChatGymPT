@@ -1,0 +1,10 @@
+== T-35 re-check after deep-link fix 2026-12-05T03:44:34+08:00 (uncommitted)
+      Tests  20 passed (20)
+      Tests  440 passed (440)
+build exit=0
+FAIL never linked -> null after 119 s (virtual), 42 polls
+RESULT: 1 FAIL of 17
+browser, VITE_TELEGRAM_BOT_USERNAME unset: screen 13 = 'Telegram isn't set up yet. You can connect it later in Settings.' + Skip only; 0 img, 0 t.me links, 0 /api/telegram/link polls in 3.5 s
+browser, unset: Settings > Connect family Telegram = same message + Cancel; 0 img, 0 links, 0 polls in 4 s
+browser, VITE_TELEGRAM_BOT_USERNAME=eec_test_bot (Vite restarted): Open Telegram = https://t.me/eec_test_bot?start=<uuid>, QR alt present, polling starts
+re-run with jitter-tolerant bound: ok   never linked -> null after 118 s (virtual), 41 polls RESULT: all ok (17 checks) 

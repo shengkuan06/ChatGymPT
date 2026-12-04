@@ -86,15 +86,15 @@ Final commit Mon 7 Dec before midnight (SPEC says "Sun", but 7 Dec 2026 is a Mon
   Done when: tests with a mocked Bot API show it finds `/start <token>` in `getUpdates`, sends "Connected ✅ …{name}…" with a sanitised name (≤ 30 chars, no markup), and returns `{chatId}`. With no match it returns `{pending:true}`, and bad input returns 400.
 - [x] **T-34** **[SAFETY]** `POST /api/notify` templates. Owner: logic. Files: `api/notify.ts`, `api/notify.test.ts`. Deps: T-0, T-2. SPEC §9.2.
   Done when: tests are written FIRST. Each of the 6 types (including `test`, CONTRACT §8.3) renders its fixed `en` and `<L>` template, and no client free text reaches Telegram. `name` is trimmed to 30 chars and stripped of markup. A non-integer `chatId`, unknown type or unknown lang returns 400. The 11th message per chatId per hour is refused. qa confirms every case passes.
-- [ ] **T-35** Notify client + QR dependency. Owner: logic. Files: `src/notify/telegram.ts`, `src/notify/telegram.test.ts`, `package.json`, `package-lock.json`. Deps: T-33, T-34. SPEC §9.1, §9.2.
+- [x] **T-35** Notify client + QR dependency. Owner: logic. Files: `src/notify/telegram.ts`, `src/notify/telegram.test.ts`, `package.json`, `package-lock.json`. Deps: T-33, T-34. SPEC §9.1, §9.2.
   Done when: `newLinkToken()` returns `crypto.randomUUID()`, `telegramDeepLink(token)` builds the `t.me/<VITE_TELEGRAM_BOT_USERNAME>?start=<token>` URL, `waitForLink()` polls every 3s for up to 2 min, and `sendNotify(req)` resolves true/false without throwing (CONTRACT §7). Tests use fake timers. A pinned QR library is added for ui.
 - [ ] **T-36** Bot + env vars on Vercel. Owner: HUMAN. Deps: T-1, T-29, T-33, T-34. SPEC §17.
   Done when: all 5 env vars are set in Vercel, the app is redeployed, and `/api/plan` returns a routine on the live URL (qa checks).
-- [ ] **T-37** Screen 13 Telegram link + Settings. Owner: ui. Files: `src/onboarding/screens/*` (13), `src/onboarding/Settings.tsx`. Deps: T-35. SPEC §4, §9.1.
+- [x] **T-37** Screen 13 Telegram link + Settings. Owner: ui. Files: `src/onboarding/screens/*` (13), `src/onboarding/Settings.tsx`. Deps: T-35. SPEC §4, §9.1.
   Done when: a QR code and an "Open Telegram" button appear, with a waiting state and a Skip option. On success `telegramChatId` is saved. Settings can connect it later. qa checks with the API mocked.
-- [ ] **T-38** Session summary + I need help. Owner: ui. Files: `src/session/SessionScreen.tsx`, `src/session/Controls.tsx`. Deps: T-35, T-23. SPEC §8.4, §9.2, §15 F7, F8.
+- [x] **T-38** Session summary + I need help. Owner: ui. Files: `src/session/SessionScreen.tsx`, `src/session/Controls.tsx`. Deps: T-35, T-23. SPEC §8.4, §9.2, §15 F7, F8.
   Done when: completing a session sends `session_done` (exercise count and minutes). "I need help" is always visible, sends `help` immediately, logs `help`, and shows the contact with a `tel:` button. When not linked, the screens still work and `alertNotSent: true` is logged.
-- [ ] **T-39** Day B Must verification. Owner: qa. Files: `docs/qa/day-b.md`. Deps: T-29…T-38.
+- [x] **T-39** Day B Must verification. Owner: qa. Files: `docs/qa/day-b.md`. Deps: T-29…T-38.
   Done when: the report has evidence for F3 (env unset → default plan ≤ 10s), F5 (cue tests), F6 and F8 (Playwright with mocked notify), F7, and a network capture showing `/api/plan` carries no name or phone.
 - [ ] **T-40** Elder session #2 + Telegram check. Owner: HUMAN. Deps: T-36, T-37, T-38. SPEC §15 F7, F8.
   Done when: the family links Telegram, the elder completes the session, and the summary arrives. A test "I need help" arrives within 10s. A native speaker checks the `<L>` cue and template text.

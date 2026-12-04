@@ -1,0 +1,8 @@
+{"date":"2026-12-05T03:4x+08:00","tree":"working tree (uncommitted), dev :5173, /api/notify mocked via window.fetch, synthetic camera, performance.now x10",
+ "(a) session_done":{"linked":"telegramChatId 12345","requests":"exactly one POST /api/notify after Well done","body":{"chatId":12345,"type":"session_done","lang":"en","name":"Ah Ma","data":{"exercises":6,"minutes":1}},"check":"exercises = 6 non-breathing results of 8 items; minutes = round(53 s real elapsed)"},
+ "(b) I need help, linked":{"button":"'🆘 I need help', 88 px, in view, orange rgb(180,83,9), next to Stop, also during breathing","request":"POST type 'help' within 30 ms of tap","screen":"'Help is on the way | We've let Mei know. | 📞 Call Mei | 012-345 6789 | Back to home'","tel":"tel:0123456789, green rgb(27,94,32)","camera":"tracks ended","speech":"cancelled","log":"endedBy 'help'"},
+ "(b') 502 from /api/notify":{"screen":"'We couldn't send a message. Please call Mei now.' + call button","log":"endedBy 'help', alertNotSent not set (SPEC defines the flag only for not linked)"},
+ "(c) not linked":{"requests":"0 /api/* requests","screen":"call button + 'We couldn't send a message. Please call Mei now.'","log":"endedBy 'help', alertNotSent: true"},
+ "(d) Stop / pain":{"requests":"0 /api/* requests","screen":"'Rest. If pain continues, please see a doctor.'","log":"endedBy 'stopped_pain'"},
+ "nits":["help log results is [] although breathing had finished (stopped_pain logs finished steps)","consider alertNotSent: true also when the help send fails (502/network)"],
+ "screenshot":"help-sent.png"}
