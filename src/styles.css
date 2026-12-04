@@ -78,3 +78,9 @@ footer.disclaimer { margin-top: 24px; font-size: 0.9rem; }
 .controls { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 16px; justify-content: center; padding: 16px; background: rgba(255, 255, 255, 0.95); border-top: 3px solid var(--fg); }
 .btn-stop { min-height: 88px; padding: 0 32px; border: 0; border-radius: 20px; background: #b00020; color: #fff; font: inherit; font-size: 1.5rem; font-weight: 800; cursor: pointer; }
 .btn-stop:focus-visible { outline: 6px solid #000; outline-offset: 4px; }
+.qr { width: 280px; height: 280px; image-rendering: pixelated; border: 8px solid #fff; outline: 2px solid var(--fg); }
+a.btn-primary { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; box-sizing: border-box; }
+h2 { font-size: 1.4rem; margin: 0; }
+.btn-help { min-height: 88px; padding: 0 32px; border: 0; border-radius: 20px; background: #b45309; color: #fff; font: inherit; font-size: 1.5rem; font-weight: 800; cursor: pointer; }
+.btn-help:focus-visible, .btn-call:focus-visible { outline: 6px solid #000; outline-offset: 4px; }
+.btn-call { display: inline-flex; align-items: center; justify-content: center; min-height: 120px; width: min(90vw, 480px); border-radius: 28px; background: #1b5e20; color: #fff; font-size: 2rem; font-weight: 800; text-decoration: none; }

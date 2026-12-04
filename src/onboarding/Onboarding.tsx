@@ -5,6 +5,7 @@ import type { ActivityLevel, AgeBand, BodyArea, Lang, Mobility, Profile, Routine
 import { buildProfile } from './profile';
 import CameraSetup from './screens/CameraSetup';
 import { PlanReady } from './screens/PlanReady';
+import { TelegramLink } from './screens/TelegramLink';
 import { anyScreening, QUESTION_KEY, screenOrder, type Draft } from './flow';
 import { Contact } from './screens/Contact';
 import { HealthCheck } from './screens/HealthCheck';
@@ -103,6 +104,10 @@ export default function Onboarding({ onFinish }: { onFinish: (profile: Profile, 
       {id === 'minutes' && <Minutes draft={draft} lang={lang} onPick={(sessionMinutes) => next({ sessionMinutes })} />}
       {id === 'contact' && (
         <Contact initial={draft.emergencyContact} lang={lang} onDone={(emergencyContact) => next({ emergencyContact })} />
+      )}
+      {id === 'telegram' && draft.emergencyContact && (
+        <TelegramLink name={draft.name ?? ''} lang={lang} onSkip={() => next()}
+          onLinked={(telegramChatId) => next({ emergencyContact: { ...draft.emergencyContact!, telegramChatId } })} />
       )}
       {id === 'consent' && (
         <button className="btn-primary" onClick={() => next({ cameraConsent: true })}>{t('ob.consent.agree', lang)}</button>

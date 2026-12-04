@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { buildProfile, doneToday, fillName, localDate, planExercises, planMinutes } from './profile';
+import { buildProfile, doneToday, fillName, localDate, planExercises, planMinutes, withChatId } from './profile';
 import type { SessionLog } from '../types';
 import type { Draft } from './flow';
 
@@ -55,4 +55,12 @@ test('plan summary counts exercises without breathing, minutes from estimateSeco
     message: '', source: 'default' as const, createdAt: '' };
   expect(planExercises(r)).toBe(1);
   expect(planMinutes(r)).toBe(3); // 60 + (8×4 + 20) + 60 = 172 s
+});
+
+test('withChatId returns a new profile with telegramChatId set, original untouched', () => {
+  const p = buildProfile(full, NOW)!;
+  const linked = withChatId(p, 12345);
+  expect(linked.emergencyContact).toEqual({ ...p.emergencyContact, telegramChatId: 12345 });
+  expect(p.emergencyContact.telegramChatId).toBeUndefined();
+  expect(linked).not.toBe(p);
 });

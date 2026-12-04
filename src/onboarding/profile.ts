@@ -30,3 +30,6 @@ export const fillName = (message: string, name: string) => message.replaceAll('{
 /** Exercises shown to the family: breathing is warm-up/cool-down, so it isn't counted. */
 export const planExercises = (r: Routine) => r.items.filter((i) => i.exerciseId !== 'breathing').length;
 export const planMinutes = (r: Routine) => Math.round(estimateSeconds(r.items) / 60);
+
+export const withChatId = (p: Profile, telegramChatId: number): Profile =>
+  ({ ...p, emergencyContact: { ...p.emergencyContact, telegramChatId } });

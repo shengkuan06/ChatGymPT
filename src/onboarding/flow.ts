@@ -3,7 +3,7 @@ import type { Profile } from '../types';
 export type Draft = Partial<Profile>;
 export type ScreenId =
   | 'welcome' | 'language' | 'name' | 'age' | 'mobility' | 'pain' | 'activity' | 'usual' | 'duration'
-  | 'fall' | 'health' | 'doctor' | 'schedule' | 'minutes' | 'contact' | 'consent' | 'camera' | 'plan';
+  | 'fall' | 'health' | 'doctor' | 'schedule' | 'minutes' | 'contact' | 'telegram' | 'consent' | 'camera' | 'plan';
 
 export const QUESTION_KEY: Record<ScreenId, string> = {
   welcome: 'ob.welcome.body',
@@ -21,6 +21,7 @@ export const QUESTION_KEY: Record<ScreenId, string> = {
   schedule: 'ob.schedule.q',
   minutes: 'ob.minutes.q',
   contact: 'ob.contact.q',
+  telegram: 'ob.telegram.q',
   consent: 'ob.consent.q',
   camera: 'ob.camera.q',
   plan: 'ob.plan.q',
@@ -34,8 +35,7 @@ export function screenOrder(d: Draft): ScreenId[] {
   if (d.activityLevel !== 'none') order.push('usual', 'duration');
   order.push('fall', 'health');
   if (anyScreening(d.screening)) order.push('doctor');
-  // shortcut: screen 13 (Telegram) is added in T-37.
-  order.push('schedule', 'minutes', 'contact', 'consent', 'camera', 'plan');
+  order.push('schedule', 'minutes', 'contact', 'telegram', 'consent', 'camera', 'plan');
   return order;
 }
 

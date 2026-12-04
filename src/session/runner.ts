@@ -17,3 +17,14 @@ export function frameStep(run: RunState, out: TrackerOutput, leanDeg: number | n
 export function buildLog(start: Date, end: Date, results: SessionLog['results'], endedBy: EndedBy): SessionLog {
   return { date: localDate(start), startedAt: start.toISOString(), endedAt: end.toISOString(), results, endedBy };
 }
+
+/** session_done data (SPEC §9.2): exercises without breathing, wall-clock minutes (min 1). */
+export function sessionSummary(results: SessionLog['results'], start: Date, end: Date): { exercises: number; minutes: number } {
+  return {
+    exercises: results.filter((r) => r.exerciseId !== 'breathing').length,
+    minutes: Math.max(1, Math.round((end.getTime() - start.getTime()) / 60_000)),
+  };
+}
+
+/** Safe tel: link from a stored phone: digits, plus one leading +. */
+export const telHref = (phone: string) => `tel:${phone.trim().startsWith('+') ? '+' : ''}${phone.replace(/\D/g, '')}`;

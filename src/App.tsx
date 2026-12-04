@@ -2,12 +2,13 @@ import { useState } from 'react';
 import Onboarding from './onboarding/Onboarding';
 import Home from './onboarding/Home';
 import SessionScreen from './session/SessionScreen';
+import Settings from './onboarding/Settings';
 import { loadState, saveState, type StoredState } from './onboarding/store';
 
 export default function App() {
   const [state, setState] = useState<StoredState>(loadState);
   const [saveFailed, setSaveFailed] = useState(false);
-  const [view, setView] = useState<'home' | 'session'>('home');
+  const [view, setView] = useState<'home' | 'session' | 'settings'>('home');
 
   function save(next: StoredState) {
     setState(next);
@@ -30,5 +31,11 @@ export default function App() {
         onSave={(log) => save({ ...state, sessions: [...state.sessions, log] })} />
     );
   }
-  return <Home state={{ ...state, profile, routine }} saveFailed={saveFailed} onStart={() => setView('session')} />;
+  if (view === 'settings') {
+    return <Settings profile={profile} onBack={() => setView('home')} onSave={(p) => save({ ...state, profile: p })} />;
+  }
+  return (
+    <Home state={{ ...state, profile, routine }} saveFailed={saveFailed}
+      onStart={() => setView('session')} onSettings={() => setView('settings')} />
+  );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { buildLog, frameStep, initialRun } from './runner';
+import { buildLog, frameStep, initialRun, sessionSummary, telHref } from './runner';
 import { getExercise } from '../exercises/library';
 import type { TrackerOutput } from '../exercises/tracker';
 
@@ -36,5 +36,25 @@ test('buildLog makes a SessionLog for today', () => {
   expect(buildLog(start, end, [{ exerciseId: 'arm_raise', reps: 8, target: 8, manualReps: 1 }], 'completed')).toEqual({
     date: '2026-12-05', startedAt: start.toISOString(), endedAt: end.toISOString(),
     results: [{ exerciseId: 'arm_raise', reps: 8, target: 8, manualReps: 1 }], endedBy: 'completed',
+  });
+});
+
+describe('sessionSummary (session_done data)', () => {
+  const r = (exerciseId: string) => ({ exerciseId, reps: 1, target: 1, manualReps: 0 });
+  test('counts exercises without breathing; minutes rounded, at least 1', () => {
+    const start = new Date(2026, 11, 5, 9, 0, 0);
+    expect(sessionSummary([r('breathing'), r('arm_raise'), r('side_raise'), r('breathing')], start, new Date(2026, 11, 5, 9, 7, 40)))
+      .toEqual({ exercises: 2, minutes: 8 });
+    expect(sessionSummary([], start, new Date(2026, 11, 5, 9, 0, 10))).toEqual({ exercises: 0, minutes: 1 });
+  });
+});
+
+describe('telHref', () => {
+  test('keeps digits and a leading +', () => {
+    expect(telHref('+60 12-345 6789')).toBe('tel:+60123456789');
+    expect(telHref('012 345 6789')).toBe('tel:0123456789');
+  });
+  test('drops anything that is not a digit or leading +', () => {
+    expect(telHref('01+2<script>3')).toBe('tel:0123');
   });
 });

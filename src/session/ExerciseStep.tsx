@@ -17,11 +17,12 @@ interface Props {
   target: number;
   lang: Lang;
   poseSink: MutableRefObject<(pose: Pose, tMs: number) => void>;
-  onDone: (result: Result) => void;
+  onDone: (result: Result) => void; // called the moment the exercise ends, so Stop/Help during the pause keep it
+  onNext: () => void;               // called after the short pause
 }
 
 /** One routine item: 1.5 s baseline, tracker + cues per frame, "I did it", ends on reps or 2× time (CONTRACT §6.1). */
-export default function ExerciseStep({ def, target, lang, poseSink, onDone }: Props) {
+export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNext }: Props) {
   const tracker = useMemo(() => createTracker(def), [def]);
   const run = useRef(initialRun);
   const [view, setView] = useState(initialRun);
@@ -53,14 +54,15 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone }: Pr
       setFinished(true);
       if (done === 'timeout') speak('move_on', lang);
       const result = { exerciseId: def.id, reps: timed ? 1 : reps, target, manualReps };
-      finishTimer = setTimeout(() => onDone(result), PAUSE_AFTER_DONE_MS);
+      onDone(result);
+      finishTimer = setTimeout(onNext, PAUSE_AFTER_DONE_MS);
     }, TICK_MS);
     return () => {
       clearInterval(tick);
       clearTimeout(finishTimer);
       poseSink.current = () => {};
     };
-    // onDone is read once: SessionScreen keys this component by index and uses functional updates.
+    // onDone/onNext are read once: SessionScreen keys this component by index and uses functional updates.
   }, [def, target, lang, tracker, timed, poseSink]);
 
   function didIt() {

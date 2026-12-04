@@ -5,10 +5,10 @@ import { t } from '../i18n';
 const NO = { heartCondition: false, chestPain: false, dizziness: false, recentSurgery: false };
 
 describe('screenOrder', () => {
-  test('full order (SPEC §4, screens 1–16 without 13)', () => {
+  test('full order (SPEC §4, screens 1–16)', () => {
     expect(screenOrder({ activityLevel: '1-2', screening: { ...NO, dizziness: true } })).toEqual([
       'welcome', 'language', 'name', 'age', 'mobility', 'pain', 'activity', 'usual', 'duration',
-      'fall', 'health', 'doctor', 'schedule', 'minutes', 'contact', 'consent', 'camera', 'plan',
+      'fall', 'health', 'doctor', 'schedule', 'minutes', 'contact', 'telegram', 'consent', 'camera', 'plan',
     ]);
   });
 

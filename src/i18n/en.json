@@ -122,5 +122,22 @@
   "session.go_home": "Back to home",
   "session.stop_pain": "Stop / I feel pain",
   "session.rest": "Rest. If pain continues, please see a doctor.",
-  "ob.plan.loading": "Making your plan…"
+  "ob.plan.loading": "Making your plan…",
+  "common.cancel": "Cancel",
+  "ob.telegram.body": "Family member: scan this code with your phone, or tap Open Telegram, then press Start in Telegram.",
+  "ob.telegram.qr_alt": "QR code to connect Telegram",
+  "ob.telegram.connected": "Connected ✓ Your family will get updates on Telegram.",
+  "ob.telegram.timeout": "We didn't hear from Telegram yet.",
+  "settings.title": "Settings",
+  "settings.telegram_on": "Family Telegram is connected ✓",
+  "settings.telegram_off": "Family Telegram is not connected yet.",
+  "settings.telegram_connect": "Connect family Telegram",
+  "settings.telegram_relink": "Connect a different Telegram",
+  "session.help": "I need help",
+  "help.title": "Help is on the way",
+  "help.sending": "Telling your family…",
+  "help.sent": "We've let {contact} know.",
+  "help.not_sent": "We couldn't send a message. Please call {contact} now.",
+  "help.call": "Call {contact}",
+  "ob.telegram.not_setup": "Telegram isn't set up yet. You can connect it later in Settings."
 }
