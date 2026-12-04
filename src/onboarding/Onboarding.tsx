@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { t } from '../i18n';
 import { speakKey, stopSpeech } from '../session/voice';
 import type { ActivityLevel, AgeBand, BodyArea, Lang, Mobility, Profile, Routine, UsualDuration, UsualExercise } from '../types';
@@ -32,7 +32,8 @@ export default function Onboarding({ onFinish }: { onFinish: (profile: Profile, 
   const order = screenOrder(draft);
   const id = order[step];
   const lang = draft.language ?? 'en';
-  const profile = id === 'plan' ? buildProfile(draft) : null;
+  // Memoised so screen 16 fetches the plan once, not on every render.
+  const profile = useMemo(() => (id === 'plan' ? buildProfile(draft) : null), [id, draft]);
 
   useEffect(() => {
     speakKey(QUESTION_KEY[id], lang);

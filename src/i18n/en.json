@@ -121,5 +121,6 @@
   "session.well_done": "Well done!",
   "session.go_home": "Back to home",
   "session.stop_pain": "Stop / I feel pain",
-  "session.rest": "Rest. If pain continues, please see a doctor."
+  "session.rest": "Rest. If pain continues, please see a doctor.",
+  "ob.plan.loading": "Making your plan…"
 }

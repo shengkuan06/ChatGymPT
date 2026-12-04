@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Blocks MediaPipe's usage-log call (odml.pa.googleapis.com); allows our /api, the WASM CDN and the model. -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com" />
     <title>Elderly Exercise Coach</title>
   </head>
   <body>

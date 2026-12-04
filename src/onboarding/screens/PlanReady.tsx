@@ -1,15 +1,30 @@
-import { useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { t } from '../../i18n';
 import type { Profile, Routine } from '../../types';
 import { filterExercises } from '../../safety/filter';
 import { getExercise } from '../../exercises/library';
 import { defaultPlan } from '../../plan/defaultPlan';
+import { buildRoutine } from '../../plan/client';
 import { fillName, planExercises, planMinutes } from '../profile';
 
-/** Screen 16: routine from filter → defaultPlan, with {name} filled in on the device. */
+/** Screen 16: loading, then the routine from buildRoutine (AI → validate → default), {name} filled in on the device. */
 export function PlanReady({ profile, onDone }: { profile: Profile; onDone: (routine: Routine) => void }) {
   const lang = profile.language;
-  const routine = useMemo(() => defaultPlan(filterExercises(profile), profile.sessionMinutes, lang), [profile, lang]);
+  const [routine, setRoutine] = useState<Routine | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    buildRoutine(profile)
+      .catch((err) => {
+        // CONTRACT says buildRoutine never rejects; this keeps the screen from hanging if it ever does.
+        console.error('buildRoutine rejected', err);
+        return defaultPlan(filterExercises(profile), profile.sessionMinutes, lang);
+      })
+      .then((r) => { if (alive) setRoutine(r); });
+    return () => { alive = false; };
+  }, [profile, lang]);
+
+  if (!routine) return <p className="big" role="status" aria-live="polite">{t('ob.plan.loading', lang)}</p>;
   return (
     <>
       <p className="big">{fillName(routine.message, profile.name)}</p>
