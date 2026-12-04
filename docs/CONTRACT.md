@@ -309,7 +309,9 @@ export interface NotifyRequest {
 export function sendNotify(req: NotifyRequest): Promise<boolean>;
 
 export function newLinkToken(): string;                       // crypto.randomUUID()
-export function telegramDeepLink(token: string): string;      // https://t.me/<VITE_TELEGRAM_BOT_USERNAME>?start=<token>
+/** https://t.me/<VITE_TELEGRAM_BOT_USERNAME>?start=<token>, or null when the username is unset
+ *  (ui then shows "Telegram isn't set up yet" + Skip, never a t.me/undefined link). */
+export function telegramDeepLink(token: string): string | null;
 /** Polls POST /api/telegram/link every 3s for up to 2 min. Resolves chatId, or null on timeout/abort. */
 export function waitForLink(token: string, name: string, signal?: AbortSignal): Promise<number | null>;
 ```

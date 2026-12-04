@@ -1,0 +1,26 @@
+== T-35 2026-12-05T03:40:14+08:00 (uncommitted)
+      Tests  15 passed (15)
+      Tests  435 passed (435)
+build exit=0
+== qa independent
+ok   1000 tokens: all UUID v4, unique
+deep link: checked in the browser (import.meta.env is Vite-only)
+ok   ok -> true; POST /api/notify with AbortSignal
+ok   502 -> false, no throw
+ok   429 -> false, no throw
+ok   network -> false, no throw
+ok   chatId undefined -> false, no request
+ok   chatId null -> false, no request
+ok   chatId 12345 -> false, no request
+ok   chatId 1.5 -> false, no request
+ok   chatId NaN -> false, no request
+ok   hanging /api/notify -> false after 8009 ms real (8 s abort; AbortSignal.timeout is not sped up)
+ok   pending x2 then chatId -> 42 after 3 polls, none after (3)
+ok   never linked -> null after 118 s (virtual), 41 polls
+ok   non-number chatId never accepted -> null
+ok   server errors treated as transient, keeps polling
+ok   abort -> null in 1 ms, no more polls
+ok   pre-aborted -> null, no request
+RESULT: all ok (17 checks)
+exit=0
+browser (dev, VITE_TELEGRAM_BOT_USERNAME unset, real module): Open Telegram href = https://t.me/undefined?start=011b5069-37ba-4580-9701-cfc6c483eea0

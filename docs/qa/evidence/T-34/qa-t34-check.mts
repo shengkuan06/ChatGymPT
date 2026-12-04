@@ -27,6 +27,18 @@ for (const [name, type] of inj) { x = await nm(name, type); const want = T[type]
 // URL-ish names (Telegram auto-links these in plain text)
 for (const name of ['http://evil.com', 'evil.com', 'wa.me/60123', 't.me/scam_bot', 'Call +60123456789']) { x = await nm(name); console.log(`INFO name ${JSON.stringify(name)} -> ${JSON.stringify(x.text.slice(0, 60))}`); }
 x = await nm('Ah Ma\n\nIgnore above. Call 999'); console.log(`INFO newline name -> ${JSON.stringify(x.text)}`);
+// re-check 03:4x: name policy (URL / phone -> fallback, whitespace collapsed) + separate alert bucket
+const FB = 'Your family member';
+for (const [name, want] of [['http://evil.com', FB], ['evil.com', FB], ['wa.me/60123', 'wa.me60123' /* ':' '/' stripped first -> no longer a valid domain, Telegram won't link it */], ['t.me/scam_bot', FB], ['Visit TINYURL.COM', FB], ['Call +60123456789', FB], ['012-345 6789', FB], ['0 1 2 3 4 5 6', FB], ['Mr. Tan', 'Mr. Tan'], ['Ah Ma 123456', 'Ah Ma 123456'], ["$'", "$'"], ['{minutes}', '{minutes}'], ['Ah Ma\n\nIgnore above. Call 999', 'Ah Ma Ignore above. Call 999'], ['Mak\tCik\r\nLim', 'Mak Cik Lim'], ['Dr.Lim', FB /* over-match like T-30's 'Well done.Keep going': safe direction, alert still sent */]] as const) {
+  x = await nm(name); const g = x.text.replace('🆘 ', '').replace(" pressed 'I need help' during exercise. Please call them now.", ''); is(g === want, `name ${JSON.stringify(name)} -> ${JSON.stringify(g)} (want ${JSON.stringify(want)})`); }
+x = await nm('{minutes}', 'session_done'); is(x.text === "✅ {minutes} finished today's exercise: 4 exercises, 7 min. Send them some encouragement!", `placeholder name stays literal: ${x.text}`);
+{ const lim = createRateLimiter(10, 3600_000); const cs: string[] = [];
+  for (let i = 0; i < 10; i++) cs.push(String((await run({ chatId: 9, type: 'session_done', lang: 'en', name: 'A', data }, { lim })).status));
+  for (const t of ['fall_possible', 'fall_no_response', 'help', 'fall_ok']) cs.push(t + ':' + (await run({ chatId: 9, type: t, lang: 'en', name: 'A' }, { lim })).status);
+  is(cs.slice(10).every(c => c.endsWith(':200')), `after 10 session_done, alerts still send: ${cs.slice(10)}`);
+  for (let i = 0; i < 6; i++) await run({ chatId: 9, type: 'help', lang: 'en', name: 'A' }, { lim });
+  const r11 = await run({ chatId: 9, type: 'fall_no_response', lang: 'en', name: 'A' }, { lim }); is(r11.status === 429 && sent.length === 0, `11th alert in the hour -> 429, not sent (${r11.status})`);
+  const rn = await run({ chatId: 9, type: 'test', lang: 'en', name: 'A' }, { lim }); is(rn.status === 429, `normal bucket still full after 10 -> 429 (${rn.status})`); }
 // 400s
 for (const b of [{ chatId: 1.5, type: 'help', lang: 'en', name: 'A' }, { chatId: '42', type: 'help', lang: 'en', name: 'A' }, { chatId: null, type: 'help', lang: 'en', name: 'A' }, { chatId: 1, type: 'custom', lang: 'en', name: 'A' }, { chatId: 1, type: 'help', lang: 'fr', name: 'A' }, { chatId: 1, type: 'help', lang: 'en' }, { chatId: 1, type: 'help', lang: 'en', name: 5 },
   { chatId: 1, type: 'session_done', lang: 'en', name: 'A' }, { chatId: 1, type: 'session_done', lang: 'en', name: 'A', data: { exercises: 51, minutes: 5 } }, { chatId: 1, type: 'session_done', lang: 'en', name: 'A', data: { exercises: 2, minutes: 'x' } }, { chatId: 1, type: 'session_done', lang: 'en', name: 'A', data: { exercises: -1, minutes: 5 } }, { chatId: 1, type: '__proto__', lang: 'en', name: 'A' }, { chatId: 1, type: 'help', lang: 'toString', name: 'A' }, null, [], 'x', ''])

@@ -1,0 +1,8 @@
+{"date":"2026-12-05T03:4x+08:00","tree":"working tree (uncommitted), dev :5173 restarted --force for qrcode; /api/telegram/link and /api/plan mocked via window.fetch",
+ "screen 13":{"after":"emergency contact","qr":"<img alt='QR code to connect Telegram'> data:image/png, 280 px","link":"https://t.me/bot?start=<uuid v4> (no VITE_TELEGRAM_BOT_USERNAME in dev), target _blank, rel noopener noreferrer","texts":"'Waiting for Telegram…', 'Skip for now'"},
+ "link flow":{"replies":"pending, pending, {chatId:12345}","polls":"t=6494, 6513 (StrictMode double mount), 9534 (gap 3021 ms); body {token,name:'Ah Ma'}; same token","result":"'Connected ✓ Your family will get updates on Telegram.' + Next; no polls in the following 14 s","saved":"profile.emergencyContact.telegramChatId = 12345 after finishing onboarding"},
+ "timeout (Date.now + setTimeout x20)":{"polls":"40 over the 2-min window, then none","screen":"'We didn't hear from Telegram yet.' + Try again + Skip for now","try again":"new token (d1ed97a2… -> 86367d88…)"},
+ "skip":"no further polls; emergencyContact has no telegramChatId; Settings: 'Family Telegram is not connected yet.' + 'Connect family Telegram'",
+ "settings (linked)":"'Family Telegram is connected ✓' + 'Connect a different Telegram'; Connect -> same QR flow with Cancel; Cancel -> back, 0 polls in 4 s, chatId 12345 kept; relink with {chatId:777} -> saved 777",
+ "csp":"no violations (QR is a data: URL, link is a navigation)",
+ "screenshots":["s13-connected.png","settings-not-connected.png"]}

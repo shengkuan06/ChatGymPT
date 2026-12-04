@@ -1,0 +1,39 @@
+ok   match -> 200 {chatId}
+ok   getUpdates then sendMessage to that chat
+ok   Connected text: Connected ✅ You'll get updates about Ah Ma's exercise.
+ok   sendMessage sends plain text (no parse_mode)
+ok   name sanitised to "Your family member" (18 chars)
+ok   text "/start 3f2b8c1e-9a4d-4c2e-8b1f-0a1b2c3d4e5fx" -> pending, no sendMessage
+ok   text "x/start 3f2b8c1e-9a4d-4c2e-8b1f-0a1b2c3d4e5f" -> pending, no sendMessage
+ok   text "/start  3f2b8c1e-9a4d-4c2e-8b1f-0a1b2c3d4e5f" -> pending, no sendMessage
+ok   text "/start 3F2B8C1E-9A4D-4C2E-8B1F-0A1B2C3D4E5F" -> pending, no sendMessage
+ok   text "/start" -> pending, no sendMessage
+ok   text "3f2b8c1e-9a4d-4c2e-8b1f-0a1b2c3d4e5f" -> pending, no sendMessage
+ok   text "/start 3f2b8c1e-9a4d-4c2e-8b1f-0a1b2c3d4e5f\n" -> pending, no sendMessage
+ok   no updates -> pending
+ok   chat.id "555" -> pending, nothing sent
+ok   chat.id 5.5 -> pending, nothing sent
+ok   chat.id null -> pending, nothing sent
+ok   chat.id undefined -> pending, nothing sent
+ok   negative (group) chat id accepted as integer
+ok   edited_message / message-less update ignored
+ok   body {"token":"abc","name":"A"} -> 400, no Telegram call
+ok   body {"token":"3f2b8c1e-9a4d-1c2e-8b1f-0a1b2c3d4e5f","n -> 400, no Telegram call
+ok   body {"token":"3f2b8c1e-9a4d-4c2e-8b1f-0a1b2c3d4e5f","n -> 400, no Telegram call
+ok   body {"token":"3f2b8c1e-9a4d-4c2e-8b1f-0a1b2c3d4e5f"} -> 400, no Telegram call
+ok   body {"name":"A"} -> 400, no Telegram call
+ok   body null -> 400, no Telegram call
+ok   body [] -> 400, no Telegram call
+ok   body "not json" -> 400, no Telegram call
+ok   body "" -> 400, no Telegram call
+ok   GET -> 405
+ok   env {} -> 503
+ok   env {"TELEGRAM_BOT_TOKEN":""} -> 503
+ok   getUpdates 401 -> 502, no bot token in response (got 502 {"error":"telegram error"})
+ok   getUpdates network error -> 502, no bot token in response (got 502 {"error":"telegram error"})
+ok   sendMessage 403 (bot blocked) -> 502, no bot token in response (got 502 {"error":"telegram error"})
+ok   sendMessage network error -> 502, no bot token in response (got 502 {"error":"telegram error"})
+ok   getUpdates non-JSON -> 502, no bot token in response (got 502 {"error":"telegram error"})
+ok   result not array -> 502, no bot token in response (got 502 {"error":"telegram error"})
+INFO repeat call after success: second call sent 1 more 'Connected' message(s) (getUpdates has no offset)
+RESULT: all ok (37 checks)
