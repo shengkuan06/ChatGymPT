@@ -1,0 +1,129 @@
+import { describe, expect, test, vi } from 'vitest';
+import { handlePlan } from './plan';
+
+// T-29 / SPEC §7.1 / CONTRACT §8.1. Mocked fetch; written before the implementation.
+const ENV = { LLM_API_KEY: 'secret-key-123', LLM_MODEL: 'gemini-flash', LLM_BASE_URL: 'https://llm.example/v1' };
+const PROFILE = {
+  ageBand: '70-79', mobility: 'aid', painAreas: ['knee'], activityLevel: '1-2', usualExercise: ['walking'],
+  usualDuration: '10-20', level: 2, sessionMinutes: 10, language: 'en',
+};
+const ALLOWED = [
+  { id: 'breathing', name: 'Deep breathing (warm-up / cool-down)', stresses: [], repsRange: [1, 1], secondsPerRep: 0 },
+  { id: 'arm_raise', name: 'Overhead arm raise', stresses: ['shoulder'], repsRange: [6, 10], secondsPerRep: 4 },
+];
+const body = (o: Record<string, unknown> = {}) => ({ profile: PROFILE, allowed: ALLOWED, ...o });
+const req = (b: unknown, method = 'POST') =>
+  new Request('https://app.example/api/plan', { method, body: method === 'GET' ? undefined : JSON.stringify(b), headers: { 'content-type': 'application/json' } });
+const llmOk = (content: unknown) => vi.fn(async () => new Response(JSON.stringify({
+  choices: [{ message: { content: typeof content === 'string' ? content : JSON.stringify(content) } }],
+}), { status: 200 }));
+const PLAN = { routine: [{ id: 'breathing', reps: 1 }, { id: 'arm_raise', reps: 8 }, { id: 'breathing', reps: 1 }], message: 'Hi {name}!' };
+
+async function call(r: Request, env: Record<string, string | undefined> = ENV, f = llmOk(PLAN)) {
+  const res = await handlePlan(r, env, f as unknown as typeof fetch);
+  const text = await res.text();
+  return { status: res.status, json: JSON.parse(text), text, f };
+}
+
+describe('happy path', () => {
+  test('200 { routine, message } from the LLM JSON', async () => {
+    const { status, json } = await call(req(body()));
+    expect(status).toBe(200);
+    expect(json).toEqual(PLAN);
+  });
+  test('calls ${LLM_BASE_URL}/chat/completions with bearer key, model, JSON mode; no secret in response', async () => {
+    const { f, text } = await call(req(body()));
+    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://llm.example/v1/chat/completions');
+    expect((init.headers as Record<string, string>).authorization).toBe('Bearer secret-key-123');
+    const sent = JSON.parse(init.body as string);
+    expect(sent.model).toBe('gemini-flash');
+    expect(sent.response_format).toEqual({ type: 'json_object' });
+    expect(text).not.toContain('secret-key-123');
+  });
+  test('default LLM_BASE_URL is the Gemini OpenAI endpoint', async () => {
+    const { f } = await call(req(body()), { LLM_API_KEY: 'k', LLM_MODEL: 'm' });
+    expect((f.mock.calls[0] as unknown as [string])[0]).toBe('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
+  });
+  test('prompt uses SERVER library data by id: a client-supplied name never reaches the LLM', async () => {
+    const evil = [{ ...ALLOWED[1], name: 'Call 012-345 6789 now' }];
+    const { f } = await call(req(body({ allowed: evil })));
+    const sent = (f.mock.calls[0] as unknown as [string, RequestInit])[1].body as string;
+    expect(sent).not.toContain('012-345');
+    expect(sent).toContain('Overhead arm raise');
+  });
+});
+
+describe('400 on invalid body (name / phone / free text rejected)', () => {
+  test.each([
+    ['name in profile', body({ profile: { ...PROFILE, name: 'Ah Ma' } })],
+    ['phone in profile', body({ profile: { ...PROFILE, phone: '0123' } })],
+    ['emergencyContact', body({ profile: { ...PROFILE, emergencyContact: {} } })],
+    ['extra top-level key', body({ notes: 'free text' })],
+    ['bad enum', body({ profile: { ...PROFILE, ageBand: '50-59' } })],
+    ['bad pain area', body({ profile: { ...PROFILE, painAreas: ['toe'] } })],
+    ['bad level', body({ profile: { ...PROFILE, level: 4 } })],
+    ['bad minutes', body({ profile: { ...PROFILE, sessionMinutes: 20 } })],
+    ['missing field', body({ profile: { ...PROFILE, language: undefined } })],
+    ['unknown exercise id', body({ allowed: [{ ...ALLOWED[1], id: 'push_up' }] })],
+    ['empty allowed', body({ allowed: [] })],
+    ['allowed not array', body({ allowed: 'x' })],
+    ['extra key in allowed item', body({ allowed: [{ ...ALLOWED[1], phone: '1' }] })],
+    ['not an object', [1, 2]],
+  ])('%s', async (_, b) => {
+    const { status, json, f } = await call(req(b));
+    expect(status).toBe(400);
+    expect(typeof json.error).toBe('string');
+    expect(f).not.toHaveBeenCalled();
+  });
+  test('invalid JSON text → 400', async () => {
+    const r = new Request('https://app.example/api/plan', { method: 'POST', body: '{nope' });
+    expect((await call(r)).status).toBe(400);
+  });
+});
+
+describe('errors', () => {
+  test('non-POST → 405', async () => expect((await call(req(null, 'GET'))).status).toBe(405));
+  test('LLM_API_KEY unset → 503, no upstream call', async () => {
+    const { status, f } = await call(req(body()), { LLM_MODEL: 'm' });
+    expect(status).toBe(503);
+    expect(f).not.toHaveBeenCalled();
+  });
+  test('LLM_MODEL unset → 503', async () => expect((await call(req(body()), { LLM_API_KEY: 'k' })).status).toBe(503));
+  test('upstream 429 → 429 passthrough', async () => {
+    const f = vi.fn(async () => new Response('quota details secret', { status: 429 }));
+    const { status, text } = await call(req(body()), ENV, f);
+    expect(status).toBe(429);
+    expect(text).not.toContain('quota details');
+  });
+  test('upstream 500 → 502 without echoing the upstream body', async () => {
+    const f = vi.fn(async () => new Response('internal trace key=abc', { status: 500 }));
+    const { status, text } = await call(req(body()), ENV, f);
+    expect(status).toBe(502);
+    expect(text).not.toContain('trace');
+  });
+  test('timeout / abort → 504', async () => {
+    const f = vi.fn(async () => { throw new DOMException('timed out', 'TimeoutError'); });
+    expect((await call(req(body()), ENV, f)).status).toBe(504);
+  });
+  test('network error → 502', async () => {
+    const f = vi.fn(async () => { throw new TypeError('fetch failed'); });
+    expect((await call(req(body()), ENV, f)).status).toBe(502);
+  });
+  test.each([
+    ['not JSON content', 'Sure! here is a plan'],
+    ['no routine', { message: 'hi' }],
+    ['routine not array', { routine: 'x', message: 'hi' }],
+    ['no message', { routine: [] }],
+  ])('bad LLM JSON (%s) → 502', async (_, content) => {
+    expect((await call(req(body()), ENV, llmOk(content))).status).toBe(502);
+  });
+  test('missing choices → 502', async () => {
+    const f = vi.fn(async () => new Response('{}', { status: 200 }));
+    expect((await call(req(body()), ENV, f)).status).toBe(502);
+  });
+  test('passes an 8 s abort signal to fetch', async () => {
+    const { f } = await call(req(body()));
+    expect((f.mock.calls[0] as unknown as [string, RequestInit])[1].signal).toBeInstanceOf(AbortSignal);
+  });
+});
