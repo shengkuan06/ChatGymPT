@@ -1,0 +1,84 @@
+import { useEffect, useState } from 'react';
+import { t } from '../i18n';
+import { speakKey, stopSpeech } from '../session/voice';
+import type { ActivityLevel, AgeBand, BodyArea, Lang, Mobility, UsualDuration, UsualExercise } from '../types';
+import { QUESTION_KEY, screenOrder, type Draft } from './flow';
+import { Choice } from './screens/Choice';
+import { MultiChoice } from './screens/MultiChoice';
+
+const LANGS: readonly Lang[] = ['en']; // v1 is English only
+const AGES: readonly AgeBand[] = ['60-69', '70-79', '80+'];
+const MOBILITY: readonly Mobility[] = ['independent', 'aid', 'seated_only'];
+// shortcut: text chips instead of a body picture / picture chips (SPEC §4 #6, #7b); swap in images if time allows.
+const BODY: readonly BodyArea[] = ['neck', 'shoulder', 'back', 'hip', 'knee', 'ankle', 'wrist'];
+const ACTIVITY: readonly ActivityLevel[] = ['none', '1-2', '3+'];
+const USUAL: readonly UsualExercise[] = ['walking', 'taichi', 'dance', 'stretching', 'gardening', 'swimming', 'other'];
+const DURATION: readonly UsualDuration[] = ['none', '<10', '10-20', '20-30', '30+'];
+const NAME_MAX = 30;
+
+export default function Onboarding({ onFinish }: { onFinish: (draft: Draft) => void }) {
+  const [draft, setDraft] = useState<Draft>({ language: 'en', painAreas: [], usualExercise: [] });
+  const [step, setStep] = useState(0);
+  const [name, setName] = useState('');
+  const order = screenOrder(draft);
+  const id = order[step];
+  const lang = draft.language ?? 'en';
+
+  useEffect(() => {
+    speakKey(QUESTION_KEY[id], lang);
+    return stopSpeech;
+  }, [id, lang]);
+
+  function next(patch: Draft = {}) {
+    const d = { ...draft, ...patch };
+    if (d.activityLevel === 'none') Object.assign(d, { usualExercise: [], usualDuration: 'none' });
+    setDraft(d);
+    if (step + 1 >= screenOrder(d).length) onFinish(d);
+    else setStep(step + 1);
+  }
+
+  return (
+    <main className="app onboarding">
+      <nav className="ob-top">
+        {step > 0 && (
+          <button className="btn-back" onClick={() => setStep(step - 1)}>← {t('common.back', lang)}</button>
+        )}
+        <ol className="dots" aria-label={`Step ${step + 1} of ${order.length}`}>
+          {order.map((s, i) => <li key={s} className={i === step ? 'on' : i < step ? 'done' : ''} />)}
+        </ol>
+      </nav>
+
+      <h1>{id === 'welcome' ? t('ob.welcome.title', lang) : t(QUESTION_KEY[id], lang)}</h1>
+
+      {id === 'welcome' && (
+        <>
+          <p className="big">{t('ob.welcome.body', lang)}</p>
+          <button className="btn-primary" onClick={() => next()}>{t('common.next', lang)}</button>
+        </>
+      )}
+      {id === 'language' && (
+        <Choice options={LANGS} labelKey="ob.language" value={draft.language} lang={lang} onPick={(language) => next({ language })} />
+      )}
+      {id === 'name' && (
+        <form className="name-form" onSubmit={(e) => { e.preventDefault(); if (name.trim()) next({ name: name.trim() }); }}>
+          <label htmlFor="ob-name" className="sr-only">{t('ob.name.q', lang)}</label>
+          <input id="ob-name" className="text-input" value={name} maxLength={NAME_MAX} autoComplete="off"
+            onChange={(e) => setName(e.target.value)} />
+          <button className="btn-primary" disabled={!name.trim()}>{t('common.next', lang)}</button>
+        </form>
+      )}
+      {id === 'age' && <Choice options={AGES} labelKey="ob.age" value={draft.ageBand} lang={lang} onPick={(ageBand) => next({ ageBand })} />}
+      {id === 'mobility' && <Choice options={MOBILITY} labelKey="ob.mobility" value={draft.mobility} lang={lang} onPick={(mobility) => next({ mobility })} />}
+      {id === 'pain' && (
+        <MultiChoice options={BODY} labelKey="ob.pain" initial={draft.painAreas ?? []} noneKey="ob.pain.none" lang={lang}
+          onDone={(painAreas) => next({ painAreas })} />
+      )}
+      {id === 'activity' && <Choice options={ACTIVITY} labelKey="ob.activity" value={draft.activityLevel} lang={lang} onPick={(activityLevel) => next({ activityLevel })} />}
+      {id === 'usual' && (
+        <MultiChoice options={USUAL} labelKey="ob.usual" initial={draft.usualExercise ?? []} lang={lang}
+          onDone={(usualExercise) => next({ usualExercise })} />
+      )}
+      {id === 'duration' && <Choice options={DURATION} labelKey="ob.duration" value={draft.usualDuration} lang={lang} onPick={(usualDuration) => next({ usualDuration })} />}
+    </main>
+  );
+}
