@@ -1,0 +1,1 @@
+{"note":"getVoices stubbed to [] forever (device with no TTS voices)","immediately":{"audio":0,"spoken":0},"after1300ms":{"audio":[{"src":"/audio/en/praise_1.mp3","ms":1005}],"spoken":[]},"stopAt300msDuringWait":{"audio":[],"spoken":[]}}

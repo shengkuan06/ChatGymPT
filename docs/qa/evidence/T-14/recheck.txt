@@ -1,1 +1,9 @@
 == recheck 2026-12-05T01:59:15+08:00
+      Tests  9 passed (9)
+   Start at  01:59:18
+   Duration  566ms (import 33%, tests 27%, transform 27%, worker 12%, environment 1%)
+
+exit=0
+      Tests  63 passed (63)
+[32m✓ built in 339ms[39m
+build exit=0

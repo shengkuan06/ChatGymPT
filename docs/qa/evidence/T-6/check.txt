@@ -1,0 +1,10 @@
+== 2026-12-05T02:05:04+08:00
+      Tests  3 passed (3)
+      Tests  111 passed (111)
+[32m✓ built in 299ms[39m
+build exit=0
+== grep fps in dist
+dist/assets/index-INCM2BiA.js:25, forcing frame rates higher than 125 fps is not supported`):re=0<e?Math.floor(1e
+== grep import.meta.env.DEV / PoseView fps in src
+src/session/PoseView.tsx:20:  const [fps, setFps] = useState(0);
+src/session/PoseView.tsx:66:      {import.meta.env.DEV && <span className="fps">{fps} fps</span>}

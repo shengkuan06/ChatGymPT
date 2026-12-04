@@ -1,0 +1,1 @@
+{"note":"real Chrome, no stubs on getVoices: list was 0 at call time, then voiceschanged loaded 6 voices (3 en-US Microsoft) -> spoke via speechSynthesis. Second call ran with voices already loaded, so it spoke synchronously before stopSpeech (stop-during-wait covered by the stubbed run instead)."}

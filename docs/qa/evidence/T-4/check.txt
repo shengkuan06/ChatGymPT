@@ -1,0 +1,45 @@
+== 2026-12-05T02:01:04+08:00 working tree
+      Tests  26 passed (26)
+   Start at  02:01:06
+   Duration  573ms (import 40%, transform 22%, tests 20%, worker 16%, environment 1%)
+
+exit=0
+      Tests  93 passed (93)
+src/exercises/repCounter.test.ts(3,86): error TS2307: Cannot find module './repCounter' or its corresponding type declarations.
+build exit=1
+== qa independent
+ok   dist 3-4-5: 0.5 (want 0.5)
+ok   mid.x: 0.4 (want 0.4)
+ok   mid.y: 0.5 (want 0.5)
+ok   angle 90: 90 (want 90)
+ok   angle straight 180: 180 (want 180)
+ok   angle 60 (equilateral): 60.00000000000001 (want 60)
+ok   angle 0 (same ray): 0 (want 0)
+ok   zero-length arm -> 0 not NaN: 0 (want 0)
+ok   all points equal -> not NaN
+ok   bicep metric 180-angle = 90: 90 (want 90)
+ok   torso upright 0.3: 0.3 (want 0.3)
+ok   torso 3-4-5 tilted 0.5: 0.5 (want 0.5)
+ok   lean upright 0: 0 (want 0)
+ok   lean right 45: 45.00000000000001 (want 45)
+ok   lean left 45 (symmetric): 45 (want 45)
+ok   lying 90 (fall C2 >= 60): 90 (want 90)
+ok   lean exactly 20 (sit_up boundary): 20.00000000000001 (want 20)
+ok   visible: 0.5 counts
+ok   visible: 0.49 fails
+ok   visible: missing index false
+ok   visible: custom min 0.4
+ok   EMA first frame passes through: 0.3 (want 0.3)
+ok   first frame is a copy
+ok   EMA y = 0.4 new + 0.6 prev: 0.34 (want 0.34)
+ok   EMA x unchanged: 0.4 (want 0.4)
+ok   visibility passes through (not smoothed): 0.2 (want 0.2)
+ok   EMA 3rd frame chains on smoothed prev: 0.36400000000000005 (want 0.36400000000000005)
+ok   inputs not mutated
+ok   push(null) -> null
+ok   after null: fresh start: 0.4 (want 0.4)
+ok   after reset(): fresh start: 0.3 (want 0.3)
+ok   alpha=1 -> raw: 0.4 (want 0.4)
+ok   converges to new value: 0.3999997156971198 (want 0.4)
+RESULT: all ok
+exit=0

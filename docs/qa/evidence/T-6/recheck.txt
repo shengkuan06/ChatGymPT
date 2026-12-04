@@ -1,0 +1,6 @@
+== T-6 recheck 2026-12-05T02:07:53+08:00
+      Tests  114 passed (114)
+[32m✓ built in 316ms[39m
+build exit=0
+dist/assets/index-D4aWqdxu.js:ng frame rates higher than 125 fps is not supported`):
+browser: label samples ["… fps","15 fps","14 fps"]; label 8px from the visual right edge, 569px from the left -> top-right

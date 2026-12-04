@@ -13,25 +13,25 @@ Final commit Mon 7 Dec before midnight (SPEC says "Sun", but 7 Dec 2026 is a Mon
 
 ## Day A: 5 Dec (SPEC Thu night + Fri scope, do now)
 
-- [ ] **T-0** Scaffold. Owner: logic. Files: `package.json`, `package-lock.json`, `vite.config.ts`, `tsconfig*.json`, `vercel.json`, `.env.example`, `.gitignore`, `src/types.ts` (CONTRACT §1, logic), plus the scaffold's first `index.html`, `src/main.tsx` and `src/App.tsx` (ui owns these three after this commit). Deps: none. SPEC §2, §13, §17.
+- [x] **T-0** Scaffold. Owner: logic. Files: `package.json`, `package-lock.json`, `vite.config.ts`, `tsconfig*.json`, `vercel.json`, `.env.example`, `.gitignore`, `src/types.ts` (CONTRACT §1, logic), plus the scaffold's first `index.html`, `src/main.tsx` and `src/App.tsx` (ui owns these three after this commit). Deps: none. SPEC §2, §13, §17.
   Done when: Vite + React + TS + Vitest are installed with exact pinned versions, including `@mediapipe/tasks-vision`. `npm ci && npm run build && npm test` exit 0 (one placeholder test). `.env.example` lists `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `TELEGRAM_BOT_TOKEN` and `VITE_TELEGRAM_BOT_USERNAME` with no values. `.env` is git-ignored. The work is committed, and logic has messaged ui.
 - [ ] **T-1** Keys and accounts. Owner: HUMAN. Deps: none. SPEC §17.
   Done when: a Gemini API key, a Telegram bot token and username (from @BotFather), and a Vercel login are ready. Keep them off chat and out of git.
 - [x] **T-2** Confirm the elder's facts (language = English; device details still pending). Owner: HUMAN. Deps: none. PRD §11.
   Done when: lead has the elder's main language `<L>`, the device model and Chrome version, and confirmation that they can sit unaided.
-- [ ] **T-3** Geometry helpers. Owner: logic. Files: `src/pose/geometry.ts`, `src/pose/geometry.test.ts`. Deps: T-0. SPEC §5, §8.1, §8.3, §14.
+- [x] **T-3** Geometry helpers. Owner: logic. Files: `src/pose/geometry.ts`, `src/pose/geometry.test.ts`. Deps: T-0. SPEC §5, §8.1, §8.3, §14.
   Done when: `npm test` passes known-triangle tests for the angle at a joint (°), distance, midpoint, `torso` length (mid-shoulder to mid-hip), torso angle from vertical, and `visible(landmarks, indices)` with `visibility ≥ 0.5`.
-- [ ] **T-4** EMA smoothing. Owner: logic. Files: `src/pose/smooth.ts`, `src/pose/smooth.test.ts`. Deps: T-0. SPEC §8.1.
+- [x] **T-4** EMA smoothing. Owner: logic. Files: `src/pose/smooth.ts`, `src/pose/smooth.test.ts`. Deps: T-0. SPEC §8.1.
   Done when: tests show `s = 0.4·new + 0.6·prev` per coordinate, the first frame passes through unchanged, and `reset()` after the person is lost starts fresh.
-- [ ] **T-5** Camera and PoseLandmarker. Owner: ui. Files: `src/pose/camera.ts`, `src/pose/landmarker.ts`. Deps: T-0. SPEC §2, §8.1.
+- [x] **T-5** Camera and PoseLandmarker. Owner: ui. Files: `src/pose/camera.ts`, `src/pose/landmarker.ts`. Deps: T-0. SPEC §2, §8.1.
   Done when: the front camera opens at 640×480, and the lite model runs in `VIDEO` mode on the GPU delegate at ~15 fps (slow frames are skipped). `npm run build` passes. With the camera denied, the app shows a message instead of crashing (qa takes a Playwright screenshot).
-- [ ] **T-6** Stick figure and FPS readout. Owner: ui. Files: `src/session/PoseView.tsx`. Deps: T-3, T-4, T-5. SPEC §8.1.
+- [x] **T-6** Stick figure and FPS readout. Owner: ui. Files: `src/session/PoseView.tsx`. Deps: T-3, T-4, T-5. SPEC §8.1.
   Done when: smoothed landmarks are drawn as a stick figure on a canvas over the mirrored video, and an fps number is visible in dev builds only.
-- [ ] **T-7** Dev-only landmark recorder. Owner: ui. Files: `src/session/LandmarkRecorder.tsx`. Deps: T-6. SPEC §14.
+- [x] **T-7** Dev-only landmark recorder. Owner: ui. Files: `src/session/LandmarkRecorder.tsx`. Deps: T-6. SPEC §14.
   Done when: in `npm run dev`, a button downloads the session's landmark JSON (no images). The button is absent from `npm run build` output (qa greps `dist/`).
 - [ ] **T-8** Measure FPS on the elder's device. Owner: HUMAN. Deps: T-6, deployed or LAN URL. SPEC §15 F4, PRD §10.
   Done when: the fps on the elder's tablet is written down (target ≥ 12) and sent to lead.
-- [ ] **T-9** Exercise library data. Owner: logic. Files: `src/exercises/library.ts`, `src/exercises/library.test.ts`. Deps: T-0. SPEC §5, §7.1.
+- [x] **T-9** Exercise library data. Owner: logic. Files: `src/exercises/library.ts`, `src/exercises/library.test.ts`. Deps: T-0. SPEC §5, §7.1.
   Done when: the 7 entries match the SPEC §5 table (id, name, position, stresses, rest/count/target, L1/L2/L3 reps, `repsRange`, `secondsPerRep`, required landmark indices, alternating flag). A test asserts every threshold against the table.
 - [ ] **T-10** Per-frame metrics and baseline. Owner: logic. Files: `src/exercises/metrics.ts`, `src/exercises/tracker.ts`, `src/exercises/metrics.test.ts`, `src/exercises/tracker.test.ts`. Deps: T-3, T-9, T-11. SPEC §5.
   Done when: synthetic landmark tests cover each metric formula in §5 (y points down, values divided by torso), per-leg values for the alternating exercises, and the baseline as the median over the first 1.5s. `createTracker(def)` (CONTRACT §6.2) adds the visibility gate (`notVisibleMs`) and one rep counter per leg for alternating exercises.
@@ -39,11 +39,11 @@ Final commit Mon 7 Dec before midnight (SPEC says "Sun", but 7 Dec 2026 is a Mon
   Done when: the §14 tests are written FIRST: clean reps count, jitter around the threshold never double-counts, and partial reps (peak < count) don't count. Then the pure state machine passes them: REST→ACTIVE at `count`, ACTIVE→REST at `rest` emits `RepEvent{peak,durationMs}`, one counter per leg for alternating exercises, manual reps tracked separately, and "done" fires at the plan's reps or after 2× expected time. qa confirms every case passes.
 - [ ] **T-12** Cue engine. Owner: logic. Files: `src/exercises/cues.ts`, `src/exercises/cues.test.ts`. Deps: T-3, T-11. SPEC §8.3, §8.1, §14.
   Done when: tests show at most 1 cue per 5s cooldown, and priority safety (not visible for 2s) > form (lean > 20°) > range (peak < target) > tempo (< 1000 ms) > praise (every 3rd good rep). Range and tempo cues carry a praise prefix. Output is cue IDs only; the text lives in ui's i18n.
-- [ ] **T-13** i18n strings. Owner: ui. Files: `src/i18n/en.json`, `src/i18n/<L>.json`, `src/i18n/index.ts`. Deps: T-0, T-2 (mock cue IDs from CONTRACT until T-12). SPEC §4, §8.3, §12.
+- [x] **T-13** i18n strings. Owner: ui. Files: `src/i18n/en.json`, `src/i18n/<L>.json`, `src/i18n/index.ts`. Deps: T-0, T-2 (mock cue IDs from CONTRACT until T-12). SPEC §4, §8.3, §12.
   Done when: every cue ID, onboarding question and the disclaimer has `en` and `<L>` text. A missing key falls back to `en` (a build-time check or a console error in dev).
-- [ ] **T-14** Voice output. Owner: ui. Files: `src/session/voice.ts`. Deps: T-13. SPEC §2, §8.3.
+- [x] **T-14** Voice output. Owner: ui. Files: `src/session/voice.ts`. Deps: T-13. SPEC §2, §8.3.
   Done when: `speak(cueId, lang)` uses `speechSynthesis` when a voice for `lang` exists, and otherwise plays `/audio/<lang>/<cueId>.mp3`. The onboarding question read-aloud uses it too.
-- [ ] **T-15** Local store `eec.v1`. Owner: ui. Files: `src/onboarding/store.ts`. Deps: T-0. SPEC §3.
+- [x] **T-15** Local store `eec.v1`. Owner: ui. Files: `src/onboarding/store.ts`. Deps: T-0. SPEC §3.
   Done when: Profile, Routine and SessionLog[] are saved to and read from `localStorage['eec.v1']` with CONTRACT types, and data survives a reload (qa checks in Playwright).
 - [ ] **T-16** **[SAFETY]** Safety filter. Owner: logic. Files: `src/safety/filter.ts`, `src/safety/filter.test.ts`. Deps: T-9. SPEC §6, §14, §15 F2.
   Done when: the §14 table tests are written FIRST: knee pain removes `knee_extension` and `sit_to_stand`; screening "yes" without clearance gives gentle seated only {breathing, arm_raise, side_raise, bicep_curl} at level 1; a fall in the past 12 months gives seated only; `breathing` is always allowed; the level table covers every activity × ageBand. Fewer than 2 non-breathing exercises sets the "kept very gentle" flag. qa confirms every case passes.
@@ -51,7 +51,7 @@ Final commit Mon 7 Dec before midnight (SPEC says "Sun", but 7 Dec 2026 is a Mon
   Done when: the §14 table tests are written FIRST: usual 20–30 + 80+ → 10 (capped); usual 30+ + screening yes → 5; 0 days a week + usual 30+ → 5; options never exceed the cap; usual `none`/`<10` forces level 1. Then `estimateSeconds(items)` in `src/plan/duration.ts` = 60 + Σ(reps × secondsPerRep + 20) + 60 is tested. qa confirms every case passes.
 - [ ] **T-18** Default plan. Owner: logic. Files: `src/plan/defaultPlan.ts`, `src/plan/defaultPlan.test.ts`. Deps: T-16, T-17. SPEC §7.3, §6.
   Done when: tests show breathing → upper body → lower body → breathing, drawn only from `allowed`, with reps at the level's value, fitting `sessionMinutes` ±1 min. The message comes from a fixed `en`/`<L>` template, and the gentle message is used when fewer than 2 non-breathing exercises are allowed.
-- [ ] **T-19** Onboarding shell + screens 1–7c. Owner: ui. Files: `src/onboarding/Onboarding.tsx`, `src/onboarding/screens/*` (screens 1–7c), `src/styles.css`. Deps: T-13, T-14, T-15. SPEC §4.
+- [x] **T-19** Onboarding shell + screens 1–7c. Owner: ui. Files: `src/onboarding/Onboarding.tsx`, `src/onboarding/screens/*` (screens 1–7c), `src/styles.css`. Deps: T-13, T-14, T-15. SPEC §4.
   Done when: there is one question per screen, tap targets are ≥ 64px, progress dots and a back button work, and each question is read aloud. Screen 2 shows only the v1 languages. 7b and 7c are skipped when 7 = 0. qa takes Playwright screenshots of each screen.
 - [ ] **T-20** Onboarding screens 8–12. Owner: ui. Files: `src/onboarding/screens/*` (8, 9, 9b, 10, 11, 12). Deps: T-19, T-17. SPEC §4, §6.1, §12.
   Done when: screen 9 shows the disclaimer, and 9b appears only when a screening answer is "yes". Screen 11 pre-selects `min(suggested, cap)` and hides options above the cap (from `sessionLength`). Screen 12 saves name, relationship and phone. qa checks the 80+ / screening-yes paths in Playwright.

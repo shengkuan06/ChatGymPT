@@ -220,6 +220,13 @@ export const initialRepState: RepCounterState;
 export function stepRepCounter(
   s: RepCounterState, metric: number, tMs: number, th: { rest: number; count: number },
 ): { state: RepCounterState; event?: RepEvent };
+
+/** SPEC §8.2 end rule, called by ui each frame. 'reps' when reps + manualReps ≥ targetReps;
+ *  'timeout' when elapsedMs ≥ 2 × targetReps × secondsPerRep × 1000 ("Let's move on").
+ *  Breathing: 'reps' once elapsedMs ≥ timedSeconds × 1000, never 'timeout'. */
+export function exerciseDone(o: {
+  reps: number; manualReps: number; targetReps: number; elapsedMs: number; def: ExerciseDef;
+}): 'reps' | 'timeout' | null;
 ```
 
 ### 6.2 `src/exercises/tracker.ts` (metric + baseline + visibility gate + alternating legs)

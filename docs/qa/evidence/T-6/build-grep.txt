@@ -1,0 +1,9 @@
+== 2026-12-05T02:06:26+08:00
+      Tests  3 passed (3)
+      Tests  114 passed (114)
+[32m✓ built in 439ms[39m
+build exit=0
+== dist grep (want nothing)
+grep exit=1 (1 = not found)
+== dist grep fps readout (want only React's string)
+dist/assets/index-Dy2NKfFh.js:ng frame rates higher than 125 fps is not supported`):

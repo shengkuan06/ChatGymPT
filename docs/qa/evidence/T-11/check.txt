@@ -1,0 +1,65 @@
+== 2026-12-05T02:04:25+08:00 working tree (uncommitted)
+== tests-first evidence: logic reports red-before-green; file mtimes:
+02:01:10 src/exercises/repCounter.test.ts
+02:01:23 src/exercises/repCounter.ts
+(my 02:01 build log showed repCounter.test.ts present with ./repCounter missing = red phase observed by qa)
+      Tests  14 passed (14)
+   Start at  02:04:27
+   Duration  309ms (import 41%, transform 29%, tests 18%, worker 11%)
+
+exit=0
+      Tests  111 passed (111)
+[32m✓ built in 255ms[39m
+build exit=0
+== qa adversarial
+ok   arm_raise: 5 clean reps -> 5
+ok   arm_raise: events carry peak >= target and durationMs > 0
+ok   arm_raise: 60-frame jitter around count +-45% of hysteresis -> 1 (want 1)
+ok   arm_raise: jitter around rest after a rep -> 1 (want 1)
+ok   arm_raise: 10 partial reps (peak just < count) -> 0
+ok   arm_raise: exactly count then exactly rest -> 1
+ok   arm_raise: held at top 200 frames -> 0 reps, ACTIVE
+ok   side_raise: 5 clean reps -> 5
+ok   side_raise: events carry peak >= target and durationMs > 0
+ok   side_raise: 60-frame jitter around count +-45% of hysteresis -> 1 (want 1)
+ok   side_raise: jitter around rest after a rep -> 1 (want 1)
+ok   side_raise: 10 partial reps (peak just < count) -> 0
+ok   side_raise: exactly count then exactly rest -> 1
+ok   side_raise: held at top 200 frames -> 0 reps, ACTIVE
+ok   bicep_curl: 5 clean reps -> 5
+ok   bicep_curl: events carry peak >= target and durationMs > 0
+ok   bicep_curl: 60-frame jitter around count +-45% of hysteresis -> 1 (want 1)
+ok   bicep_curl: jitter around rest after a rep -> 1 (want 1)
+ok   bicep_curl: 10 partial reps (peak just < count) -> 0
+ok   bicep_curl: exactly count then exactly rest -> 1
+ok   bicep_curl: held at top 200 frames -> 0 reps, ACTIVE
+ok   seated_march: 5 clean reps -> 5
+ok   seated_march: events carry peak >= target and durationMs > 0
+ok   seated_march: 60-frame jitter around count +-45% of hysteresis -> 1 (want 1)
+ok   seated_march: jitter around rest after a rep -> 1 (want 1)
+ok   seated_march: 10 partial reps (peak just < count) -> 0
+ok   seated_march: exactly count then exactly rest -> 1
+ok   seated_march: held at top 200 frames -> 0 reps, ACTIVE
+ok   knee_extension: 5 clean reps -> 5
+ok   knee_extension: events carry peak >= target and durationMs > 0
+ok   knee_extension: 60-frame jitter around count +-45% of hysteresis -> 1 (want 1)
+ok   knee_extension: jitter around rest after a rep -> 1 (want 1)
+ok   knee_extension: 10 partial reps (peak just < count) -> 0
+ok   knee_extension: exactly count then exactly rest -> 1
+ok   knee_extension: held at top 200 frames -> 0 reps, ACTIVE
+ok   sit_to_stand: 5 clean reps -> 5
+ok   sit_to_stand: events carry peak >= target and durationMs > 0
+ok   sit_to_stand: 60-frame jitter around count +-45% of hysteresis -> 1 (want 1)
+ok   sit_to_stand: jitter around rest after a rep -> 1 (want 1)
+ok   sit_to_stand: 10 partial reps (peak just < count) -> 0
+ok   sit_to_stand: exactly count then exactly rest -> 1
+ok   sit_to_stand: held at top 200 frames -> 0 reps, ACTIVE
+ok   NaN frames mid-rep ignored -> 1
+ok   only NaN -> 0, REST
+ok   input state not mutated
+ok   initialRepState frozen
+ok   duration 300 ms (want 300), peak 0.6
+ok   fast 200 ms rep counts (tempo cue only)
+ok   seated_march alternating legs sum -> 4 (want 4: L,R,both)
+RESULT: all ok
+exit=0

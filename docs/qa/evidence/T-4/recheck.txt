@@ -1,0 +1,4 @@
+== T-4 recheck 2026-12-05T02:04:32+08:00
+      Tests  7 passed (7)
+RESULT: all ok
+mutating output throws: true next frame ok: 0.2
