@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { buildReminders } from './reminders';
+import { buildReminders, reminderStatus } from './reminders';
 
 describe('buildReminders', () => {
   test('one weekly notification per day, Sunday=0 maps to Capacitor weekday 1', () => {
@@ -17,4 +17,13 @@ describe('buildReminders', () => {
     expect(buildReminders({ time: 'abc', days: [1] }, 'en')).toEqual([]);
     expect(buildReminders({ time: '08:00', days: [] }, 'en')).toEqual([]);
   });
+});
+
+describe('reminderStatus', () => {
+  test('granted with reminders is scheduled', () => expect(reminderStatus('granted', 2)).toBe('scheduled'));
+  test('denied or prompt-declined is denied', () => {
+    expect(reminderStatus('denied', 2)).toBe('denied');
+    expect(reminderStatus('prompt', 2)).toBe('denied');
+  });
+  test('nothing to schedule is skipped even if denied', () => expect(reminderStatus('denied', 0)).toBe('skipped'));
 });

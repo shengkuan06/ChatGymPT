@@ -1,19 +1,28 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Onboarding from './onboarding/Onboarding';
 import Home from './onboarding/Home';
 import SessionScreen from './session/SessionScreen';
 import Settings from './onboarding/Settings';
 import { upsertLog } from './session/runner';
 import { scheduleReminders } from './onboarding/reminders';
+import type { Profile } from './types';
 import { loadState, saveState, type StoredState } from './onboarding/store';
 
 export default function App() {
   const [state, setState] = useState<StoredState>(loadState);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [remindersOff, setRemindersOff] = useState(false);
   const [view, setView] = useState<'home' | 'session' | 'settings'>('home');
 
+  function applyReminders(p: Profile) {
+    void scheduleReminders(p).then((r) => setRemindersOff(r === 'denied'));
+  }
+
+  // Once at start so reminders survive a reinstall or update.
+  useEffect(() => { if (state.profile) applyReminders(state.profile); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   function save(next: StoredState) {
-    if (next.profile && next.profile !== state.profile) void scheduleReminders(next.profile);
+    if (next.profile && next.profile !== state.profile) applyReminders(next.profile);
     setState(next);
     try {
       saveState(next);
@@ -38,7 +47,7 @@ export default function App() {
     return <Settings profile={profile} onBack={() => setView('home')} onSave={(p) => save({ ...state, profile: p })} />;
   }
   return (
-    <Home state={{ ...state, profile, routine }} saveFailed={saveFailed}
+    <Home state={{ ...state, profile, routine }} saveFailed={saveFailed} remindersOff={remindersOff}
       onStart={() => setView('session')} onSettings={() => setView('settings')} />
   );
 }

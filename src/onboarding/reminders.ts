@@ -17,16 +17,27 @@ export function buildReminders(schedule: Profile['schedule'], lang: Profile['lan
   }));
 }
 
-/** Replaces all our reminders with the profile's schedule. Does nothing on the web; never throws. */
-export async function scheduleReminders(profile: Profile): Promise<void> {
-  if (!Capacitor.isNativePlatform()) return;
+export type ReminderStatus = 'scheduled' | 'denied' | 'skipped';
+
+/** Pure decision: nothing to schedule is 'skipped'; otherwise permission decides. */
+export function reminderStatus(permission: string, count: number): ReminderStatus {
+  if (count === 0) return 'skipped';
+  return permission === 'granted' ? 'scheduled' : 'denied';
+}
+
+/** Replaces all our reminders with the profile's schedule. Does nothing on the web ('skipped'); never throws. */
+export async function scheduleReminders(profile: Profile): Promise<ReminderStatus> {
+  if (!Capacitor.isNativePlatform()) return 'skipped';
   try {
     await LocalNotifications.cancel({ notifications: Array.from({ length: 7 }, (_, d) => ({ id: BASE_ID + d })) });
     const notifications = buildReminders(profile.schedule, profile.language);
-    if (notifications.length === 0) return;
-    const perm = await LocalNotifications.requestPermissions();
-    if (perm.display === 'granted') await LocalNotifications.schedule({ notifications });
+    if (notifications.length === 0) return 'skipped';
+    const { display } = await LocalNotifications.requestPermissions();
+    const status = reminderStatus(display, notifications.length);
+    if (status === 'scheduled') await LocalNotifications.schedule({ notifications });
+    return status;
   } catch (err) {
     console.error('scheduleReminders failed', err);
+    return 'skipped';
   }
 }
