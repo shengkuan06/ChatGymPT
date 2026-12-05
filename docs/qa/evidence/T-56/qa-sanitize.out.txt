@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 C:/Users/User/Desktop/Claude Playground/IlmuHackathon
+
+ ❯ docs/qa/evidence/T-56/qa-sanitize.check.test.ts (30 tests | 2 failed) 39ms
+   ❯ QA sanitizeName (30)
+     × rejects "ｈｔｔｐｓ：／／ｅｖｉｌ" 16ms
+     × rejects "evil。com" 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  docs/qa/evidence/T-56/qa-sanitize.check.test.ts > QA sanitizeName > rejects "ｈｔｔｐｓ：／／ｅｖｉｌ"
+AssertionError: expected 'httpsevil' to be 'Your family member' // Object.is equality
+
+Expected: "Your family member"
+Received: "httpsevil"
+
+ ❯ docs/qa/evidence/T-56/qa-sanitize.check.test.ts:8:78
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  docs/qa/evidence/T-56/qa-sanitize.check.test.ts > QA sanitizeName > rejects "evil。com"
+AssertionError: expected 'evil。com' to be 'Your family member' // Object.is equality
+
+Expected: "Your family member"
+Received: "evil。com"
+
+ ❯ docs/qa/evidence/T-56/qa-sanitize.check.test.ts:8:78
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 28 passed (30)
+   Start at  11:13:56
+   Duration  556ms (transform 60%, tests 18%, import 17%, worker 5%)
+
