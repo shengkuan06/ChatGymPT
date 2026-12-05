@@ -6,7 +6,7 @@ import { ExerciseIcon, Icon } from '../ui/Icons';
 import { WeekRow } from '../ui/WeekRow';
 
 /** Elder's home: one big Start button, today's status, footer disclaimer. */
-export default function Home({ state, saveFailed, remindersOff = false, onStart, onSettings }: { state: Required<Omit<StoredState, 'sessions'>> & StoredState; saveFailed: boolean; remindersOff?: boolean; onStart: () => void; onSettings: () => void }) {
+export default function Home({ state, saveFailed, remindersOff = false, onStart, onSettings, onStreak }: { state: Required<Omit<StoredState, 'sessions'>> & StoredState; saveFailed: boolean; remindersOff?: boolean; onStart: () => void; onSettings: () => void; onStreak?: () => void }) {
   const { profile, routine, sessions } = state;
   const lang = profile.language;
   const done = doneToday(sessions);
@@ -37,6 +37,7 @@ export default function Home({ state, saveFailed, remindersOff = false, onStart,
       </article>
 
       <WeekRow sessions={sessions} lang={lang} />
+      {onStreak && <button className="pill-btn" onClick={onStreak}><Icon name="check" /><span>{t('home.week_label', lang)}</span></button>}
 
       <footer className="disclaimer">{t('disclaimer', lang)}</footer>
     </main>

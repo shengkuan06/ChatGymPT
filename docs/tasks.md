@@ -128,7 +128,7 @@ Final commit Mon 7 Dec before midnight (SPEC says "Sun", but 7 Dec 2026 is a Mon
 
 ## Only if everything else PASS (Could)
 
-- [ ] **T-53** F11 Weekly streak screen. Owner: ui. Files: `src/onboarding/Streak.tsx`. Deps: T-15. PRD §7.
+- [x] **T-53** F11 Weekly streak screen. Owner: ui. Files: `src/onboarding/Streak.tsx`. Deps: T-15. PRD §7.
   Done when: home links to a screen showing the days exercised this week from `sessions`.
 - [ ] **T-54** F13 More languages. Owner: ui (`src/i18n/*.json`) + logic (`api/notify.ts` templates), as two separate commits. Deps: T-13, T-34. PRD §7.
   Done when: the extra languages have full keys and templates, and a native speaker has checked them (HUMAN).

@@ -3,6 +3,7 @@ import Onboarding from './onboarding/Onboarding';
 import Home from './onboarding/Home';
 import SessionScreen from './session/SessionScreen';
 import Settings from './onboarding/Settings';
+import Streak from './onboarding/Streak';
 import { upsertLog } from './session/runner';
 import { scheduleReminders } from './onboarding/reminders';
 import type { Profile } from './types';
@@ -12,7 +13,7 @@ export default function App() {
   const [state, setState] = useState<StoredState>(loadState);
   const [saveFailed, setSaveFailed] = useState(false);
   const [remindersOff, setRemindersOff] = useState(false);
-  const [view, setView] = useState<'home' | 'session' | 'settings'>('home');
+  const [view, setView] = useState<'home' | 'session' | 'settings' | 'streak'>('home');
 
   function applyReminders(p: Profile) {
     void scheduleReminders(p).then((r) => setRemindersOff(r === 'denied'));
@@ -43,11 +44,14 @@ export default function App() {
         onSave={(log) => save({ ...state, sessions: upsertLog(state.sessions, log) })} />
     );
   }
+  if (view === 'streak') {
+    return <Streak sessions={state.sessions} lang={profile.language} onBack={() => setView('home')} />;
+  }
   if (view === 'settings') {
     return <Settings profile={profile} onBack={() => setView('home')} onSave={(p) => save({ ...state, profile: p })} />;
   }
   return (
     <Home state={{ ...state, profile, routine }} saveFailed={saveFailed} remindersOff={remindersOff}
-      onStart={() => setView('session')} onSettings={() => setView('settings')} />
+      onStart={() => setView('session')} onSettings={() => setView('settings')} onStreak={() => setView('streak')} />
   );
 }
