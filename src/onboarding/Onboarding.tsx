@@ -27,7 +27,7 @@ const NAME_MAX = 30;
 const YES_NO = ['yes', 'no'] as const;
 const yesNo = (b?: boolean) => (b === undefined ? undefined : b ? 'yes' : 'no');
 
-export default function Onboarding({ onFinish }: { onFinish: (profile: Profile, routine: Routine) => void }) {
+export default function Onboarding({ onFinish, onCancel }: { onFinish: (profile: Profile, routine: Routine) => void; onCancel?: () => void }) {
   const [draft, setDraft] = useState<Draft>({ language: 'en', painAreas: [], usualExercise: [] });
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
@@ -56,6 +56,9 @@ export default function Onboarding({ onFinish }: { onFinish: (profile: Profile, 
       <nav className="ob-top">
         {step > 0 && (
           <button className="btn-back" onClick={() => setStep(step - 1)}><span className="flip"><Icon name="arrow" size={28} /></span><span>{t('common.back', lang)}</span></button>
+        )}
+        {step === 0 && onCancel && (
+          <button className="btn-back" onClick={onCancel}><span className="flip"><Icon name="arrow" size={28} /></span><span>{t('people.back', lang)}</span></button>
         )}
         <ol className="dots" aria-label={`Step ${pos} of ${total}`}>
           {Array.from({ length: total }, (_, i) => <li key={i} className={i + 1 === pos ? 'on' : i + 1 < pos ? 'done' : ''} />)}
