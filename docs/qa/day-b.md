@@ -69,3 +69,4 @@ Findings:
 - Live Gemini call and the Vercel function shape (`export default { fetch }`): T-36 live check.
 - Real Telegram delivery time for help (< 10 s) and the summary: T-40 / H-11.
 - Real camera, real reps, real speech on the elder's tablet: H-7, H-8, H-17.
+| N-1 Onboarding progress dots | **PASS** | commit 5027bb9 | browser walks on dev | `aria-label` "Step n of 16" and 16 dots on every screen, never jumps. 1–2 days + screening Yes: 7, 7b=7, 7c=7, fall 8, health 9, doctor 9. 0 days + all No: 7 → 8 → 9 → … → plan 16 of 16 (no 7b/7c). Trade-off: dots do not advance on conditional screens. Not walked: step after doctor screen. |

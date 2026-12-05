@@ -28,7 +28,7 @@ No FAIL found in code at this HEAD. Open items, none blocking an acceptance verd
 
 | ID | Item | Owner | Note |
 |---|---|---|---|
-| N-1 | Progress dots say "of 18" on steps 1-7 and "of 16" from step 8 | ui | Known since T-19; cosmetic. |
+| N-1 | Progress dots say "of 18" on steps 1-7 and "of 16" from step 8 | ui | **Resolved, PASS** (5027bb9, verified by qa). |
 | N-2 | Dev-only: first spoken question repeats at t=0 and `getUserMedia` opens twice (StrictMode) | ui | Dev only; not in the production build. |
 | N-3 | Legacy devices with a chat id but no signature must reconnect Telegram | lead | By design (T-55); Settings says "not connected". |
 | N-4 | 3-minute fall screen has no exit except reload | ui | SPEC says it stays on the call button; confirm intent. |

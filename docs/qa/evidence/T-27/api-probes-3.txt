@@ -1,0 +1,10 @@
+favicon.svg HTTP 200 image/svg+xml
+== notify valid shape ==
+{"error":"telegram not configured"}
+HTTP 503
+{"error":"planner unreachable"}
+plan retry 1 HTTP 502 0.327289s
+{"error":"planner unreachable"}
+plan retry 2 HTTP 502 0.303932s
+{"error":"planner unreachable"}
+plan retry 3 HTTP 502 0.326130s

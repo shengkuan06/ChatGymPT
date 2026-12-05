@@ -1,0 +1,15 @@
+13:38:14 try 1 {"error":"planner unreachable"}|502|0.347696
+13:38:43 try 2 {"error":"planner timed out"}|504|8.596330
+13:39:12 try 3 {"error":"planner timed out"}|504|8.579800
+13:39:40 try 4 {"error":"planner timed out"}|504|8.321200
+13:40:09 try 5 {"error":"planner timed out"}|504|8.557173
+13:40:37 try 6 {"error":"planner timed out"}|504|8.343657
+13:41:06 try 7 {"error":"planner timed out"}|504|8.335312
+13:41:34 try 8 {"error":"planner timed out"}|504|8.362251
+13:42:03 try 9 {"error":"planner timed out"}|504|8.415351
+13:42:32 try 10 {"error":"planner timed out"}|504|8.338662
+13:43:00 try 11 {"error":"planner timed out"}|504|8.315021
+13:43:29 try 12 {"error":"planner timed out"}|504|8.781864
+13:43:50 try 13 {"error":"planner rate limited"}|429|0.398347
+13:44:18 try 14 {"error":"planner timed out"}|504|8.352193
+13:44:47 try 15 {"error":"planner timed out"}|504|8.314590

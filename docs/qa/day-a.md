@@ -42,3 +42,33 @@ Not yet reported: none (all Day A code tasks reported). HUMAN: T-1, T-8, T-24, T
 - CSP (03:24): odml telemetry blocked, model + HMR fine, no other violations. Evidence `CSP/browser-results.json`.
 
 - Lead 03:3x: T-29/31/32/33 + CSP committed. T-32 note decided: a shorter AI plan than chosen is accepted (safe direction, no lower bound). T-34: logic changing the rate limit (separate alert bucket) and the name sanitiser; qa re-tests after logic reports.
+
+## T-27 Live URL run (https://ilmu-hackathon.vercel.app/, 2026-12-05) — **FAIL**
+Evidence: `T-27/live-results.md`, `headers.txt`, `api-probes.txt`, `s13-telegram-not-set-up.png`.
+
+| Check | Verdict | Notes |
+|---|---|---|
+| (1) Headers | **PASS** | CSP, nosniff, DENY, no-referrer, Permissions-Policy all present and identical to vercel.json. S-1 live header check: **PASS**. |
+| (2) /api/plan 200 with AI routine | **FAIL** | All `/api/*` functions return 500 `FUNCTION_INVOCATION_FAILED` (even GET, even a bad body), so the handlers never run. Not an env problem. Ids in `api-probes.txt`. Cause not verified by qa (no log access); suspect module loading (`"type":"module"` with extensionless imports `./_shared`, `../src/...`, or the `export default { fetch }` shape), to be confirmed in Vercel logs. |
+| (2b) Default-plan fallback | **PASS** | UI got 500, showed "Your plan is ready" with the default plan (8 min). |
+| (3) MediaPipe on live | **PASS** loads / **FAIL** console clean | wasm + model load, "Graph successfully started". But 2 CSP violations: `connect-src https://odml.pa.googleapis.com/v1/log` (MediaPipe usage log) + console errors (that, the /api/plan 500, favicon.ico 404). Blocked request is good for privacy; decide: allow-list it (not wanted) or accept the error. |
+| (4) Telegram | **PASS** (UI) / **FAIL** (503) | Screen 13 shows "not set up yet" + Skip, no t.me/undefined. `/api/telegram/link` and `/api/notify` give 500, not the expected 503. |
+| (5) No name/phone in requests | **PASS** | Only `/api/plan` fired, enums only. Notify body untested (blocked by 500, and no chat linked). |
+| T-56 live check | **UNTESTED** | Telegram QR under live CSP needs the bot env. |
+
+### T-27 re-run after 511119e (2026-12-05) — **FAIL (one blocker: /api/plan)**
+Evidence: `T-27/api-probes-2.txt`, `api-probes-3.txt`.
+
+| Check | Verdict | Notes |
+|---|---|---|
+| API loads | **PASS** | GET /api/plan 405; POST name body 400; no more 500s. |
+| `/api/plan` real Gemini, 200 | **FAIL** | A valid request (plan-req.json) returns **502 `planner unreachable`** in ~0.3 s, 4 of 4 tries. 503 would mean no key, so key+model are set; 502 in 0.3 s means the upstream `fetch` throws at once (not the 8 s timeout, not a Gemini HTTP error). Likely a malformed `LLM_BASE_URL` (scheme missing, stray space/quote, or a wrong host) or blocked egress. qa did not see env values. Check with `LLM_BASE_URL` unset (default Gemini URL). Routine validator + message display UNTESTED until 200. The fallback (default plan) still covers the user. |
+| link / notify 503 | **PASS** | `/api/telegram/link` 503 `telegram not configured`; `/api/notify` with a valid shape (chatId, sig, type, lang, name) 503 same. (Without `lang` it is 400, by contract.) |
+| Favicon | **PASS** (note) | `<link rel=icon href=/favicon.svg>`; `/favicon.svg` 200 image/svg+xml. `/favicon.ico` is still 404, but no page references it, so browsers using the link tag do not request it (lead's "200" was most likely `/favicon.svg`). |
+| odml CSP violation | **EXPECTED** | MediaPipe telemetry blocked by CSP, recorded as intended (lead). |
+
+### T-27 poll after dc4619f (2026-12-05 13:38-13:45 local) — **FAIL, /api/plan never 200**
+Evidence: `T-27/plan-poll.txt` (15 tries, 20 s apart). Try 1 = old deploy (502 `planner unreachable`, 0.3 s). From try 2 on (new deploy): 504 `planner timed out` after ~8.3-8.8 s on 13 of 14, one 429 `planner rate limited` (try 13). The base-URL fix worked (the call now reaches Gemini), but Gemini does not answer inside the 8 s `TIMEOUT_MS`, and one call was rate limited. Likely: `LLM_MODEL` is a slow/thinking model, or the free-tier quota is exhausted/throttled (the rapid retries from qa may add to the 429). Not verified; needs the Vercel log / a direct timed call by the human with the key. Validator pass + screen 16 message UNTESTED. Fallback keeps users working.
+
+### T-27 final status (2026-12-05) — plan item **BLOCKED on human**
+Polling stopped at lead's request (quota). `/api/plan` reaches Gemini but gets 429 (quota) / 8 s timeouts; **BLOCKED on human: Gemini quota or model** (see H-task below). Not a code verdict. Still UNTESTED once quota is available: 200 response shape, routine passes validator, message on screen 16. All other T-27 items as recorded above: headers PASS, API loads PASS, link/notify 503 PASS, fallback PASS, MediaPipe loads PASS (odml CSP block expected), screen 13 PASS, no name/phone in requests PASS, favicon PASS, S-1 live PASS, T-56 live UNTESTED (no bot).

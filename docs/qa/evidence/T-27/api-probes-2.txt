@@ -1,0 +1,17 @@
+== plan ==
+{"error":"planner unreachable"}
+HTTP 502 0.566154s
+== plan name (400) ==
+{"error":"invalid plan request"}
+HTTP 400
+== plan GET ==
+{"error":"method not allowed"}
+HTTP 405
+== link ==
+{"error":"telegram not configured"}
+HTTP 503
+== notify ==
+{"error":"invalid notify request"}
+HTTP 400
+== favicon ==
+HTTP 404 text/plain; charset=utf-8

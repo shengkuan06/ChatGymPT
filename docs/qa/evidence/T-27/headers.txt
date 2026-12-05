@@ -1,0 +1,21 @@
+HTTP/1.1 200 OK
+Accept-Ranges: bytes
+Access-Control-Allow-Origin: *
+Age: 58
+Cache-Control: public, max-age=0, must-revalidate
+Content-Disposition: inline
+Content-Length: 713
+Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/; connect-src 'self' https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/ https://storage.googleapis.com/mediapipe-models/; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+Content-Type: text/html; charset=utf-8
+Date: Sat, 05 Dec 2026 05:27:11 GMT
+Etag: "8f1bab474a50d73c3b60c47104362009"
+Last-Modified: Sat, 05 Dec 2026 05:26:13 GMT
+Permissions-Policy: camera=(self), microphone=(), geolocation=()
+Referrer-Policy: no-referrer
+Server: Vercel
+Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+X-Vercel-Cache: HIT
+X-Vercel-Id: sin1::2bm8b-1796448431283-3cbe1ae672a0
+
