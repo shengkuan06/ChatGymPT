@@ -1,4 +1,4 @@
-# Elderly Exercise Coach (working name)
+# ChatGymPT
 
 A web app that coaches an older person through a short, safe exercise routine using the tablet or phone camera, and keeps the family informed through Telegram.
 
