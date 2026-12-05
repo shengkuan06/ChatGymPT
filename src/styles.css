@@ -276,3 +276,26 @@ body { background: var(--cream); color: var(--ink-2); font-family: var(--font-bo
 /* Headlines to Stitch size (root is 22px: 1.8rem = 40px, 2.2rem = 48px) */
 .onboarding h1 { font-size: clamp(1.7rem, 3.2vw, 2.2rem); text-wrap: balance; }
 .plan-card .big { font-size: 1.6rem; }
+/* Landscape fit (qa): shorter onboarding rhythm; plan rows in two columns on wide screens */
+.onboarding { gap: 20px; padding-top: 24px; padding-bottom: 40px; }
+.yes-no { gap: 10px; }
+.yes-no .choice { min-height: 68px; }
+.plan-card { padding: 28px 36px; gap: 12px; }
+.plan-list li { padding: 10px 18px; }
+@media (min-width: 900px) { .plan-list { grid-template-columns: repeat(2, 1fr); } .onboarding { max-width: 1040px; } }
+/* The main action stays in view on tall screens (an elder should never have to scroll to find it) */
+.onboarding > .btn-primary, .plan-card .btn-glow { position: sticky; bottom: 16px; z-index: 2; box-shadow: 0 8px 24px rgba(20, 19, 18, 0.25); }
+.plan-card .btn-glow { box-shadow: 0 14px 40px rgba(255, 106, 0, 0.35); }
+.plan-card .big { font-size: 1.4rem; }
+
+/* Settings (group 5): Back + one Telegram card (C-14) */
+.settings-screen { max-width: 960px; margin: 0 auto; padding: 32px 48px 56px; box-sizing: border-box; min-height: 100vh; display: flex; flex-direction: column; gap: 24px; }
+.settings-screen h1 { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.7rem, 3.2vw, 2.2rem); margin: 0; }
+.settings-card { align-items: center; text-align: center; }
+.settings-head { display: flex; align-items: center; gap: 16px; }
+.settings-head h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.7rem; margin: 0; }
+.settings-status { margin: 0; font-size: 1.15rem; }
+.settings-link { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.settings-link .big { padding: 12px 28px; border-radius: 9999px; background: var(--surface); }
+.settings-link .big.ok { background: #D8F3E0; color: #0E4020; }
+.settings-link .big.warn { background: #FDECEC; color: #8E1B1B; }
