@@ -196,5 +196,22 @@
   "settings.save": "保存",
   "settings.connected": "已连接 ✓",
   "settings.not_connected": "未连接",
-  "settings.mobility.independent": "能自己站立"
+  "settings.mobility.independent": "能自己站立",
+  "avatar.orbit_hint": "拖动图片可以转动。",
+  "ob.welcome.tagline": "一点一点，越来越强。",
+  "ob.language.sub": "华语语音与文字",
+  "ob.pain.hint": "点一下身体上的部位，或在下面选择。我们会让那里的动作更轻柔。",
+  "ob.consent.title": "您的隐私最重要。",
+  "ob.camera.title": "摄像头检查",
+  "ob.camera.distance": "相距 2 米",
+  "ob.camera.light": "光线在前面",
+  "ob.camera.feet": "看得到双脚",
+  "ob.camera.create_plan": "制定计划",
+  "ob.plan.title": "{name}，您的计划准备好了",
+  "ob.plan.total": "总共：{m} 分钟",
+  "home.summary": "{n} 个轻柔动作 · {m} 分钟",
+  "home.week_days": "本星期 {n} 天",
+  "session.summary_short": "{n} 个动作 · {m} 分钟",
+  "settings.family_title": "家人设置",
+  "session.demo": "示范"
 }

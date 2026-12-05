@@ -31,13 +31,13 @@ export default function Settings({ profile, onSave, onBack }: { profile: Profile
   const save = (p: Profile) => { onSave(p); close(); };
 
   const rows: { id: Row; icon: Parameters<typeof Icon>[0]['name']; label: string; value: ReactNode }[] = [
-    { id: 'profile', icon: 'figure', label: t('settings.profile', lang), value: `${profile.name} · ${mobilityLabel(profile.mobility, lang)}` },
-    { id: 'schedule', icon: 'bell', label: t('settings.schedule', lang), value: scheduleSummary(profile.schedule, lang) },
-    { id: 'minutes', icon: 'breath', label: t('settings.minutes', lang), value: t('ob.minutes.option', lang, { m: profile.sessionMinutes }) },
-    { id: 'contact', icon: 'phone', label: t('ob.contact.q', lang), value: profile.emergencyContact.name },
+    { id: 'profile', icon: 'person', label: t('settings.profile', lang), value: `${profile.name} · ${mobilityLabel(profile.mobility, lang)}` },
+    { id: 'schedule', icon: 'calendar', label: t('settings.schedule', lang), value: scheduleSummary(profile.schedule, lang) },
+    { id: 'minutes', icon: 'timer', label: t('settings.minutes', lang), value: t('ob.minutes.option', lang, { m: profile.sessionMinutes }) },
+    { id: 'contact', icon: 'contact', label: t('ob.contact.q', lang), value: profile.emergencyContact.name },
     { id: 'telegram', icon: 'send', label: 'Telegram', value: t(linked ? 'settings.connected' : 'settings.not_connected', lang) },
-    { id: 'camera', icon: 'figure', label: t('settings.camera', lang), value: t('settings.camera_hint', lang) },
-    { id: 'language', icon: 'voice', label: t('settings.language', lang), value: t(`ob.language.${lang}`, lang) },
+    { id: 'camera', icon: 'camera', label: t('settings.camera', lang), value: t('settings.camera_hint', lang) },
+    { id: 'language', icon: 'translate', label: t('settings.language', lang), value: t(`ob.language.${lang}`, lang) },
   ];
   const current = rows.find((r) => r.id === open);
 
@@ -74,7 +74,7 @@ export default function Settings({ profile, onSave, onBack }: { profile: Profile
       </div>
     );
   } else if (open === 'camera') {
-    body = <CameraSetup lang={lang} onDone={close} />;
+    body = <CameraSetup lang={lang} onDone={close} nextLabel="settings.save" />;
   } else if (open === 'language') {
     body = <Choice options={LANGS} labelKey="ob.language" value={lang} lang={lang} onPick={(language) => (language === lang ? close() : setReplan({ ...profile, language }))} />;
   }
@@ -83,7 +83,7 @@ export default function Settings({ profile, onSave, onBack }: { profile: Profile
     <main className="settings-screen">
       <header className="ob-top settings-top">
         <button className="btn-back" onClick={open ? close : onBack}><span className="flip"><Icon name="arrow" size={28} /></span><span>{t('common.back', lang)}</span></button>
-        <h1>{current ? current.label : t('settings.title', lang)}</h1>
+        <h1>{current ? current.label : t('settings.family_title', lang)}</h1>
       </header>
       {open ? body : GROUPS.map(([from, to]) => (
         <ul key={from} className="card settings-rows">
@@ -91,8 +91,8 @@ export default function Settings({ profile, onSave, onBack }: { profile: Profile
             <li key={r.id}>
               <button className={`settings-row settings-row-${r.id}`} onClick={() => { setName(profile.name); setOpen(r.id); }}>
                 <span className="settings-icon"><Icon name={r.icon} size={32} /></span>
-                <span className="settings-text"><strong>{r.label}</strong><span className={r.id === 'telegram' && linked ? 'is-ok' : ''}>{r.value}</span></span>
-                <Icon name="arrow" size={28} />
+                <span className="settings-text"><strong>{r.label}</strong><span className={r.id === 'telegram' && linked ? 'is-ok' : ''}>{r.id === 'telegram' && linked && <Icon name="check_circle" size={22} />}{r.value}</span></span>
+                <Icon name="chevron" size={28} />
               </button>
             </li>
           ))}

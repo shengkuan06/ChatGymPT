@@ -200,7 +200,7 @@
 | `rest.up_next` | Up next · Exercise {n} of {total} | Seterusnya · Senaman {n} daripada {total} | 下一个 · 第 {n} 个动作，共 {total} 个 |
 | `ob.language.ms` | Bahasa Melayu | Bahasa Melayu | Bahasa Melayu |
 | `ob.language.zh` | 中文 | 中文 | 中文 |
-| `exercise.breathing` | Deep breathing (warm-up / cool-down) | Pernafasan dalam (memanaskan badan / menyejukkan badan) | 深呼吸（热身 / 放松） |
+| `exercise.breathing` | Deep breathing (warm-up / cool-down) | Pernafasan dalam (pemanasan / penyejukan) | 深呼吸（热身 / 放松） |
 | `exercise.arm_raise` | Overhead arm raise | Angkat tangan ke atas | 双手向上举 |
 | `exercise.side_raise` | Side arm raise | Angkat tangan ke sisi | 双手侧平举 |
 | `exercise.bicep_curl` | Elbow curl (palms up) | Bengkokkan siku (tapak tangan ke atas) | 弯曲手肘（掌心向上） |

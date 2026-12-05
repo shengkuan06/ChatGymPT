@@ -1,5 +1,6 @@
 import { t } from '../i18n';
 import { localDate } from '../onboarding/profile';
+import type React from 'react';
 import type { Lang, SessionLog } from '../types';
 import { Icon } from './Icons';
 
@@ -14,11 +15,13 @@ function weekDays(sessions: SessionLog[]): { date: string; dow: number; done: bo
   });
 }
 
-export function WeekRow({ sessions, lang }: { sessions: SessionLog[]; lang: Lang }) {
+/** onOpen makes the whole card a button (Home → Streak); countKey picks the count wording. */
+export function WeekRow({ sessions, lang, countKey = 'home.week_count', onOpen }: { sessions: SessionLog[]; lang: Lang; countKey?: string; onOpen?: () => void }) {
   const week = weekDays(sessions);
   const daysDone = week.filter((d) => d.done).length;
   return (
-    <section className="week" aria-label={t('home.week_label', lang)}>
+    <section className={`week ${onOpen ? 'week-open' : ''}`} aria-label={t('home.week_label', lang)}
+      {...(onOpen && { role: 'button', tabIndex: 0, onClick: onOpen, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } } })}>
       <ol>
         {week.map((d) => {
           const day = t(`home.day.${d.dow}`, lang);
@@ -32,7 +35,7 @@ export function WeekRow({ sessions, lang }: { sessions: SessionLog[]; lang: Lang
           );
         })}
       </ol>
-      <p className="week-count">{t('home.week_count', lang, { n: daysDone })}</p>
+      <p className="week-count">{t(countKey, lang, { n: daysDone })}</p>
     </section>
   );
 }

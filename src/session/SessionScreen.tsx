@@ -36,6 +36,7 @@ export default function SessionScreen({ profile, routine, sessions = [], onSave,
   const startedAt = useRef(new Date());
   const saved = useRef(false);
   const poseSink = useRef<(pose: Pose, tMs: number) => void>(() => {});
+  const didItRef = useRef<() => void>(() => {});
   const [fall, setFall] = useState(false);
   const detector = useRef(createFallDetector());
   const finished = idx >= steps.length;
@@ -113,21 +114,22 @@ export default function SessionScreen({ profile, routine, sessions = [], onSave,
 
   if (ended === 'help') {
     const contact = profile.emergencyContact;
+    const notSent = helpSent === false;
     return (
-      <main className="result-screen">
-        <article className={`card result-card help-card ${helpSent === false ? 'help-not-sent' : ''}`}>
-          <span className="done-badge help-badge"><Icon name="bell" size={64} /></span>
-          <h1>{helpSent === false ? t('help.title_not_sent', lang, { name: contact.name }) : t('help.title', lang)}</h1>
-          <p className={`lead help-status ${helpSent === false ? 'help-warn' : ''}`} role="status" aria-live="polite">
-            {helpSent === null ? t('help.sending', lang) : helpSent ? t('help.sent', lang, { contact: contact.name }) : t('help.not_sent_status', lang)}
-          </p>
-          <div className="contact-card">
-            <strong>{contact.name}</strong>
-            <span>{contact.relationship} · {contact.phone}</span>
+      <main className={`help-screen ${notSent ? 'help-not-sent' : ''}`}>
+        <span className="help-bell"><Icon name="bell_ring" size={44} /></span>
+        <h1>{notSent ? t('help.title_not_sent', lang, { name: contact.name }) : t('help.title', lang)}</h1>
+        <p className={`lead help-status ${notSent ? 'help-warn' : ''}`} role="status" aria-live="polite">
+          {helpSent === null ? t('help.sending', lang) : helpSent ? t('help.sent', lang, { contact: contact.name }) : t('help.not_sent_status', lang)}
+        </p>
+        <article className="card help-contact">
+          <div className="help-who">
+            <div><h2>{contact.name}</h2><p>{contact.relationship} · {contact.phone}</p></div>
+            <span className="icon-circle icon-circle-sm"><Icon name="person" size={30} /></span>
           </div>
-          <a className="btn-call" href={telHref(contact.phone)}><Icon name="phone" size={36} /><span>{t('help.call', lang, { contact: contact.name })}</span></a>
-          <button className="pill-btn help-back" onClick={onExit}>{t('session.go_home', lang)}</button>
+          <a className="btn-call" href={telHref(contact.phone)}><Icon name="phone" size={32} /><span>{t('help.call', lang, { contact: contact.name })}</span></a>
         </article>
+        <button type="button" className="link-btn" onClick={onExit}>{t('session.go_home', lang)}</button>
       </main>
     );
   }
@@ -140,30 +142,33 @@ export default function SessionScreen({ profile, routine, sessions = [], onSave,
           <span className="done-bolt"><Icon name="bolt" size={84} /></span>
         </Ring>
         <h1>{t('session.well_done', lang)}</h1>
-        <p className="lead">{t('session.summary', lang, { n: summary.exercises, m: summary.minutes })}</p>
+        <p className="lead">{t('session.summary_short', lang, { n: summary.exercises, m: summary.minutes })}</p>
         <WeekRow sessions={sessions} lang={lang} />
         {familyTold && <p className="lead" role="status">{t('session.family_told', lang, { contact: profile.emergencyContact.name })}</p>}
-        <button className="btn-glow complete-home" onClick={onExit}>{t('session.go_home', lang)}</button>
+        <button className="btn-white complete-home" onClick={onExit}>{t('session.go_home', lang)}</button>
       </main>
     );
   }
 
   const step = steps[idx];
+  const counted = phase === 'live' && step.def.timedSeconds === undefined;
   return (
-    <main className="session-screen">
-      {phase === 'intro' && <IntroStep key={`i${idx}`} step={step} n={idx + 1} total={steps.length} lang={lang} onReady={advance} />}
+    <main className={`session-screen session-${phase}`}>
+      {phase === 'intro' && <IntroStep key={`i${idx}`} step={step} n={idx + 1} total={steps.length} lang={lang} onReady={advance}
+        onBack={idx === 0 && results.length === 0 ? onExit : undefined} />}
       {phase === 'live' && (
-        <ExerciseStep key={`l${idx}`} def={step.def} target={step.reps} lang={lang} poseSink={poseSink}
+        <ExerciseStep key={`l${idx}`} def={step.def} target={step.reps} lang={lang} poseSink={poseSink} didItRef={didItRef}
           onDone={(r) => setResults((rs) => [...rs, r])} onNext={advance} />
       )}
       {phase === 'rest' && <RestStep key={`r${idx}`} next={step} n={idx + 1} total={steps.length} lang={lang} onDone={advance} />}
+      {/* one camera for the whole session (fall detection); visually hidden on the cream intro / rest screens */}
       <div className="session-camera">
         <PoseView onPose={onPose} onError={(k) => setCameraError(k)} />
         {cameraError && <p className="note note-error" role="alert">{t(`camera.${cameraError}`, lang)}</p>}
-        {phase === 'live' && <p className="progress-pill">{t('session.progress', lang, { n: idx + 1, total: steps.length })}</p>}
       </div>
       {import.meta.env.DEV && <button className="btn-dev" onClick={triggerFall}>Simulate fall (dev)</button>}
-      <Controls lang={lang} onStopPain={() => endEarly('stopped_pain')} onHelp={() => endEarly('help')} />
+      <Controls lang={lang} onStopPain={() => endEarly('stopped_pain')} onHelp={() => endEarly('help')}
+        onDidIt={counted ? () => didItRef.current() : undefined} />
     </main>
   );
 }

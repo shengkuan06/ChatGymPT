@@ -196,5 +196,22 @@
   "settings.save": "Save",
   "settings.connected": "Connected ✓",
   "settings.not_connected": "Not connected",
-  "settings.mobility.independent": "Stands without help"
+  "settings.mobility.independent": "Stands without help",
+  "avatar.orbit_hint": "Drag the picture to turn it around.",
+  "ob.welcome.tagline": "Stronger, bit by bit.",
+  "ob.language.sub": "Voice & screen text",
+  "ob.pain.hint": "Tap any area on the body or choose below. We will keep exercises gentle there.",
+  "ob.consent.title": "Your privacy comes first.",
+  "ob.camera.title": "Camera check",
+  "ob.camera.distance": "2 m away",
+  "ob.camera.light": "Light in front",
+  "ob.camera.feet": "Feet visible",
+  "ob.camera.create_plan": "Create plan",
+  "ob.plan.title": "Your plan is ready, {name}",
+  "ob.plan.total": "Total: {m} minutes",
+  "home.summary": "{n} gentle movements · {m} minutes",
+  "home.week_days": "{n} days this week",
+  "session.summary_short": "{n} exercises · {m} minutes",
+  "settings.family_title": "Family settings",
+  "session.demo": "Demo"
 }

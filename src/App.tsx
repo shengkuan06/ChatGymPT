@@ -4,6 +4,7 @@ import Home from './onboarding/Home';
 import SessionScreen from './session/SessionScreen';
 import Settings from './onboarding/Settings';
 import Streak from './onboarding/Streak';
+import AvatarDemo from './avatar3d/AvatarDemo';
 import { upsertLog } from './session/runner';
 import { scheduleReminders } from './onboarding/reminders';
 import type { Profile } from './types';
@@ -11,6 +12,10 @@ import { loadState, saveState, type StoredState } from './onboarding/store';
 
 export default function App() {
   const [state, setState] = useState<StoredState>(loadState);
+  // Dev/preview route: #avatar-demo shows all 7 exercises in the 3D style (hash keeps Vercel static routing intact).
+  if (typeof window !== 'undefined' && window.location.hash === '#avatar-demo') {
+    return <AvatarDemo />;
+  }
   const [saveFailed, setSaveFailed] = useState(false);
   const [remindersOff, setRemindersOff] = useState(false);
   const [view, setView] = useState<'home' | 'session' | 'settings' | 'streak'>('home');
