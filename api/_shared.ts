@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { URL_RE } from '../src/plan/validate';
 
 // Shared by api/telegram/link.ts and api/notify.ts. Files starting with "_" are not served as functions by Vercel.
@@ -12,13 +13,29 @@ const MAX_NAME = 30;
 const MAX_DIGITS = 6;
 export const FALLBACK_NAME = 'Your family member';
 
-/** SPEC §9 + lead decision (T-34): strip markup and ':' '/', collapse all whitespace (no line breaks), max 30.
+// Zero-width, word joiner, soft hyphen, BOM and bidi controls: they can hide a link or reorder text (T-56).
+const INVISIBLE = /[­؜​-‏‪-‮⁠-⁤⁦-⁩﻿]/g;
+
+// Full stops that survive NFKC but that browsers treat as '.' in hostnames (F-6).
+const DOTS = /[。｡﹒]/g;
+
+/** SPEC §9 + lead decision (T-34, T-56): NFKC, strip invisibles, markup, '@', ':' '/', collapse all whitespace (no line breaks), max 30.
  *  A name that looks like a link or a phone number (7+ digits) becomes FALLBACK_NAME, so it can't be abused. */
 export function sanitizeName(name: unknown): string {
   if (typeof name !== 'string') return FALLBACK_NAME;
-  const clean = name.replace(/[<>&*_[\]`:/]/g, '').replace(/\s+/g, ' ').trim();
+  const clean = name.normalize('NFKC').replace(INVISIBLE, '').replace(DOTS, '.').replace(/[<>&*_[\]`:/@]/g, '').replace(/\s+/g, ' ').trim();
   if (URL_RE.test(clean) || clean.replace(/\D/g, '').length > MAX_DIGITS) return FALLBACK_NAME;
   return clean.slice(0, MAX_NAME).trim() || FALLBACK_NAME;
+}
+
+/** T-55 / CONTRACT §8.2: base64url HMAC-SHA256 of String(chatId), keyed with the bot token. */
+export const linkSig = (chatId: number, key: string) => createHmac('sha256', key).update(String(chatId)).digest('base64url');
+
+/** Constant-time check of a client-supplied sig (CONTRACT §8.3). Any non-string or wrong length → false. */
+export function sigOk(chatId: number, sig: unknown, key: string): boolean {
+  if (typeof sig !== 'string') return false;
+  const want = Buffer.from(linkSig(chatId, key)), got = Buffer.from(sig);
+  return got.length === want.length && timingSafeEqual(got, want);
 }
 
 export const telegramUrl = (token: string, method: string) => `https://api.telegram.org/bot${token}/${method}`;

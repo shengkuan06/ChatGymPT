@@ -29,7 +29,7 @@ describe('link helpers', () => {
 });
 
 describe('sendNotify (never throws)', () => {
-  const req = { chatId: 777, type: 'help' as const, lang: 'en' as const, name: 'Ah Ma' };
+  const req = { chatId: 777, sig: 'sig-777', type: 'help' as const, lang: 'en' as const, name: 'Ah Ma' };
   test('POSTs the request to /api/notify → true on 200', async () => {
     const f = stub(async () => new Response('{"ok":true}', { status: 200 }));
     expect(await sendNotify(req)).toBe(true);
@@ -50,15 +50,21 @@ describe('sendNotify (never throws)', () => {
     expect(await sendNotify({ ...req, chatId: 1.5 })).toBe(false);
     expect(f).not.toHaveBeenCalled();
   });
+  test('T-55: no sig (old link without telegramLinkSig) → false, no request', async () => {
+    const f = stub(async () => new Response('{}'));
+    expect(await sendNotify({ ...req, sig: undefined as unknown as string })).toBe(false);
+    expect(await sendNotify({ ...req, sig: '' })).toBe(false);
+    expect(f).not.toHaveBeenCalled();
+  });
 });
 
 describe('waitForLink: polls every 3 s for up to 2 min', () => {
-  test('resolves chatId and STOPS polling once linked (no duplicate "Connected")', async () => {
+  test('resolves { chatId, linkSig } and STOPS polling once linked (no duplicate "Connected")', async () => {
     let n = 0;
-    const f = stub(async () => new Response(JSON.stringify(++n < 3 ? { pending: true } : { chatId: 777 })));
+    const f = stub(async () => new Response(JSON.stringify(++n < 3 ? { pending: true } : { chatId: 777, linkSig: 'sig-777' })));
     const p = waitForLink(TOKEN, 'Ah Ma');
     await vi.advanceTimersByTimeAsync(6_000);
-    expect(await p).toBe(777);
+    expect(await p).toEqual({ chatId: 777, linkSig: 'sig-777' });
     expect(f).toHaveBeenCalledTimes(3);
     expect(body(f)).toEqual({ token: TOKEN, name: 'Ah Ma' });
     await vi.advanceTimersByTimeAsync(30_000);
@@ -88,10 +94,10 @@ describe('waitForLink: polls every 3 s for up to 2 min', () => {
   });
   test('server errors keep polling (transient), still resolves when linked', async () => {
     let n = 0;
-    stub(async () => (++n === 1 ? new Response('x', { status: 502 }) : new Response('{"chatId":9}')));
+    stub(async () => (++n === 1 ? new Response('x', { status: 502 }) : new Response('{"chatId":9,"linkSig":"s9"}')));
     const p = waitForLink(TOKEN, 'A');
     await vi.advanceTimersByTimeAsync(3_000);
-    expect(await p).toBe(9);
+    expect(await p).toEqual({ chatId: 9, linkSig: 's9' });
   });
   test('abort → null promptly, no more polls', async () => {
     const f = stub(async () => new Response('{"pending":true}'));
@@ -109,5 +115,15 @@ describe('waitForLink: polls every 3 s for up to 2 min', () => {
     const ctl = new AbortController(); ctl.abort();
     expect(await waitForLink(TOKEN, 'A', ctl.signal)).toBeNull();
     expect(f).not.toHaveBeenCalled();
+  });
+});
+
+describe('waitForLink T-55: needs a linkSig', () => {
+  test('a chatId without a string linkSig is not a link; keeps polling until a full answer', async () => {
+    let n = 0;
+    stub(async () => new Response(JSON.stringify(++n === 1 ? { chatId: 5 } : n === 2 ? { chatId: 5, linkSig: 7 } : { chatId: 5, linkSig: 'ok' })));
+    const p = waitForLink(TOKEN, 'A');
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(await p).toEqual({ chatId: 5, linkSig: 'ok' });
   });
 });

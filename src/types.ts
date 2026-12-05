@@ -23,7 +23,7 @@ export interface Profile {
   doctorCleared: boolean;
   schedule: { time: string /* 'HH:MM' */; days: number[] /* 0=Sun */ };
   sessionMinutes: SessionMinutes;
-  emergencyContact: { name: string; relationship: string; phone: string; telegramChatId?: number };
+  emergencyContact: { name: string; relationship: string; phone: string; telegramChatId?: number; telegramLinkSig?: string /* T-55; a chatId without it counts as not linked */ };
   cameraConsent: boolean;
   createdAt: string;                  // ISO 8601
 }

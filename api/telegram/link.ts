@@ -1,4 +1,4 @@
-import { fail, isObj, json, sanitizeName, telegram, type Env } from '../_shared';
+import { fail, isObj, json, linkSig, sanitizeName, telegram, type Env } from '../_shared';
 
 // T-33 / CONTRACT §8.2 / SPEC §9.1: find "/start <token>" via getUpdates, say Connected, return the chatId.
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -16,7 +16,7 @@ export async function handleLink(req: Request, env: Env, fetchImpl: typeof fetch
   if (!bot) return fail(503, 'telegram not configured');
 
   try {
-    const data = await telegram(fetchImpl, bot, 'getUpdates', {}) as { result?: Update[] };
+    const data = await telegram(fetchImpl, bot, 'getUpdates', { offset: -100 }) /* T-58: newest 100 only, so a backlog can't hide the /start */ as { result?: Update[] };
     const hit = (data.result ?? []).find((u) => u.message?.text === `/start ${b.token}`);
     const chatId = hit?.message?.chat?.id;
     if (typeof chatId !== 'number' || !Number.isInteger(chatId)) return json(200, { pending: true });
@@ -24,7 +24,7 @@ export async function handleLink(req: Request, env: Env, fetchImpl: typeof fetch
       chat_id: chatId,
       text: `Connected ✅ You'll get updates about ${sanitizeName(b.name)}'s exercise.`,
     });
-    return json(200, { chatId });
+    return json(200, { chatId, linkSig: linkSig(chatId, bot) }); // T-55
   } catch {
     return fail(502, 'telegram error');
   }

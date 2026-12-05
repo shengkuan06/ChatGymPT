@@ -1,4 +1,4 @@
-import { fail, isObj, json, sanitizeName, telegram, type Env } from './_shared';
+import { fail, isObj, json, sanitizeName, sigOk, telegram, type Env } from './_shared';
 
 // [SAFETY] T-34 / CONTRACT §8.3 / SPEC §9.2: fixed server templates only; no client free text reaches Telegram.
 type NotifyType = 'session_done' | 'help' | 'fall_possible' | 'fall_ok' | 'fall_no_response' | 'test';
@@ -62,6 +62,8 @@ export async function handleNotify(req: Request, env: Env, fetchImpl: typeof fet
   }
   const bot = env.TELEGRAM_BOT_TOKEN;
   if (!bot) return fail(503, 'telegram not configured');
+  // T-55: only a chat this server linked can be messaged. Before the rate limit, so forged requests can't drain a chat's budget.
+  if (!sigOk(b.chatId, b.sig, bot)) return fail(403, 'forbidden');
   // Lead decision: alerts have their own per-chat bucket, so routine messages can never use up the alert budget.
   const bucket = ALERTS.includes(type) ? 'alert' : 'normal';
   if (!limiter.take(`${b.chatId}:${bucket}`, Date.now())) return fail(429, 'too many messages');

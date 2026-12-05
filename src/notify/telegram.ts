@@ -3,7 +3,7 @@ import type { Lang } from '../types';
 // T-35 / CONTRACT §7 / SPEC §9.1, §9.2. Client side of the Telegram link + notify endpoints.
 export type NotifyType = 'session_done' | 'help' | 'fall_possible' | 'fall_ok' | 'fall_no_response' | 'test';
 export interface NotifyRequest {
-  chatId: number; type: NotifyType; lang: Lang; name: string;
+  chatId: number; sig: string /* T-55: linkSig from /api/telegram/link */; type: NotifyType; lang: Lang; name: string;
   data?: { exercises: number; minutes: number };
 }
 
@@ -11,9 +11,9 @@ const NOTIFY_TIMEOUT_MS = 8000; // F8: help must arrive within 10s
 const POLL_MS = 3000;
 const LINK_TIMEOUT_MS = 2 * 60 * 1000;
 
-/** Never throws. Returns false when the chat is not linked or the request fails. */
+/** Never throws. Returns false when the chat is not linked (no chatId or no sig) or the request fails; sends nothing then. */
 export async function sendNotify(req: NotifyRequest): Promise<boolean> {
-  if (!Number.isInteger(req.chatId)) return false;
+  if (!Number.isInteger(req.chatId) || typeof req.sig !== 'string' || !req.sig) return false;
   try {
     const res = await fetch('/api/notify', {
       method: 'POST',
@@ -52,7 +52,9 @@ function sleep(ms: number, signal?: AbortSignal): Promise<boolean> {
   });
 }
 
-async function pollOnce(token: string, name: string, signal?: AbortSignal): Promise<number | null> {
+export interface LinkResult { chatId: number; linkSig: string }
+
+async function pollOnce(token: string, name: string, signal?: AbortSignal): Promise<LinkResult | null> {
   try {
     const res = await fetch('/api/telegram/link', {
       method: 'POST',
@@ -61,20 +63,21 @@ async function pollOnce(token: string, name: string, signal?: AbortSignal): Prom
       signal,
     });
     if (!res.ok) return null; // transient: keep polling
-    const data = await res.json() as { chatId?: unknown };
-    return typeof data.chatId === 'number' && Number.isInteger(data.chatId) ? data.chatId : null;
+    const data = await res.json() as { chatId?: unknown; linkSig?: unknown };
+    return typeof data.chatId === 'number' && Number.isInteger(data.chatId) && typeof data.linkSig === 'string' && data.linkSig
+      ? { chatId: data.chatId, linkSig: data.linkSig } : null;
   } catch {
     return null;
   }
 }
 
-/** Polls POST /api/telegram/link every 3s for up to 2 min. Resolves chatId, or null on timeout/abort.
+/** Polls POST /api/telegram/link every 3s for up to 2 min. Resolves { chatId, linkSig }, or null on timeout/abort.
  *  Stops as soon as it has a chatId, because a repeat call after success would re-send "Connected ✅". */
-export async function waitForLink(token: string, name: string, signal?: AbortSignal): Promise<number | null> {
+export async function waitForLink(token: string, name: string, signal?: AbortSignal): Promise<LinkResult | null> {
   const deadline = Date.now() + LINK_TIMEOUT_MS;
   while (!signal?.aborted && Date.now() < deadline) {
-    const chatId = await pollOnce(token, name, signal);
-    if (chatId !== null) return signal?.aborted ? null : chatId;
+    const link = await pollOnce(token, name, signal);
+    if (link !== null) return signal?.aborted ? null : link;
     if (Date.now() + POLL_MS > deadline || !(await sleep(POLL_MS, signal))) break;
   }
   return null;

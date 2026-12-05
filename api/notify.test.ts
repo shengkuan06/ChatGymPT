@@ -4,7 +4,10 @@ import { createRateLimiter, handleNotify, renderTemplate } from './notify';
 // [SAFETY] T-34 / SPEC §9.2 / CONTRACT §8.3. Written before the implementation.
 const BOT = 'bot-secret-123';
 const ENV = { TELEGRAM_BOT_TOKEN: BOT };
-const base = { chatId: 777, type: 'help', lang: 'en', name: 'Ah Ma' };
+// T-55: base64url HMAC-SHA256(String(chatId), BOT), fixed vectors so the encoding is pinned.
+const SIG_777 = 'ugK0VNBGsXVmUvJoBF_cdhUOtC55BaXTOvmQU3_wdog';
+const SIG_888 = '1UO3MfM3RwpE3Ij7IkyHf9k_DtPfUUSQmbCGXp7qOAk';
+const base = { chatId: 777, sig: SIG_777, type: 'help', lang: 'en', name: 'Ah Ma' };
 const req = (b: unknown, method = 'POST') => new Request('https://app.example/api/notify',
   { method, body: method === 'GET' ? undefined : JSON.stringify(b) });
 const tg = (status = 200) => vi.fn(async (_u: string, _i?: RequestInit) => new Response('{"ok":true}', { status }));
@@ -114,7 +117,7 @@ describe('rate limit: 10 per chatId per hour', () => {
     const eleventh = await call(base, { limiter });
     expect(eleventh.status).toBe(429);
     expect(eleventh.f).not.toHaveBeenCalled();
-    expect((await call({ ...base, chatId: 888 }, { limiter })).status).toBe(200);
+    expect((await call({ ...base, chatId: 888, sig: SIG_888 }, { limiter })).status).toBe(200);
   });
   test('alerts have their own bucket: 10 session_done do not block help; alerts are capped at 10 too', async () => {
     const limiter = createRateLimiter(10, 3_600_000);
@@ -138,5 +141,36 @@ describe('rate limit: 10 per chatId per hour', () => {
     expect(limiter.take('1:normal', 10)).toBe(true);
     expect(limiter.take('1:normal', 20)).toBe(false);
     expect(limiter.take('1:normal', 1001)).toBe(true);
+  });
+});
+
+describe('signed links (T-55): 403 unless sig = HMAC(chatId)', () => {
+  test('valid sig → 200 and sent', async () => {
+    const { status, f } = await call(base);
+    expect(status).toBe(200);
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+  test.each([
+    ['missing sig', { chatId: 777, type: 'help', lang: 'en', name: 'Ah Ma' }],
+    ['empty sig', { ...base, sig: '' }],
+    ['non-string sig', { ...base, sig: 123 }],
+    ['wrong sig', { ...base, sig: SIG_888 }],
+    ['sig for another chat (777 sig on 888)', { ...base, chatId: 888 }],
+    ['sig one char off', { ...base, sig: SIG_777.slice(0, -1) + 'h' }],
+    ['sig with padding / wrong length', { ...base, sig: SIG_777 + '=' }],
+    ['sig made with a different key', { ...base, sig: 'h_HQxjKM1XQ2govbcDe5G2ylpvxa1QbOPROf3NHkP5I' }],
+  ])('%s → 403, Telegram never called', async (_, b) => {
+    const { status, f, text } = await call(b);
+    expect(status).toBe(403);
+    expect(f).not.toHaveBeenCalled();
+    expect(text).not.toContain(BOT);
+  });
+  test('403 comes before the rate limit: bad sigs do not use up the chat budget', async () => {
+    const limiter = createRateLimiter(10, 3_600_000);
+    for (let i = 0; i < 20; i++) expect((await call({ ...base, sig: SIG_888 }, { limiter })).status).toBe(403);
+    expect((await call(base, { limiter })).status).toBe(200);
+  });
+  test('token unset → 503 (cannot check a sig without the key)', async () => {
+    expect((await call(base, { env: {} })).status).toBe(503);
   });
 });
