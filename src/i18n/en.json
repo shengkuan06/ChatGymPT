@@ -138,6 +138,8 @@
   "help.sending": "Telling your family…",
   "help.sent": "We've let {contact} know.",
   "help.not_sent": "We couldn't send a message. Please call {contact} now.",
+  "reminder.title": "Time for your exercise",
+  "reminder.body": "A few gentle minutes today. Tap to start.",
   "fall.title": "Are you okay?",
   "fall.ask": "Are you okay? Please press the big button if you are okay.",
   "fall.ok": "I'm OK",

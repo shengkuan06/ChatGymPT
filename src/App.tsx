@@ -4,6 +4,7 @@ import Home from './onboarding/Home';
 import SessionScreen from './session/SessionScreen';
 import Settings from './onboarding/Settings';
 import { upsertLog } from './session/runner';
+import { scheduleReminders } from './onboarding/reminders';
 import { loadState, saveState, type StoredState } from './onboarding/store';
 
 export default function App() {
@@ -12,6 +13,7 @@ export default function App() {
   const [view, setView] = useState<'home' | 'session' | 'settings'>('home');
 
   function save(next: StoredState) {
+    if (next.profile && next.profile !== state.profile) void scheduleReminders(next.profile);
     setState(next);
     try {
       saveState(next);
