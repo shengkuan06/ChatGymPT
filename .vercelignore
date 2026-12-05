@@ -1,0 +1,5 @@
+# Local-only folders the web build doesn't need (keeps CLI uploads under Vercel's 100 MB file limit)
+Ahma 3d modal
+android
+docs
+stitch_gerak_elderly_exercise_tablet_app
