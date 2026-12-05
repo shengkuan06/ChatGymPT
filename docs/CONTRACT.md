@@ -368,3 +368,4 @@ SPEC §10's log value `alert_not_sent` means the `SessionLog.alertNotSent = true
 | `LLM_MODEL` | server | a current Gemini Flash model |
 | `TELEGRAM_BOT_TOKEN` | server | secret, unset → 503, app keeps working |
 | `VITE_TELEGRAM_BOT_USERNAME` | client | not secret |
+| `CAP_SERVER_URL` | build (`npx cap sync`) | not secret; https Vercel URL the APK loads, so relative `/api/*` works (F-4) |
