@@ -16,6 +16,16 @@ function baseUrl(env: Env): string {
   return DEFAULT_BASE_URL;
 }
 
+/** Google's error.message ({error} or [{error}]), key and AIza... redacted BEFORE the 200-char cut; '' if unreadable. */
+async function upstreamMessage(res: Response, key: string): Promise<string> {
+  try {
+    const data = await res.json() as unknown;
+    const msg = (Array.isArray(data) ? data[0] : data as { error?: { message?: unknown } })?.error?.message;
+    if (typeof msg !== 'string') return '';
+    return msg.split(key).join('[redacted]').replace(/AIza[0-9A-Za-z_-]+/g, '[redacted]').slice(0, 200);
+  } catch { return ''; }
+}
+
 const ENUMS = {
   ageBand: ['60-69', '70-79', '80+'],
   mobility: ['independent', 'aid', 'seated_only'],
@@ -94,7 +104,10 @@ export async function handlePlan(req: Request, env: Env, fetchImpl: typeof fetch
     return timedOut ? fail(504, 'planner timed out') : fail(502, 'planner unreachable');
   }
   if (upstream.status === 429) return fail(429, 'planner rate limited');
-  if (!upstream.ok) return fail(502, 'planner error');
+  if (!upstream.ok) {
+    console.error('plan upstream status:', upstream.status, await upstreamMessage(upstream, key));
+    return fail(502, 'planner error');
+  }
 
   try {
     const data = await upstream.json() as { choices?: { message?: { content?: unknown } }[] };

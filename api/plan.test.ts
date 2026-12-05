@@ -167,3 +167,47 @@ describe('env hardening (pasted values with spaces, newlines, quotes)', () => {
     log.mockRestore();
   });
 });
+
+describe('upstream non-OK: log status + redacted Google error.message (client still gets 502 planner error)', () => {
+  const upstream = (status: number, b: string) => vi.fn(async () => new Response(b, { status })) as unknown as ReturnType<typeof llmOk>;
+  async function logged(status: number, b: string, env = ENV) {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const r = await call(req(body()), env, upstream(status, b));
+    const calls = log.mock.calls;
+    log.mockRestore();
+    return { r, calls };
+  }
+  test('logs status and error.message', async () => {
+    const { r, calls } = await logged(404, JSON.stringify({ error: { code: 404, message: 'models/gemini-x is not found', status: 'NOT_FOUND' } }));
+    expect(r.status).toBe(502);
+    expect(r.json).toEqual({ error: 'planner error' });
+    expect(calls).toEqual([['plan upstream status:', 404, 'models/gemini-x is not found']]);
+  });
+  test('Google array-wrapped error body is read too', async () => {
+    const { calls } = await logged(400, JSON.stringify([{ error: { message: 'API key not valid.' } }]));
+    expect(calls).toEqual([['plan upstream status:', 400, 'API key not valid.']]);
+  });
+  test('redacts the configured key and any AIza... key; cuts to 200 chars', async () => {
+    const msg = 'bad key secret-key-123 and AIzaSyA1b2C3_d-4 ' + 'x'.repeat(300);
+    const { calls } = await logged(400, JSON.stringify({ error: { message: msg } }));
+    const text = calls[0][2] as string;
+    expect(text).not.toContain('secret-key-123');
+    expect(text).not.toMatch(/AIza/);
+    expect(text).toContain('bad key [redacted] and [redacted]');
+    expect(text.length).toBeLessThanOrEqual(200);
+  });
+  test('key is redacted even when the cut would split it', async () => {
+    const { calls } = await logged(400, JSON.stringify({ error: { message: 'y'.repeat(195) + 'secret-key-123' } }));
+    expect(calls[0][2]).not.toContain('secret');
+  });
+  test('non-JSON body → logs status with an empty message, still 502', async () => {
+    const { r, calls } = await logged(500, '<html>oops secret-key-123</html>');
+    expect(r.status).toBe(502);
+    expect(calls).toEqual([['plan upstream status:', 500, '']]);
+  });
+  test('429 is unchanged and not logged as an upstream error', async () => {
+    const { r, calls } = await logged(429, '{}');
+    expect(r.status).toBe(429);
+    expect(calls).toEqual([]);
+  });
+});
