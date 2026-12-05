@@ -13,6 +13,7 @@ const LOW_TORSOS = 0.8;
 const STILL_STD_TORSOS = 0.05;
 const LYING_DEG = 60;          // C2
 const RECOVER_MS = 1000;      // hip must stay back up this long to cancel (one glitch frame must not, qa F-1)
+const EXIT_UP_MS = 300;        // R-3: lost right after ≥ 0.3 s back up = got up and walked off (one glitch frame is 0 s)
 const MIN_SAMPLES = 5;         // too few frames to judge → no decision
 const KEEP_MS = BASELINE_MS + DROP_WINDOW_MS + STILL_MS;
 
@@ -74,6 +75,8 @@ export function createFallDetector(): FallDetector {
         upSince = up ? (upSince ?? tMs) : null;
         if (upSince !== null && tMs - upSince >= RECOVER_MS) { drop = null; upSince = null; } // really back up: not a fall
       }
+      // R-3: lost while the last visible frames were a back-up run of ≥ EXIT_UP_MS → stood up and left, not a fall.
+      if (drop && !s && upSince !== null && lastSeen - upSince >= EXIT_UP_MS) { drop = null; upSince = null; }
       if (drop && tMs - drop.t >= STILL_MS) {
         triggered = s ? lyingStill(samples, drop, tMs) : tMs - lastSeen >= STILL_MS;
       }

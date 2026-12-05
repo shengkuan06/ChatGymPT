@@ -136,3 +136,19 @@ describe('other cases', () => {
     expect(p).toEqual(copy);
   });
 });
+
+describe('R-3: back up, then out of frame', () => {
+  test('falls, stands back up within 1s and walks out of frame → no trigger', () => {
+    // 0.3s to rise, 0.4s standing visible, then gone for 15s
+    const upAndOut = (dt: number, low: number) => (dt < 300 ? body(lerp(low, HIP, dt / 300), 0) : dt < 700 ? body(HIP + jitter(dt)) : null);
+    expect(run(fall(1.5, 600, 85, upAndOut), 25000)).toBeNull();
+  });
+  test('F-1 kept: lying, ONE glitch frame at standing height, then lost for 15s → still triggers', () => {
+    const glitchThenLost = (dt: number, low: number) => (dt < 3000 ? body(low + jitter(dt), 85) : dt < 3000 + FPS_MS ? body(HIP) : null);
+    expect(run(fall(1.5, 600, 85, glitchThenLost), 25000)).not.toBeNull();
+  });
+  test('a 0.2s run of up frames before the loss is still treated as a glitch → triggers', () => {
+    const shortUpThenLost = (dt: number, low: number) => (dt < 3000 ? body(low + jitter(dt), 85) : dt < 3200 ? body(HIP) : null);
+    expect(run(fall(1.5, 600, 85, shortUpThenLost), 25000)).not.toBeNull();
+  });
+});
