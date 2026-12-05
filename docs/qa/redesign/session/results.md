@@ -23,3 +23,6 @@ npm test 565, build ok. Evidence 40-45 (`*-fixed-*`), dev server, synthetic land
 - Timeout card (2x clock): only "Let's move on." (no "Well done!", no caption bubble), both viewports. Spoken cue "Let's move on." still plays.
 - Completed step (reps reached): "Well done!" + the cue caption, both viewports.
 - Nit: the timeout card still shows the orange check-mark badge, which reads as success; a neutral icon (or none) would match "neutral".
+
+## Timeout badge nit — fixed, PASS (1280x800, `46-timeout-neutral-1280x800.png`)
+Timeout card: `done-badge done-badge-neutral` (grey rgb(236,231,224), figure icon), text only "Let's move on.", no caption. Reps-reached card still has the orange gradient badge with the check, "Well done!" + caption. npm test 565, build ok.
