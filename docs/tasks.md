@@ -144,9 +144,10 @@ Final commit Mon 7 Dec before midnight (SPEC says "Sun", but 7 Dec 2026 is a Mon
 
 ## Review follow-ups (5 Dec evening review of 963b857..HEAD; no CRITICAL/HIGH)
 - [x] **F-7** Save the Telegram link the moment "Connected" shows (Settings, screen 13). Owner: ui.
-- [ ] **S-1** Pin CSP script-src/connect-src to the MediaPipe paths (vercel.json: logic; index.html: ui).
-- [ ] **S-2** `/api/telegram/link`: per-token limit, "Connected" sent at most once per token. Owner: logic.
-- [ ] **R-1** A fall in the finishTimer window double-counts that step after "I'm OK". Owner: ui (SessionScreen).
-- [ ] **R-2** Send `fall_ok` only if `fall_possible` was delivered. Owner: ui (FallCheck).
-- [ ] **R-3** [SAFETY, low] Detector: standing back up then leaving frame within 1 s can still trigger. Owner: logic.
+- [x] **S-1** Pin CSP script-src/connect-src to the MediaPipe paths (vercel.json: logic; index.html: ui).
+- [x] **S-2** `/api/telegram/link`: per-token limit, "Connected" sent at most once per token. Owner: logic.
+- [x] **R-1** A fall in the finishTimer window double-counts that step after "I'm OK". Owner: ui (SessionScreen).
+- [x] **R-2** Send `fall_ok` only if `fall_possible` was delivered. Owner: ui (FallCheck).
+- [x] **R-3** [SAFETY, low] Detector: standing back up then leaving frame within 1 s can still trigger. Owner: logic.
 - Noted, no action: full name in templates matches SPEC §9; signed links never expire / bot token as HMAC key (LOW); no exit after the 3-min fall alert (SPEC §10 says stay on the call button).
+- [ ] **F-8** Link limiter: add a global per-instance cap and prune expired entries (no full map copy per call). Owner: logic.

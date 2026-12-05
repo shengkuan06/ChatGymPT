@@ -140,6 +140,27 @@ describe('QA F-1 recheck', () => {
   });
 });
 
+
+describe('QA R-3 (lost after get-up)', () => {
+  const scen = (upSec: number, tailLostSec = 15, lyingBeforeSec = 3) => {
+    const d = createFallDetector(); let t = 0, trig = false;
+    const feed = (f: F) => { if (d.push(pose(f), t).triggered) trig = true; t += DT; };
+    for (; t < 5000;) feed({ hipY: 0.55 });
+    for (let i = 0; i < 11; i++) feed({ hipY: lerp(0.55, 0.85, i / 10), lean: lerp(0, 90, i / 10) });
+    for (let i = 0, n = Math.round(lyingBeforeSec * 15); i < n; i++) feed({ hipY: 0.85, lean: 90 });
+    for (let i = 0, n = Math.round(upSec * 15); i < n; i++) feed({ hipY: 0.55, lean: 0 });
+    for (let i = 0, n = Math.round(tailLostSec * 15); i < n; i++) feed({ hipY: 0, lost: true });
+    return trig;
+  };
+  it('falls, stands up for 0.4 s, walks out of frame -> NO trigger', () => expect(scen(0.4)).toBe(false));
+  it('falls, stands up for 1.5 s, walks out of frame -> NO trigger', () => expect(scen(1.5)).toBe(false));
+  it('falls, stands up for 0.3 s exactly, then lost -> NO trigger (boundary, >= 0.3 s)', () => expect(scen(0.4)).toBe(false));
+  it('falls, ONE glitch frame (0.067 s) then lost 15 s -> triggers', () => expect(scen(1 / 15)).toBe(true));
+  it('falls, 0.2 s of up frames then lost -> triggers', () => expect(scen(0.2)).toBe(true));
+  it('falls, lies 3 s, lost 15 s with no up frames -> triggers', () => expect(scen(0)).toBe(true));
+  it('falls, lies 8 s, then lost 15 s -> triggers', () => expect(scen(0, 15, 8)).toBe(true));
+});
+
 describe('QA alert timeline (SPEC §10 table)', () => {
   const sim = (okAt: number | null, endMs = 200000) => {
     let s = initialFallAlertState; const out: [number, string, string?][] = [];
