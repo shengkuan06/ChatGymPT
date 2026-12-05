@@ -40,3 +40,24 @@ describe('QA S-2', () => {
     console.log(`PROBE next 2000 requests with ${N} tokens already stored: ${((performance.now() - t1) / 2000).toFixed(3)} ms/req`);
   }, 120000);
 });
+
+describe('QA F-8 recheck', () => {
+  it('global cap: 120 getUpdates/min across random tokens, then 429 with no Telegram call', async () => {
+    const st = createLinkState(); const f = tg(undefined); let ok = 0, lim = 0;
+    for (let i = 0; i < 300; i++) { const r = await handleLink(mk(randomUUID()), { TELEGRAM_BOT_TOKEN: BOT }, f as unknown as typeof fetch, st); r.status === 200 ? ok++ : r.status === 429 ? lim++ : 0; }
+    console.log(`F8 300 unique tokens: ${ok} ok, ${lim} limited, ${f.mock.calls.length} Telegram calls`);
+    expect(f.mock.calls.length).toBeLessThanOrEqual(120); expect(lim).toBeGreaterThanOrEqual(180);
+  });
+  it('an already-linked token still gets its answer while the global cap is exhausted', async () => {
+    const st = createLinkState(); const linkedTok = T; const f = tg(4242);
+    const first = await run(f, st, linkedTok); expect(first.j.chatId).toBe(4242);
+    const empty = tg(undefined); for (let i = 0; i < 200; i++) await handleLink(mk(randomUUID()), { TELEGRAM_BOT_TOKEN: BOT }, empty as unknown as typeof fetch, st);
+    const again = await run(empty, st, linkedTok); expect(again.s).toBe(200); expect(again.j).toEqual(first.j);
+  });
+  it('flood probe: 20000 unique tokens now fast and Telegram-bounded', async () => {
+    const st = createLinkState(); const f = tg(undefined); const t0 = performance.now();
+    for (let i = 0; i < 20000; i++) await handleLink(mk(randomUUID()), { TELEGRAM_BOT_TOKEN: BOT }, f as unknown as typeof fetch, st);
+    const ms = performance.now() - t0; console.log(`F8 20000 requests: ${f.mock.calls.length} Telegram calls, ${ms.toFixed(0)} ms (${(ms / 20000).toFixed(3)} ms/req)`);
+    expect(f.mock.calls.length).toBeLessThanOrEqual(120);
+  }, 60000);
+});

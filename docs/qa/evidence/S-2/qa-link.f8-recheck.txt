@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 C:/Users/User/Desktop/Claude Playground/IlmuHackathon
+
+stdout | docs/qa/evidence/S-2/qa-link.check.test.ts > QA S-2 > PROBE: random-token flood — Telegram calls and cost per request
+PROBE 20000 unique-token requests: 120 Telegram calls (none limited), 968 ms total, 0.048 ms/req
+
+stdout | docs/qa/evidence/S-2/qa-link.check.test.ts > QA S-2 > PROBE: random-token flood — Telegram calls and cost per request
+PROBE next 2000 requests with 20000 tokens already stored: 0.049 ms/req
+
+ ✓ docs/qa/evidence/S-2/qa-link.check.test.ts > QA S-2 > pending polls: 60 allowed, 61st is 429 and makes no Telegram call 58ms
+ ✓ docs/qa/evidence/S-2/qa-link.check.test.ts > QA S-2 > 40 polls in 2 min (the app) never hits the limit 9ms
+ ✓ docs/qa/evidence/S-2/qa-link.check.test.ts > QA S-2 > Connected sent once; repeat polls return the same {chatId, linkSig} with no Telegram call 4ms
+ ✓ docs/qa/evidence/S-2/qa-link.check.test.ts > QA S-2 > failed Connected send is not cached; next poll retries and then succeeds 2ms
+ ✓ docs/qa/evidence/S-2/qa-link.check.test.ts > QA S-2 > cache is per token: another token with no /start stays pending 1ms
+ ✓ docs/qa/evidence/S-2/qa-link.check.test.ts > QA S-2 > PROBE: random-token flood — Telegram calls and cost per request 1067ms
+stdout | docs/qa/evidence/S-2/qa-link.check.test.ts > QA F-8 recheck > global cap: 120 getUpdates/min across random tokens, then 429 with no Telegram call
+F8 300 unique tokens: 120 ok, 180 limited, 120 Telegram calls
+
+stdout | docs/qa/evidence/S-2/qa-link.check.test.ts > QA F-8 recheck > flood probe: 20000 unique tokens now fast and Telegram-bounded
+F8 20000 requests: 120 Telegram calls, 749 ms (0.037 ms/req)
+
+ ✓ docs/qa/evidence/S-2/qa-link.check.test.ts > QA F-8 recheck > global cap: 120 getUpdates/min across random tokens, then 429 with no Telegram call 16ms
+ ✓ docs/qa/evidence/S-2/qa-link.check.test.ts > QA F-8 recheck > an already-linked token still gets its answer while the global cap is exhausted 11ms
+ ✓ docs/qa/evidence/S-2/qa-link.check.test.ts > QA F-8 recheck > flood probe: 20000 unique tokens now fast and Telegram-bounded 750ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  11:34:19
+   Duration  2.33s (tests 93%, transform 5%, import 2%)
+

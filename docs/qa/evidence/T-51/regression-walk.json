@@ -1,0 +1,18 @@
+{
+  "tree": "HEAD d0d38a8 + uncommitted F-8 (logic) and TEAM_PROMPT.md",
+  "tool": "chrome-devtools MCP, dev server localhost:5173, stubbed camera (canvas stream) and speech, English, empty localStorage",
+  "onboarding": {
+    "screens_seen": ["Welcome (1/18)", "Which language (2)", "Name (3, input ob-name)", "Age (4)", "Stand without help (5)", "Pain areas (6)", "Days per week exercise (7)", "Fallen in past 12 months (8/16)", "Health questions (9/16, 4 yes/no, Next disabled until all 4 answered)", "When (10, time input + day buttons)", "How long (11, 5 min suggested / 10 min)", "Emergency contact (12, 2 text + 1 tel)", "Connect family Telegram (13; dev has no bot username -> 'Telegram isn't set up yet' + 'Skip for now')", "Camera consent (14, I agree)", "Camera check (15, Start camera -> '… fps', 'Please step into view' with a blank canvas, Next)", "Your plan is ready (16; 5 exercises, 6 minutes, Go to home)"],
+    "dots": "'Step n of 18' while 'exercise days' path is open (steps 1-7), 'of 16' from step 8 on (the 0-days path skips 7b/7c) - known nit from T-19",
+    "scripted_time_s": "about 25 s of machine time across 3 runs (not a human time)"
+  },
+  "session_synthetic": {
+    "setup": "routine arm_raise x3 seeded; PoseLandmarker.prototype.detectForVideo patched in-page to a 33-point pose; wrists up/rest toggled 3 times",
+    "counts": ["1 of 3", "2 of 3", "3 of 3"],
+    "screen_after": "Well done! / Back to home",
+    "log": {"endedBy": "completed", "results": [{"exerciseId": "arm_raise", "reps": 3, "target": 3, "manualReps": 0}]},
+    "notify": [{"type": "session_done", "sig": true, "data": {"exercises": 1, "minutes": 1}, "name": "Mei"}],
+    "spoken": ["Sit still for a moment.", "Sit still for a moment.", "Good! Slowly, take your time.", "Well done!"],
+    "note": "getUserMedia was called twice: dev StrictMode (T-5 camera release re-checked earlier)"
+  }
+}

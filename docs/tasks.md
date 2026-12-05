@@ -121,7 +121,7 @@ Final commit Mon 7 Dec before midnight (SPEC says "Sun", but 7 Dec 2026 is a Mon
   Done when: the APK installs on the elder's device, the camera works in a session, and the reminder fires at the set time.
 - [ ] **T-50** README. Owner: logic. Files: `README.md`. Deps: T-36. SPEC §16.
   Done when: it covers what the app is, the live URL, how to run it (`npm ci`, `npm run dev`, `npm test`), the env var names, and the privacy note (SPEC §12).
-- [ ] **T-51** Acceptance check F1–F10. Owner: qa. Files: `docs/qa/acceptance.md`. Deps: all tasks above.
+- [x] **T-51** Acceptance check F1–F10. Owner: qa. Files: `docs/qa/acceptance.md`. Deps: all tasks above. (first pass 5 Dec: no code FAIL; F1, F4, F7-F10 HUMAN-PENDING)
   Done when: each SPEC §15 criterion is PASS, FAIL or HUMAN-PENDING with linked evidence. Nothing untested is marked PASS.
 - [ ] **T-52** Elder session #3 + proof + demo. Owner: HUMAN. Deps: T-51. PRD §8, SPEC §16.
   Done when: there have been ≥ 3 elder sessions on separate days. A photo, a quote and a Telegram screenshot are collected (phone number and chat details blurred). The 2-min demo video is recorded. The final commit is made before midnight on 7 Dec.
@@ -150,4 +150,4 @@ Final commit Mon 7 Dec before midnight (SPEC says "Sun", but 7 Dec 2026 is a Mon
 - [x] **R-2** Send `fall_ok` only if `fall_possible` was delivered. Owner: ui (FallCheck).
 - [x] **R-3** [SAFETY, low] Detector: standing back up then leaving frame within 1 s can still trigger. Owner: logic.
 - Noted, no action: full name in templates matches SPEC §9; signed links never expire / bot token as HMAC key (LOW); no exit after the 3-min fall alert (SPEC §10 says stay on the call button).
-- [ ] **F-8** Link limiter: add a global per-instance cap and prune expired entries (no full map copy per call). Owner: logic.
+- [x] **F-8** Link limiter: add a global per-instance cap and prune expired entries (no full map copy per call). Owner: logic.
