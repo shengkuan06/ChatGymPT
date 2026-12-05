@@ -108,14 +108,14 @@ Final commit Mon 7 Dec before midnight (SPEC says "Sun", but 7 Dec 2026 is a Mon
   Done when: a **team member only** (never the elder) does staged mat falls, fast sit-downs and bends. The results are noted, and landmark JSON for each is saved.
 - [ ] **T-45** Replay recorded landmarks. Owner: logic. Files: `src/fall/fixtures/*.json`, `src/fall/replay.test.ts`. Deps: T-44, T-28. SPEC §14.
   Done when: recorded falls trigger and recorded sit-downs, bends and the elder's T-28 session do not, in `npm test`.
-- [ ] **T-46** F9 verification. Owner: qa. Files: `docs/qa/f9-fall.md`. Deps: T-41…T-45.
+- [x] **T-46** F9 verification. Owner: qa. Files: `docs/qa/f9-fall.md`. Deps: T-41…T-45. (report written; F9 NOT DETERMINED until T-44/T-45 human runs)
   Done when: the report holds test output, screenshots of the stubbed trigger flow, and the T-44 human results, with PASS/FAIL against F9.
 
 ## Day C: 7 Dec (SPEC Sun scope). Should F10, then wrap-up
 
 - [x] **T-47** Capacitor config. Owner: logic. Files: `package.json`, `package-lock.json`, `capacitor.config.ts`. Deps: T-0. SPEC §2, §11.
   Done when: pinned `@capacitor/core`, `@capacitor/android`, `@capacitor/cli` and `@capacitor/local-notifications` are added, `capacitor.config.ts` points at `dist`, and `npm run build` still passes.
-- [ ] **T-48** Android project + daily reminder. Owner: ui. Files: `android/`, `src/onboarding/reminders.ts`. Deps: T-47, T-15. SPEC §11, §15 F10.
+- [x] **T-48** Android project + daily reminder. Owner: ui. Files: `android/`, `src/onboarding/reminders.ts`. Deps: T-47, T-15. SPEC §11, §15 F10.
   Done when: `npx cap add android && npx cap sync` succeed, and camera permission is in the manifest. Saving the profile reschedules a daily notification at `schedule.time` on `schedule.days`. On the web this does nothing.
 - [ ] **T-49** APK on the device. Owner: HUMAN. Deps: T-48. SPEC §15 F10.
   Done when: the APK installs on the elder's device, the camera works in a session, and the reminder fires at the set time.

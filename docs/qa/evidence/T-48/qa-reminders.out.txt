@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 C:/Users/User/Desktop/Claude Playground/IlmuHackathon
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  11:09:03
+   Duration  570ms (transform 62%, import 24%, tests 7%, worker 7%)
+
