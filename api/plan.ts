@@ -66,13 +66,22 @@ function parseBody(b: unknown) {
   return { profile, allowed: exercises };
 }
 
-const SYSTEM_PROMPT = [
+// Full names, not codes: the model writes more natural text when told the language and register.
+// shortcut: Tamil card is hidden (redesign2 decision 1), so ta asks for English like the fallback templates.
+const LANG_NAMES: Record<string, string> = {
+  en: 'English',
+  ms: 'Bahasa Melayu (Malaysia), polite, use "anda"',
+  zh: 'Simplified Chinese, warm and plain, use 您, no 他们 for one person',
+  ta: 'English',
+};
+
+const systemPrompt = (language: string) => [
   'You plan a gentle exercise routine for an older adult. Reply with JSON only:',
   '{"routine":[{"id":string,"reps":number}],"message":string}.',
   'Use only ids from "allowed". Start and end with "breathing" (reps 1). 3 to 7 items, no other repeats.',
-  'Each reps must be within that exercise repsRange. Fit about sessionMinutes: 60s per breathing,',
-  'reps x secondsPerRep + 20s rest per exercise. Order to suit usualExercise.',
-  'message: one short friendly sentence in the profile language, max 200 chars, may use {name}, no links.',
+  'Each reps must be within that exercise repsRange. Fit within sessionMinutes: 60s per breathing,',
+  'reps x secondsPerRep per exercise, plus 60s rest between items (none after the last). Order to suit usualExercise.',
+  `message: one short friendly sentence in ${LANG_NAMES[language]}, max 200 chars, may use {name}, no links.`,
 ].join(' ');
 
 export async function handlePlan(req: Request, env: Env, fetchImpl: typeof fetch): Promise<Response> {
@@ -92,7 +101,7 @@ export async function handlePlan(req: Request, env: Env, fetchImpl: typeof fetch
       body: JSON.stringify({
         model,
         response_format: { type: 'json_object' },
-        messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: JSON.stringify(parsed) }],
+        messages: [{ role: 'system', content: systemPrompt(String(parsed.profile.language)) }, { role: 'user', content: JSON.stringify(parsed) }],
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });

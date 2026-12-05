@@ -54,6 +54,19 @@ describe('happy path', () => {
   });
 });
 
+describe('prompt names the message language in full', () => {
+  test.each([
+    ['en', 'English'],
+    ['ms', 'Bahasa Melayu (Malaysia), polite, use "anda"'],
+    ['zh', 'Simplified Chinese, warm and plain, use 您, no 他们 for one person'],
+  ])('%s → %s', async (language, name) => {
+    const { f } = await call(req(body({ profile: { ...PROFILE, language } })));
+    const sent = JSON.parse((f.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
+    expect(sent.messages[0].content).toContain(`message: one short friendly sentence in ${name},`);
+    expect(sent.messages[0].content).toContain('60s rest between items');
+  });
+});
+
 describe('400 on invalid body (name / phone / free text rejected)', () => {
   test.each([
     ['name in profile', body({ profile: { ...PROFILE, name: 'Ah Ma' } })],

@@ -47,8 +47,9 @@ describe('fits sessionMinutes ±1 min (as far as allowed exercises reach)', () =
     expect(r.items.length).toBeLessThan(LIBRARY.length + 1);
     expect(r.items.length).toBeGreaterThanOrEqual(3); // still at least one exercise
   });
+  // redesign2: at 5 min the 60 s rests leave room for one exercise only (drop rather than overrun), so check at 10.
   test('keeps both upper and lower body when trimming', () => {
-    const ids = defaultPlan(safety({ level: 3 }), 5, 'en').items.map((i) => i.exerciseId);
+    const ids = defaultPlan(safety({ level: 3 }), 10, 'en').items.map((i) => i.exerciseId);
     expect(ids.some((id) => body(id) === 'upper')).toBe(true);
     expect(ids.some((id) => body(id) === 'lower')).toBe(true);
   });
@@ -94,8 +95,23 @@ describe('message', () => {
     const r = defaultPlan(safety({ allowed: [getExercise('breathing')!], gentle: true }), 5, 'en');
     expect(r.items.map((i) => i.exerciseId)).toEqual(['breathing', 'breathing']);
   });
-  test('non-English v1 languages fall back to the English template', () => {
-    expect(defaultPlan(safety(), 10, 'ms').message).toBe(defaultPlan(safety(), 10, 'en').message);
+  // QA R2-3 L1: Home showed the English message in ms and zh.
+  test.each(['ms', 'zh'] as const)('%s has its own normal and gentle message, with {name}, ≤ 200 chars', (lang) => {
+    for (const gentle of [false, true]) {
+      const m = defaultPlan(safety({ gentle }), 10, lang).message;
+      expect(m).not.toBe(defaultPlan(safety({ gentle }), 10, 'en').message);
+      expect(m).toContain('{name}');
+      expect(m.length).toBeLessThanOrEqual(200);
+    }
+  });
+  test('exact ms and zh texts', () => {
+    expect(defaultPlan(safety(), 10, 'ms').message).toBe('Helo {name}! Ini senaman ringan anda hari ini. Buat perlahan-lahan dan berhenti jika ada yang sakit.');
+    expect(defaultPlan(safety({ gentle: true }), 10, 'ms').message).toBe('Helo {name}! Senaman hari ini kami jadikan sangat ringan.');
+    expect(defaultPlan(safety(), 10, 'zh').message).toBe('{name}，您好！这是您今天的轻松运动。慢慢做，如果哪里痛就停下来。');
+    expect(defaultPlan(safety({ gentle: true }), 10, 'zh').message).toBe('{name}，您好！今天的运动我们安排得特别轻松。');
+  });
+  test('ta (hidden) falls back to the English message', () => {
+    expect(defaultPlan(safety(), 10, 'ta').message).toBe(defaultPlan(safety(), 10, 'en').message);
   });
 });
 

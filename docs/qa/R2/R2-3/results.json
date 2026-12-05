@@ -1,0 +1,442 @@
+[
+ {
+  "name": "ms 360x800 ob-0",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 360x800 ob-1",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 360x800 ob-2",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 360x800 ob-3",
+  "pass": false,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[\"Pinggul <> Seterusnya\"]}"
+ },
+ {
+  "name": "ms 360x800 ob-4",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 360x800 ob-5",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 360x800 ob-6",
+  "pass": false,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[\"Tidak <> Seterusnya\"]}"
+ },
+ {
+  "name": "ms 360x800 ob-7",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 360x800 ob-8",
+  "pass": false,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[\"Jum <> Seterusnya\",\"Sab <> Seterusnya\",\"Ahd <> Seterusnya\"]}"
+ },
+ {
+  "name": "ms 360x800 ob-9",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 360x800 ob-10",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 360x800 ob-11",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 360x800 ob-12",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 360x800 ob-13",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 360x800 ob-15",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 360x800 home",
+  "pass": false,
+  "detail": "{\"hScroll\":true,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 360x800 intro",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 360x800 fall",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 360x800 live",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 360x800 rest",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 360x800 complete",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 360x800 help",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 ob-0",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 ob-1",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 ob-2",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 ob-3",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 ob-4",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 ob-5",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 ob-6",
+  "pass": false,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[\"Ya <> Seterusnya\",\"Tidak <> Seterusnya\"]}"
+ },
+ {
+  "name": "ms 1280x800 ob-7",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 ob-8",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 ob-9",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 ob-10",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 ob-11",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 ob-12",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 ob-13",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 ob-15",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 home",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 intro",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 fall",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 live",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 rest",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 complete",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "ms 1280x800 help",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 360x800 ob-0",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 360x800 ob-1",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 360x800 ob-2",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 360x800 ob-3",
+  "pass": false,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[\"髋部 <> 下一步\",\"膝盖 <> 下一步\"]}"
+ },
+ {
+  "name": "zh 360x800 ob-4",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 360x800 ob-5",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 360x800 ob-6",
+  "pass": false,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[\"是 <> 下一步\"]}"
+ },
+ {
+  "name": "zh 360x800 ob-7",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 360x800 ob-8",
+  "pass": false,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[\"日 <> 下一步\"]}"
+ },
+ {
+  "name": "zh 360x800 ob-9",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 360x800 ob-10",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 360x800 ob-11",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 360x800 ob-12",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 360x800 ob-13",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 360x800 ob-15",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 360x800 home",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 360x800 intro",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 360x800 fall",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 360x800 live",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 360x800 rest",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 360x800 complete",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 360x800 help",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 ob-0",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 ob-1",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 ob-2",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 ob-3",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 ob-4",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 ob-5",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 ob-6",
+  "pass": false,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[\"是 <> 下一步\",\"否 <> 下一步\"]}"
+ },
+ {
+  "name": "zh 1280x800 ob-7",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 ob-8",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 ob-9",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 ob-10",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 ob-11",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 ob-12",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 ob-13",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 ob-15",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 home",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 intro",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 fall",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 live",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 rest",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 complete",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ },
+ {
+  "name": "zh 1280x800 help",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"english\":[],\"rawKeys\":[],\"clippedBtns\":[],\"btnOverlap\":[]}"
+ }
+]

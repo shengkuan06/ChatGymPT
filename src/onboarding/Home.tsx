@@ -29,7 +29,7 @@ export default function Home({ state, saveFailed, remindersOff = false, onStart,
         <p className="lead">{t('home.plan_summary', lang, { name: profile.name, n: planExercises(routine), m: planMinutes(routine) })}</p>
         <ul className="chips">
           {routine.items.map((it, i) => (
-            <li key={i}><ExerciseIcon id={it.exerciseId} /><span>{getExercise(it.exerciseId)?.name ?? it.exerciseId}</span></li>
+            <li key={i}><ExerciseIcon id={it.exerciseId} /><span>{getExercise(it.exerciseId) ? t(`exercise.${it.exerciseId}`, lang) : it.exerciseId}</span></li>
           ))}
         </ul>
         <p className="lead">{fillName(routine.message, profile.name)}</p>

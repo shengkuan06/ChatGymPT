@@ -301,3 +301,146 @@ body { background: var(--cream); color: var(--ink-2); font-family: var(--font-bo
 .settings-link .big { padding: 12px 28px; border-radius: 9999px; background: var(--surface); }
 .settings-link .big.ok { background: #D8F3E0; color: #0E4020; }
 .settings-link .big.warn { background: #FDECEC; color: #8E1B1B; }
+
+/* R2-2: intro (Stitch 5) and rest (Stitch 7) cards inside the session layout */
+.intro-card .progress-pill { background: var(--surface); color: var(--ink-2); }
+.intro-card .lead, .rest-step .lead { margin: 0; }
+.up-next { display: flex; align-items: center; gap: 16px; width: 100%; box-sizing: border-box; padding: 16px 24px; border-radius: 28px; background: var(--surface-low); text-align: left; }
+.up-next p { margin: 0; font-size: 1.05rem; line-height: 1.4; }
+
+/* R2-4: Settings rows (Stitch 11) */
+.settings-rows { list-style: none; margin: 0; padding: 12px; gap: 4px; }
+.settings-row { width: 100%; min-height: 88px; padding: 12px 16px; border: 0; border-radius: 28px; background: transparent; color: var(--ink-2); font-family: var(--font-body); display: flex; align-items: center; gap: 20px; text-align: left; cursor: pointer; }
+.settings-row:hover { background: var(--surface-low); }
+.settings-row:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; }
+.settings-icon { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--surface); display: inline-flex; align-items: center; justify-content: center; }
+.settings-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.settings-text strong { font-size: 1.25rem; }
+.settings-text span { font-size: 1.05rem; color: var(--ink-variant); overflow-wrap: anywhere; }
+.settings-profile { display: flex; flex-direction: column; gap: 16px; }
+.settings-profile label { font-size: 1.2rem; font-weight: 700; }
+
+/* R2-5 B6: wide screens, keep the week row together instead of pushing the count to the far edge */
+.home-screen .week { justify-content: center; column-gap: 48px; }
+
+/* R2-5: phone layer (redesign2 decision 6, Stitch *_phone) */
+@media (max-width: 600px) {
+  /* B1: onboarding progress is one compact bar, not wrapping dots */
+  .dots { flex: 1; flex-wrap: nowrap; gap: 3px; max-width: 55%; }
+  .dots li { flex: 1; width: auto; height: 8px; border-radius: 4px; }
+  .dots li.on { transform: none; }
+
+  /* B2: Home = 4._home_phone */
+  .home-screen { gap: 24px; }
+  .home-top { flex-wrap: nowrap; align-items: flex-start; }
+  .home-top .pill-btn { flex: none; width: 64px; height: 64px; min-height: 64px; padding: 0; justify-content: center; }
+  .home-top .pill-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .home-card { padding: 28px 24px; gap: 20px; }
+  .home-card-head { flex-wrap: nowrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .home-card-head .status-pill { flex: none; }
+  .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .chips li { flex-direction: row; justify-content: flex-start; text-align: left; padding: 14px 12px; gap: 8px; font-size: 1.05rem; }
+  .chips li svg { flex: none; }
+  .home-screen .week { flex-direction: column; align-items: stretch; gap: 12px; padding: 20px; }
+  .home-screen .week .week-count { order: -1; font-size: 1.3rem; }
+  .home-screen .week ol { flex: none; max-width: none; }
+
+  /* B3: live session, compact card, and controls that never cover content */
+  .controls { padding: 10px 16px; gap: 10px; }
+  .btn-stop, .btn-help { min-height: 72px; padding: 0 12px; font-size: 1.05rem; }
+  .session-screen { padding: 16px 16px 200px; }
+  .session-screen .exercise { padding: 18px 16px; }
+  .session-screen .ring { width: 150px !important; height: 150px !important; }
+  .session-screen .count-num { font-size: 3.6rem; letter-spacing: -1px; }
+  .session-screen .count-of { font-size: 1.2rem; }
+  .session-screen .pose-view video { max-height: 32vh; }
+
+  /* 5 / 7 phone: left-aligned text, full-width primary button */
+  .intro-card { align-items: stretch; text-align: left; }
+  .intro-card .status-pill { align-self: flex-start; }
+  .intro-card .btn-glow { width: 100%; }
+
+  /* 8 / 11 phone */
+  .complete-screen h1 { font-size: 2.4rem; }
+  .settings-row { min-height: 80px; gap: 14px; padding: 10px 8px; }
+  .settings-icon { width: 48px; height: 48px; }
+}
+
+/* R2-5: live exercise on phones = 6._live_exercise_phone. The camera fills the screen; name pill, rep ring,
+   status and cue bubble float over it; "+1 I did it" sits just above the pinned Stop/Help bar. */
+@media (max-width: 600px) {
+  .session-screen:has(.live-card) { position: relative; display: block; min-height: 100vh; padding: 0; }
+  .session-screen:has(.live-card) .session-camera { gap: 0; }
+  .session-screen:has(.live-card) .pose-view, .session-screen:has(.live-card) .pose-view video { width: 100%; border-radius: 0; }
+  .session-screen:has(.live-card) .pose-view video { height: calc(100vh - 196px); max-height: none; object-fit: cover; }
+  .session-screen:has(.live-card) .progress-pill { display: none; }
+  .live-card { position: static; padding: 0; background: none; box-shadow: none; animation: none; }
+  .live-card .demo { display: none; }
+  .live-card h1 { position: absolute; z-index: 3; top: 16px; left: 16px; max-width: calc(100% - 160px); padding: 8px 20px; border-radius: 9999px; background: var(--cream); color: var(--ink-2); font-size: 1.4rem; line-height: 1.25; text-align: left; }
+  .live-card .ring { position: absolute; z-index: 3; top: 12px; right: 16px; width: 104px !important; height: 104px !important; border-radius: 50%; background: var(--cream); box-shadow: 0 0 0 6px rgba(246, 242, 236, 0.35); }
+  .live-card .count-num { font-size: 2.2rem; letter-spacing: 0; }
+  .live-card .count-of { font-size: 1.2rem; }
+  /* can't-see / sit-still / breathe: under the pill and ring, so it never meets the cue bubble or the buttons */
+  .live-card .big { position: absolute; z-index: 3; top: 132px; left: 16px; right: 16px; margin: 0; padding: 12px 20px; border-radius: 28px; background: var(--cream); color: var(--ink-2); font-size: 1.2rem; text-align: center; }
+  .live-card .big.warn { background: #FDECEC; color: #8E1B1B; }
+  .live-card .bubble, .live-card .counter { position: fixed; z-index: 4; left: 16px; right: 16px; bottom: 196px; width: auto; margin: 0; background: var(--cream); color: var(--ink-2); }
+  .live-card .counter { padding: 12px 20px; border-radius: 28px; text-align: center; }
+  .live-card .did-it { position: fixed; z-index: 6; left: 16px; right: 16px; bottom: 102px; width: auto; min-height: 76px; }
+  .live-card .rest-card { position: fixed; z-index: 4; left: 16px; right: 16px; top: 30%; width: auto; padding: 28px 20px; border-radius: 36px; background: var(--cream); color: var(--ink-2); }
+  .live-card .rest-card .bubble { position: static; }
+}
+
+/* R2-5: intro and rest on phones = 5/7 phone. Cream full screen; the camera keeps running for fall detection
+   but is visually hidden (opacity 0 still decodes frames). */
+@media (max-width: 600px) {
+  .session-screen:has(.intro-card), .session-screen:has(.rest-step) { background: var(--cream); display: block; padding: 24px 16px 200px; }
+  .session-screen:has(.intro-card) .session-camera, .session-screen:has(.rest-step) .session-camera { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+  .intro-card, .rest-step { background: none; box-shadow: none; padding: 0; }
+  .rest-step { align-items: center; text-align: center; }
+  .rest-step .up-next { order: 1; flex-direction: column; align-items: flex-start; padding: 24px; border-radius: 36px; background: var(--white); box-shadow: var(--shadow-card); }
+  .rest-step .btn-primary { order: 2; width: 100%; background: var(--surface); color: var(--ink-2); }
+}
+/* 9 phone: the "I'm OK" target is a big white card */
+@media (max-width: 600px) {
+  .btn-ok { min-height: 280px; border-radius: 36px; background: var(--white); color: var(--ink); font-size: 2.4rem; flex-direction: column; gap: 16px; box-shadow: none; }
+  .alert-screen h1 { font-size: 2rem; }
+}
+/* 7: "UP NEXT · 2 OF 5" label */
+.up-next-label { color: #A33A00; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
+/* Phone Stop/Help: the BM label "Berhenti / Saya rasa sakit" wraps to 3 lines in a 159px button; keep it inside 72px so the bar never grows into "+1 I did it" */
+@media (max-width: 600px) {
+  .btn-stop, .btn-help { line-height: 1.15; gap: 8px; padding: 0 10px; }
+  .btn-stop svg, .btn-help svg { width: 24px; height: 24px; flex: none; }
+}
+
+/* R2-3 L2/L3 (long BM text on phones) */
+@media (max-width: 600px) {
+  /* L2: Home card text may wrap but never widens the card */
+  .home-card-head h2 { min-width: 0; overflow-wrap: anywhere; }
+  .chips li { min-width: 0; }
+  .chips li span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+  /* L3: name pill, ring and status as one overlay grid; the status row starts below the taller of pill and ring */
+  .live-card { position: absolute; z-index: 3; top: 12px; left: 16px; right: 16px; display: grid; grid-template-columns: minmax(0, 1fr) 104px; column-gap: 20px; /* the ring has a 6px glow (V1) */ row-gap: 12px; align-items: start; }
+  .live-card h1 { position: static; grid-row: 1; grid-column: 1; justify-self: start; max-width: 100%; margin-top: 4px; }
+  .live-card .ring { position: relative; grid-row: 1; grid-column: 2; } /* relative: .ring-center is absolute inside it (L4) */
+  .live-card .big { position: static; grid-row: 2; grid-column: 1 / -1; }
+}
+@media (max-width: 600px) { .home-card-head { flex-wrap: wrap; } }
+@media (max-width: 400px) { .chips { grid-template-columns: minmax(0, 1fr); } }
+
+/* R2-5: Settings = 11._settings_phone (3 cards, dividers, compact rows, round back + title on one row) */
+.settings-top { justify-content: flex-start; }
+.settings-top h1 { margin: 0; }
+.settings-rows li + li { border-top: 1px solid var(--outline-variant); }
+.settings-text .is-ok { color: #1B6B35; font-weight: 700; }
+@media (max-width: 600px) {
+  .settings-top .btn-back { width: 64px; min-height: 64px; padding: 0; justify-content: center; border-radius: 50%; }
+  .settings-top .btn-back span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .settings-top h1 { font-size: 1.7rem; }
+  .settings-screen { gap: 16px; }
+  .settings-rows { padding: 4px 16px; border-radius: 32px; }
+  .settings-row { min-height: 72px; padding: 12px 0; gap: 14px; border-radius: 0; }
+  .settings-icon { width: 32px; height: 32px; background: none; }
+  .settings-text strong { font-size: 1.15rem; line-height: 1.25; }
+  .settings-row-camera .settings-text span { display: none; }
+}

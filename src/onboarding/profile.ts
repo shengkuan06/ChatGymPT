@@ -1,4 +1,5 @@
-import type { Profile, Routine, SessionLog } from '../types';
+import type { Lang, Profile, Routine, SessionLog } from '../types';
+import { t } from '../i18n';
 import { estimateSeconds } from '../plan/duration';
 import type { Draft } from './flow';
 
@@ -38,4 +39,11 @@ export const withLink = (p: Profile, { chatId, linkSig }: { chatId: number; link
 export function telegramLink(p: Profile): { chatId: number; sig: string } | undefined {
   const { telegramChatId: chatId, telegramLinkSig: sig } = p.emergencyContact;
   return chatId !== undefined && sig ? { chatId, sig } : undefined;
+}
+
+/** Settings row value: "Mon Wed Fri · 08:30" (Mon-first) or "Every day · 08:30". */
+export function scheduleSummary({ time, days }: Profile['schedule'], lang: Lang): string {
+  const list = days.length === 7 ? t('settings.every_day', lang)
+    : [...days].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map((d) => t(`home.day.${d}`, lang)).join(' ');
+  return `${list} · ${time}`;
 }

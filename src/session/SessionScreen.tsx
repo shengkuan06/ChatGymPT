@@ -10,7 +10,8 @@ import { Icon } from '../ui/Icons';
 import { Ring } from '../ui/Ring';
 import { WeekRow } from '../ui/WeekRow';
 import { createFallDetector } from '../fall/detector';
-import { buildLog, endedByFor, resumeIndex, sessionSummary, telHref } from './runner';
+import { afterPhase, buildLog, endedByFor, resumeIndex, sessionSummary, telHref, type Phase } from './runner';
+import { IntroStep, RestStep } from './PhaseCards';
 import { telegramLink } from '../onboarding/profile';
 import { sendNotify } from '../notify/telegram';
 import { speakKey, stopSpeech } from './voice';
@@ -25,7 +26,8 @@ export default function SessionScreen({ profile, routine, sessions = [], onSave,
     const def = getExercise(it.exerciseId);
     return def ? [{ def, reps: it.reps }] : []; // unknown ids are skipped, never crash a session
   });
-  const [idx, setIdx] = useState(0);
+  const [{ phase, idx }, setPos] = useState<{ phase: Phase; idx: number }>({ phase: 'intro', idx: 0 });
+  const advance = () => setPos((p) => afterPhase(p.phase, p.idx, steps.length));
   const [results, setResults] = useState<SessionLog['results']>([]);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [ended, setEnded] = useState<'stopped_pain' | 'help' | null>(null);
@@ -88,7 +90,7 @@ export default function SessionScreen({ profile, routine, sessions = [], onSave,
   if (fall) {
     return (
       <FallCheck profile={profile}
-        onResume={() => { detector.current = createFallDetector(); setIdx((i) => resumeIndex(i, results.length)); setFall(false); }}
+        onResume={() => { detector.current = createFallDetector(); setPos((p) => ({ phase: 'intro', idx: resumeIndex(p.idx, results.length) })); setFall(false); }}
         onLog={(endedBy, alertNotSent) => {
           saved.current = true;
           const log = buildLog(startedAt.current, new Date(), results, endedBy);
@@ -149,12 +151,16 @@ export default function SessionScreen({ profile, routine, sessions = [], onSave,
   const step = steps[idx];
   return (
     <main className="session-screen">
-      <ExerciseStep key={idx} def={step.def} target={step.reps} lang={lang} poseSink={poseSink}
-        onDone={(r) => setResults((rs) => [...rs, r])} onNext={() => setIdx((i) => i + 1)} />
+      {phase === 'intro' && <IntroStep key={`i${idx}`} step={step} n={idx + 1} total={steps.length} lang={lang} onReady={advance} />}
+      {phase === 'live' && (
+        <ExerciseStep key={`l${idx}`} def={step.def} target={step.reps} lang={lang} poseSink={poseSink}
+          onDone={(r) => setResults((rs) => [...rs, r])} onNext={advance} />
+      )}
+      {phase === 'rest' && <RestStep key={`r${idx}`} next={step} n={idx + 1} total={steps.length} lang={lang} onDone={advance} />}
       <div className="session-camera">
         <PoseView onPose={onPose} onError={(k) => setCameraError(k)} />
         {cameraError && <p className="note note-error" role="alert">{t(`camera.${cameraError}`, lang)}</p>}
-        <p className="progress-pill">{t('session.progress', lang, { n: idx + 1, total: steps.length })}</p>
+        {phase === 'live' && <p className="progress-pill">{t('session.progress', lang, { n: idx + 1, total: steps.length })}</p>}
       </div>
       {import.meta.env.DEV && <button className="btn-dev" onClick={triggerFall}>Simulate fall (dev)</button>}
       <Controls lang={lang} onStopPain={() => endEarly('stopped_pain')} onHelp={() => endEarly('help')} />

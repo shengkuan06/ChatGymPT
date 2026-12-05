@@ -48,7 +48,7 @@ export default function App() {
     return <Streak sessions={state.sessions} lang={profile.language} onBack={() => setView('home')} />;
   }
   if (view === 'settings') {
-    return <Settings profile={profile} onBack={() => setView('home')} onSave={(p) => save({ ...state, profile: p })} />;
+    return <Settings profile={profile} onBack={() => setView('home')} onSave={(p, r) => save({ ...state, profile: p, routine: r ?? routine })} />;
   }
   return (
     <Home state={{ ...state, profile, routine }} saveFailed={saveFailed} remindersOff={remindersOff}

@@ -33,7 +33,7 @@ export function PlanReady({ profile, onDone }: { profile: Profile; onDone: (rout
       <ol className="plan-list">
         {routine.items.map((it, i) => {
           const def = getExercise(it.exerciseId);
-          const exercise = def?.name ?? it.exerciseId;
+          const exercise = def ? t(`exercise.${def.id}`, lang) : it.exerciseId;
           return <li key={i}><ExerciseIcon id={it.exerciseId} size={32} /><span>{t(def?.timedSeconds ? 'ob.plan.item_timed' : 'ob.plan.item', lang, { exercise, reps: it.reps })}</span></li>;
         })}
       </ol>

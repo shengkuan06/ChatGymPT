@@ -1,0 +1,312 @@
+[
+ {
+  "name": "360x800 starts on intro (Stitch 5)",
+  "pass": true,
+  "detail": "Overhead arm raise"
+ },
+ {
+  "name": "360x800 1-intro-ex1 layout",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"small\":[],\"rawKeys\":[]}"
+ },
+ {
+  "name": "360x800 fall check opens from intro",
+  "pass": true,
+  "detail": "Are you okay?"
+ },
+ {
+  "name": "360x800 2-fall-from-intro layout",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"small\":[],\"rawKeys\":[]}"
+ },
+ {
+  "name": "360x800 after fall OK -> intro again",
+  "pass": true,
+  "detail": "Overhead arm raise"
+ },
+ {
+  "name": "360x800 I'm ready -> live",
+  "pass": true,
+  "detail": "Overhead arm raise"
+ },
+ {
+  "name": "360x800 3-live-ex1 layout",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"small\":[],\"rawKeys\":[]}"
+ },
+ {
+  "name": "360x800 reps done -> rest (Stitch 7)",
+  "pass": true,
+  "detail": "Rest a moment"
+ },
+ {
+  "name": "360x800 rest starts at 60",
+  "pass": true,
+  "detail": "58"
+ },
+ {
+  "name": "360x800 4-rest layout",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"small\":[],\"rawKeys\":[]}"
+ },
+ {
+  "name": "360x800 rest counts down",
+  "pass": true,
+  "detail": "58->55"
+ },
+ {
+  "name": "360x800 rest paused while hidden",
+  "pass": true,
+  "detail": "55->55"
+ },
+ {
+  "name": "360x800 rest resumes when visible",
+  "pass": true,
+  "detail": "55->52"
+ },
+ {
+  "name": "360x800 Stop+Help visible on rest",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "360x800 Skip rest -> next intro",
+  "pass": true,
+  "detail": "Seated marching"
+ },
+ {
+  "name": "360x800 5-intro-ex2 layout",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"small\":[],\"rawKeys\":[]}"
+ },
+ {
+  "name": "360x800 Stop+Help visible on intro",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "360x800 rest after ex2",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "360x800 fall check opens from rest",
+  "pass": true,
+  "detail": "Are you okay?"
+ },
+ {
+  "name": "360x800 6-fall-from-rest layout",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"small\":[],\"rawKeys\":[]}"
+ },
+ {
+  "name": "360x800 after fall on rest -> an intro",
+  "pass": true,
+  "detail": "Side arm raise"
+ },
+ {
+  "name": "360x800 last exercise intro",
+  "pass": true,
+  "detail": "Side arm raise"
+ },
+ {
+  "name": "360x800 no rest after last",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "360x800 reaches Complete (8)",
+  "pass": true,
+  "detail": "Well done!"
+ },
+ {
+  "name": "360x800 7-complete layout",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"small\":[],\"rawKeys\":[]}"
+ },
+ {
+  "name": "360x800 Stop works on intro",
+  "pass": true,
+  "detail": "Rest. If pain continues, please see a doctor."
+ },
+ {
+  "name": "360x800 8-after-stop-on-intro layout",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"small\":[],\"rawKeys\":[]}"
+ },
+ {
+  "name": "360x800 Help works on intro",
+  "pass": true,
+  "detail": "Please call Mei Ling now"
+ },
+ {
+  "name": "360x800 Stop works on rest",
+  "pass": true,
+  "detail": "Rest. If pain continues, please see a doctor."
+ },
+ {
+  "name": "360x800 Help works on rest",
+  "pass": true,
+  "detail": "Please call Mei Ling now"
+ },
+ {
+  "name": "360x800 9-help-from-rest layout",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"small\":[],\"rawKeys\":[]}"
+ },
+ {
+  "name": "1280x800 starts on intro (Stitch 5)",
+  "pass": true,
+  "detail": "Overhead arm raise"
+ },
+ {
+  "name": "1280x800 1-intro-ex1 layout",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"small\":[],\"rawKeys\":[]}"
+ },
+ {
+  "name": "1280x800 fall check opens from intro",
+  "pass": true,
+  "detail": "Are you okay?"
+ },
+ {
+  "name": "1280x800 2-fall-from-intro layout",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"small\":[],\"rawKeys\":[]}"
+ },
+ {
+  "name": "1280x800 after fall OK -> intro again",
+  "pass": true,
+  "detail": "Overhead arm raise"
+ },
+ {
+  "name": "1280x800 I'm ready -> live",
+  "pass": true,
+  "detail": "Overhead arm raise"
+ },
+ {
+  "name": "1280x800 3-live-ex1 layout",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"small\":[],\"rawKeys\":[]}"
+ },
+ {
+  "name": "1280x800 reps done -> rest (Stitch 7)",
+  "pass": true,
+  "detail": "Rest a moment"
+ },
+ {
+  "name": "1280x800 rest starts at 60",
+  "pass": true,
+  "detail": "58"
+ },
+ {
+  "name": "1280x800 4-rest layout",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"small\":[],\"rawKeys\":[]}"
+ },
+ {
+  "name": "1280x800 rest counts down",
+  "pass": true,
+  "detail": "58->55"
+ },
+ {
+  "name": "1280x800 rest paused while hidden",
+  "pass": true,
+  "detail": "55->55"
+ },
+ {
+  "name": "1280x800 rest resumes when visible",
+  "pass": true,
+  "detail": "55->52"
+ },
+ {
+  "name": "1280x800 Stop+Help visible on rest",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "1280x800 Skip rest -> next intro",
+  "pass": true,
+  "detail": "Seated marching"
+ },
+ {
+  "name": "1280x800 5-intro-ex2 layout",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"small\":[],\"rawKeys\":[]}"
+ },
+ {
+  "name": "1280x800 Stop+Help visible on intro",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "1280x800 rest after ex2",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "1280x800 fall check opens from rest",
+  "pass": true,
+  "detail": "Are you okay?"
+ },
+ {
+  "name": "1280x800 6-fall-from-rest layout",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"small\":[],\"rawKeys\":[]}"
+ },
+ {
+  "name": "1280x800 after fall on rest -> an intro",
+  "pass": true,
+  "detail": "Side arm raise"
+ },
+ {
+  "name": "1280x800 last exercise intro",
+  "pass": true,
+  "detail": "Side arm raise"
+ },
+ {
+  "name": "1280x800 no rest after last",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "1280x800 reaches Complete (8)",
+  "pass": true,
+  "detail": "Well done!"
+ },
+ {
+  "name": "1280x800 7-complete layout",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"small\":[],\"rawKeys\":[]}"
+ },
+ {
+  "name": "1280x800 Stop works on intro",
+  "pass": true,
+  "detail": "Rest. If pain continues, please see a doctor."
+ },
+ {
+  "name": "1280x800 8-after-stop-on-intro layout",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"small\":[],\"rawKeys\":[]}"
+ },
+ {
+  "name": "1280x800 Help works on intro",
+  "pass": true,
+  "detail": "Please call Mei Ling now"
+ },
+ {
+  "name": "1280x800 Stop works on rest",
+  "pass": true,
+  "detail": "Rest. If pain continues, please see a doctor."
+ },
+ {
+  "name": "1280x800 Help works on rest",
+  "pass": true,
+  "detail": "Please call Mei Ling now"
+ },
+ {
+  "name": "1280x800 9-help-from-rest layout",
+  "pass": true,
+  "detail": "{\"hScroll\":false,\"small\":[],\"rawKeys\":[]}"
+ }
+]

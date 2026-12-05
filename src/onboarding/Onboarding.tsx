@@ -15,7 +15,7 @@ import { Schedule } from './screens/Schedule';
 import { Choice } from './screens/Choice';
 import { MultiChoice } from './screens/MultiChoice';
 
-const LANGS: readonly Lang[] = ['en']; // v1 is English only
+const LANGS: readonly Lang[] = ['en', 'ms', 'zh']; // redesign2: Tamil stays hidden
 const AGES: readonly AgeBand[] = ['60-69', '70-79', '80+'];
 const MOBILITY: readonly Mobility[] = ['independent', 'aid', 'seated_only'];
 // shortcut: text chips instead of a body picture / picture chips (SPEC §4 #6, #7b); swap in images if time allows.

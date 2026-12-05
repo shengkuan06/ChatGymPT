@@ -4,10 +4,23 @@ import type { SafetyResult } from '../safety/filter';
 import { estimateSeconds } from './duration';
 
 // CONTRACT §4.2 / SPEC §7.3: breathing → upper → lower → breathing, level reps, trimmed to sessionMinutes + 1 min.
-// shortcut: v1 is English only, so every language uses the en template; add ms/zh/ta here for F13.
-const TEMPLATES: Record<'normal' | 'gentle', string> = {
+type Tone = 'normal' | 'gentle';
+const EN: Record<Tone, string> = {
   normal: "Hello {name}! Here is today's gentle exercise. Go slowly and stop if anything hurts.",
   gentle: "Hello {name}! We've kept today very gentle.",
+};
+// shortcut: Tamil card is hidden (redesign2 decision 1), so ta uses EN; add a TA table if it is shown.
+const TEMPLATES: Record<Lang, Record<Tone, string>> = {
+  en: EN,
+  ms: {
+    normal: 'Helo {name}! Ini senaman ringan anda hari ini. Buat perlahan-lahan dan berhenti jika ada yang sakit.',
+    gentle: 'Helo {name}! Senaman hari ini kami jadikan sangat ringan.',
+  },
+  zh: {
+    normal: '{name}，您好！这是您今天的轻松运动。慢慢做，如果哪里痛就停下来。',
+    gentle: '{name}，您好！今天的运动我们安排得特别轻松。',
+  },
+  ta: EN,
 };
 
 const BREATH: RoutineItem = { exerciseId: 'breathing', reps: 1 };
@@ -33,7 +46,7 @@ function raiseReps(items: RoutineItem[], limit: number): RoutineItem[] {
   return out;
 }
 
-export function defaultPlan(safety: SafetyResult, sessionMinutes: SessionMinutes, _lang: Lang): Routine {
+export function defaultPlan(safety: SafetyResult, sessionMinutes: SessionMinutes, lang: Lang): Routine {
   let upper = safety.allowed.filter((e) => e.body === 'upper');
   let lower = safety.allowed.filter((e) => e.body === 'lower');
   const limit = sessionMinutes * 60 + TOLERANCE_SECONDS;
@@ -44,7 +57,7 @@ export function defaultPlan(safety: SafetyResult, sessionMinutes: SessionMinutes
   }
   return {
     items: raiseReps(build(upper, lower, safety.level), limit),
-    message: TEMPLATES[safety.gentle ? 'gentle' : 'normal'],
+    message: TEMPLATES[lang][safety.gentle ? 'gentle' : 'normal'],
     source: 'default',
     createdAt: new Date().toISOString(),
   };

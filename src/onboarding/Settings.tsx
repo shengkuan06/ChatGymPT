@@ -1,41 +1,103 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { t } from '../i18n';
-import type { Profile } from '../types';
-import { telegramLink, withLink } from './profile';
+import type { Lang, Mobility, Profile, Routine } from '../types';
+import { scheduleSummary, telegramLink, withLink } from './profile';
 import { TelegramLink } from './screens/TelegramLink';
+import { Schedule } from './screens/Schedule';
+import { Minutes } from './screens/Minutes';
+import { Contact } from './screens/Contact';
+import { Choice } from './screens/Choice';
+import { PlanReady } from './screens/PlanReady';
+import CameraSetup from './screens/CameraSetup';
 import { Icon } from '../ui/Icons';
 
-/** Settings: connect family Telegram later (SPEC §4, screen 13 may be skipped). */
-export default function Settings({ profile, onSave, onBack }: { profile: Profile; onSave: (p: Profile) => void; onBack: () => void }) {
-  const lang = profile.language;
-  const [linking, setLinking] = useState(false);
+const LANGS: readonly Lang[] = ['en', 'ms', 'zh'];
+const MOBILITY: readonly Mobility[] = ['independent', 'aid', 'seated_only'];
+const NAME_MAX = 30;
+const GROUPS = [[0, 3], [3, 5], [5, 7]] as const; // Stitch 11: plan · people · device
+type Row = 'profile' | 'schedule' | 'minutes' | 'contact' | 'telegram' | 'camera' | 'language';
+
+const mobilityLabel = (m: Mobility, lang: Lang) => t(m === 'independent' ? 'settings.mobility.independent' : `ob.mobility.${m}`, lang);
+
+/** Stitch 11: one row per setting; each opens the onboarding screen for it and saves to the same profile.
+ *  Mobility, session length and language change the plan (or its message), so they go through PlanReady and save a new routine too. */
+export default function Settings({ profile, onSave, onBack }: { profile: Profile; onSave: (p: Profile, routine?: Routine) => void; onBack: () => void }) {
+  const [open, setOpen] = useState<Row | null>(null);
+  const [replan, setReplan] = useState<Profile | null>(null); // changed profile waiting for its new routine
+  const lang = replan?.language ?? profile.language; // while a new plan loads, the whole screen uses its language
+  const [name, setName] = useState(profile.name);
   const linked = telegramLink(profile) !== undefined; // chatId without a sig = not linked (T-55)
+  const close = () => { setOpen(null); setReplan(null); };
+  const save = (p: Profile) => { onSave(p); close(); };
+
+  const rows: { id: Row; icon: Parameters<typeof Icon>[0]['name']; label: string; value: ReactNode }[] = [
+    { id: 'profile', icon: 'figure', label: t('settings.profile', lang), value: `${profile.name} · ${mobilityLabel(profile.mobility, lang)}` },
+    { id: 'schedule', icon: 'bell', label: t('settings.schedule', lang), value: scheduleSummary(profile.schedule, lang) },
+    { id: 'minutes', icon: 'breath', label: t('settings.minutes', lang), value: t('ob.minutes.option', lang, { m: profile.sessionMinutes }) },
+    { id: 'contact', icon: 'phone', label: t('ob.contact.q', lang), value: profile.emergencyContact.name },
+    { id: 'telegram', icon: 'send', label: 'Telegram', value: t(linked ? 'settings.connected' : 'settings.not_connected', lang) },
+    { id: 'camera', icon: 'figure', label: t('settings.camera', lang), value: t('settings.camera_hint', lang) },
+    { id: 'language', icon: 'voice', label: t('settings.language', lang), value: t(`ob.language.${lang}`, lang) },
+  ];
+  const current = rows.find((r) => r.id === open);
+
+  let body: ReactNode;
+  if (replan) {
+    body = <PlanReady profile={replan} onDone={(routine) => { onSave(replan, routine); close(); }} />;
+  } else if (open === 'profile') {
+    body = (
+      <form className="name-form settings-profile" onSubmit={(e) => { e.preventDefault(); if (name.trim()) save({ ...profile, name: name.trim() }); }}>
+        <label htmlFor="set-name">{t('ob.name.q', lang)}</label>
+        <input id="set-name" className="text-input" value={name} maxLength={NAME_MAX} autoComplete="off" onChange={(e) => setName(e.target.value)} />
+        <button className="btn-primary" disabled={!name.trim()}><Icon name="check" size={28} /><span>{t('settings.save', lang)}</span></button>
+        <p className="lead">{t('ob.mobility.q', lang)}</p>
+        <Choice options={MOBILITY} labelKey="ob.mobility" value={profile.mobility} lang={lang}
+          onPick={(mobility) => {
+            const p = { ...profile, name: name.trim() || profile.name, mobility };
+            if (mobility === profile.mobility) save(p); else setReplan(p);
+          }} />
+      </form>
+    );
+  } else if (open === 'schedule') {
+    body = <Schedule initial={profile.schedule} lang={lang} onDone={(schedule) => save({ ...profile, schedule })} />;
+  } else if (open === 'minutes') {
+    body = <Minutes draft={profile} lang={lang} onPick={(sessionMinutes) =>
+      (sessionMinutes === profile.sessionMinutes ? close() : setReplan({ ...profile, sessionMinutes }))} />;
+  } else if (open === 'contact') {
+    body = <Contact initial={profile.emergencyContact} lang={lang}
+      onDone={({ name: n, relationship, phone }) => save({ ...profile, emergencyContact: { ...profile.emergencyContact, name: n, relationship, phone } })} />;
+  } else if (open === 'telegram') {
+    body = (
+      <div className="settings-link">
+        <TelegramLink name={profile.name} lang={lang} skipKey="common.cancel"
+          onLinked={(link) => onSave(withLink(profile, link))} onContinue={close} onSkip={close} />
+      </div>
+    );
+  } else if (open === 'camera') {
+    body = <CameraSetup lang={lang} onDone={close} />;
+  } else if (open === 'language') {
+    body = <Choice options={LANGS} labelKey="ob.language" value={lang} lang={lang} onPick={(language) => (language === lang ? close() : setReplan({ ...profile, language }))} />;
+  }
+
   return (
     <main className="settings-screen">
-      <nav className="ob-top"><button className="btn-back" onClick={onBack}><span className="flip"><Icon name="arrow" size={28} /></span><span>{t('common.back', lang)}</span></button></nav>
-      <h1>{t('settings.title', lang)}</h1>
-      <article className="card settings-card">
-        <div className="settings-head">
-          <span className="done-badge help-badge"><Icon name="send" size={40} /></span>
-          <h2>{t('ob.telegram.q', lang)}</h2>
-        </div>
-        {linking ? (
-          <div className="settings-link">
-            <TelegramLink name={profile.name} lang={lang} skipKey="common.cancel"
-              onLinked={(link) => onSave(withLink(profile, link))} onContinue={() => setLinking(false)}
-              onSkip={() => setLinking(false)} />
-          </div>
-        ) : (
-          <>
-            <p className={`status-pill settings-status ${linked ? 'status-done' : ''}`} role="status">
-              {t(linked ? 'settings.telegram_on' : 'settings.telegram_off', lang)}
-            </p>
-            <button className="btn-primary" onClick={() => setLinking(true)}>
-              {t(linked ? 'settings.telegram_relink' : 'settings.telegram_connect', lang)}
-            </button>
-          </>
-        )}
-      </article>
+      <header className="ob-top settings-top">
+        <button className="btn-back" onClick={open ? close : onBack}><span className="flip"><Icon name="arrow" size={28} /></span><span>{t('common.back', lang)}</span></button>
+        <h1>{current ? current.label : t('settings.title', lang)}</h1>
+      </header>
+      {open ? body : GROUPS.map(([from, to]) => (
+        <ul key={from} className="card settings-rows">
+          {rows.slice(from, to).map((r) => (
+            <li key={r.id}>
+              <button className={`settings-row settings-row-${r.id}`} onClick={() => { setName(profile.name); setOpen(r.id); }}>
+                <span className="settings-icon"><Icon name={r.icon} size={32} /></span>
+                <span className="settings-text"><strong>{r.label}</strong><span className={r.id === 'telegram' && linked ? 'is-ok' : ''}>{r.value}</span></span>
+                <Icon name="arrow" size={28} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ))}
     </main>
   );
 }

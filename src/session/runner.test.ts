@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { advanceClock, buildLog, endedByFor, frameStep, initialRun, leanFor, MAX_TICK_GAP_MS, sessionSummary, resumeIndex, telHref, upsertLog } from './runner';
+import { advanceClock, afterPhase, restLeft, buildLog, endedByFor, frameStep, initialRun, leanFor, MAX_TICK_GAP_MS, sessionSummary, resumeIndex, telHref, upsertLog } from './runner';
 import type { Landmark } from '../types';
 import { getExercise } from '../exercises/library';
 import type { TrackerOutput } from '../exercises/tracker';
@@ -116,4 +116,32 @@ describe('leanFor (T-57c: lean only when the torso is visible)', () => {
 describe('resumeIndex (R-1)', () => {
   test('keeps the step when it is not done yet', () => expect(resumeIndex(2, 2)).toBe(2));
   test('moves past a step whose result was already recorded before the fall', () => expect(resumeIndex(2, 3)).toBe(3));
+});
+
+describe('afterPhase (R2-2: intro → live → rest → next intro, no rest after the last)', () => {
+  test('intro goes live on the same exercise', () => {
+    expect(afterPhase('intro', 0, 3)).toEqual({ phase: 'live', idx: 0 });
+  });
+  test('live goes to rest pointing at the next exercise', () => {
+    expect(afterPhase('live', 0, 3)).toEqual({ phase: 'rest', idx: 1 });
+  });
+  test('rest (timer or Skip) goes to the intro of that exercise', () => {
+    expect(afterPhase('rest', 1, 3)).toEqual({ phase: 'intro', idx: 1 });
+  });
+  test('the last live exercise finishes without a rest', () => {
+    expect(afterPhase('live', 2, 3)).toEqual({ phase: 'intro', idx: 3 });
+  });
+  test('a one-exercise routine never rests', () => {
+    expect(afterPhase('live', 0, 1)).toEqual({ phase: 'intro', idx: 1 });
+  });
+});
+
+describe('restLeft', () => {
+  test('counts down whole seconds from REST_SECONDS and stops at 0', () => {
+    expect(restLeft(0)).toBe(60);
+    expect(restLeft(400)).toBe(60);
+    expect(restLeft(1000)).toBe(59);
+    expect(restLeft(60_000)).toBe(0);
+    expect(restLeft(90_000)).toBe(0);
+  });
 });

@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import en from './en.json';
+import ms from './ms.json';
+import zh from './zh.json';
 import { t } from './index';
 
 // Mock of CONTRACT §6.3 CueId until logic's cues.ts lands (T-12).
@@ -40,7 +42,7 @@ describe('t()', () => {
   });
 
   test('missing language falls back to en', () => {
-    expect(t('cue.sit_up', 'ms')).toBe(t('cue.sit_up', 'en'));
+    expect(t('cue.sit_up', 'ta')).toBe(t('cue.sit_up', 'en'));
   });
 
   test('unknown key returns the key and logs an error', () => {
@@ -48,4 +50,32 @@ describe('t()', () => {
     expect(t('nope.missing')).toBe('nope.missing');
     expect(err).toHaveBeenCalled();
   });
+});
+
+describe.each([['ms', ms], ['zh', zh]] as const)('%s.json (R2-3)', (_name, dict) => {
+  const d = dict as Record<string, string>;
+  test('has exactly the keys of en.json', () => {
+    expect(Object.keys(d).sort()).toEqual(Object.keys(en).sort());
+  });
+  test('every value is non-empty and keeps the same {placeholders} as en', () => {
+    const vars = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
+    for (const [k, v] of Object.entries(en as Record<string, string>)) {
+      expect(d[k], k).toBeTruthy();
+      expect(vars(d[k]), k).toEqual(vars(v));
+    }
+  });
+});
+
+test('button labels quoted by the Telegram texts match exactly (logic R2-1)', () => {
+  expect([t('session.help', 'ms'), t('fall.ok', 'ms')]).toEqual(['Saya perlukan bantuan', 'Saya OK']);
+  expect([t('session.help', 'zh'), t('fall.ok', 'zh')]).toEqual(['我需要帮助', '我没事']);
+});
+
+test('every library exercise has a translated name; en matches library.ts', async () => {
+  const { LIBRARY } = await import('../exercises/library');
+  for (const def of LIBRARY) {
+    expect(t(`exercise.${def.id}`, 'en')).toBe(def.name);
+    expect(t(`exercise.${def.id}`, 'ms')).not.toBe(def.name);
+    expect(t(`exercise.${def.id}`, 'zh')).not.toBe(def.name);
+  }
 });
