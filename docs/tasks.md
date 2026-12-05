@@ -65,9 +65,9 @@ Final commit Mon 7 Dec before midnight (SPEC says "Sun", but 7 Dec 2026 is a Mon
   Done when: 6 mirrored 10–15s loops (`<id>.mp4`) are handed to ui, plus `<cueId>.mp3` files for `<L>` if needed.
 - [ ] **T-25** Add media assets. Owner: ui. Files: `public/videos/*.mp4`, `public/audio/<L>/*.mp3`. Deps: T-24, T-22.
   Done when: every library exercise except breathing plays its video in the session, and the files total < 20 MB.
-- [ ] **T-26** First Vercel deploy. Owner: HUMAN. Deps: T-0, T-21, T-22, T-1. SPEC §16.
+- [x] **T-26** First Vercel deploy. Owner: HUMAN. Deps: T-0, T-21, T-22, T-1. SPEC §16.
   Done when: `vercel` is logged in and deployed, the public URL loads the app, and the URL is sent to lead and qa.
-- [ ] **T-27** Day A verification. Owner: qa. Files: `docs/qa/day-a.md`. Deps: T-3…T-23, T-26.
+- [x] **T-27** Day A verification. Owner: qa. Files: `docs/qa/day-a.md`. Deps: T-3…T-23, T-26.
   Done when: the report holds `npm test` output, Playwright screenshots of onboarding → home on the live URL, the F1 reload check, and PASS/FAIL per task. Camera checks are marked HUMAN.
 - [ ] **T-28** Elder session #1 + accuracy. Owner: HUMAN. Deps: T-26, T-25. SPEC §15 F1, F4; §5 (knee_extension).
   Done when: the elder completes a session on the live link. Onboarding time is noted (< 5 min), and app vs manual count is noted for 20 reps per exercise. The decision to keep or drop `knee_extension` (≥ 80%) is sent to lead, and the landmark JSON is saved via T-7.

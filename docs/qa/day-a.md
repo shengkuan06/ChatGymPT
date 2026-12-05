@@ -72,3 +72,15 @@ Evidence: `T-27/plan-poll.txt` (15 tries, 20 s apart). Try 1 = old deploy (502 `
 
 ### T-27 final status (2026-12-05) — plan item **BLOCKED on human**
 Polling stopped at lead's request (quota). `/api/plan` reaches Gemini but gets 429 (quota) / 8 s timeouts; **BLOCKED on human: Gemini quota or model** (see H-task below). Not a code verdict. Still UNTESTED once quota is available: 200 response shape, routine passes validator, message on screen 16. All other T-27 items as recorded above: headers PASS, API loads PASS, link/notify 503 PASS, fallback PASS, MediaPipe loads PASS (odml CSP block expected), screen 13 PASS, no name/phone in requests PASS, favicon PASS, S-1 live PASS, T-56 live UNTESTED (no bot).
+
+### T-27 single call after model switch (gemini-2.5-flash-lite) — **FAIL (502 `planner error`)**
+Evidence: `T-27/plan-200.txt`. One call: HTTP 502 `{"error":"planner error"}` in 1.4 s (fast, so Gemini answered). Per `api/plan.ts` that is an upstream non-OK status other than 429, e.g. 400/401/403/404 (wrong model id, key restricted or invalid, model not on this endpoint). Not retried (lead: retry only on 429/504). Validator + screen 16 message UNTESTED. Human needs the Vercel log for the upstream status.
+
+### T-27 FINAL (gemini-3.5-flash-lite, one live UI walk) — **PASS** (Telegram skipped, H-11/T-36 pending)
+Evidence: `T-27/s16-ai-plan-live.png`, `T-27/live-results.md`.
+- Walk: 70-79, independent, no pain, 1-2 days, walking, 10-20 min, no falls, screening No, 10 min, contact, Telegram skipped, consent, camera, plan.
+- `/api/plan` 200. Request: enums + library data only (no name/phone; QAtestName / QAcontactName / phone appear in no request). Response `{routine:[breathing 1, seated_march 15, knee_extension 8, arm_raise 8, breathing 1], message:"Let's take it nice and steady today, enjoy your gentle workout!"}`.
+- Independent check vs SPEC §7.2: 5 items (3-7 incl. breathing), breathing first and last (reps 1), no other repeats, ids all in `allowed`, reps in range (march 10-20, knee 6-10, arm 6-10), no URL in message, under 200 chars.
+- The client stored it as `routine.source = "ai"` (it only does that after `validatePlan` accepts), and screen 16 and Home show the AI message. Screen 16 says "3 exercises, 5 minutes" (real estimate, not the chosen 10).
+- Console: only the expected odml.pa.googleapis.com CSP block (MediaPipe telemetry). MediaPipe loaded. Earlier: headers, 503s, fallback, favicon PASS.
+- Nit: the AI plan has no side/bicep and no sit_to_stand, which is allowed (valid plan).
