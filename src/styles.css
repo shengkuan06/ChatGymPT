@@ -444,3 +444,12 @@ body { background: var(--cream); color: var(--ink-2); font-family: var(--font-bo
   .settings-text strong { font-size: 1.15rem; line-height: 1.25; }
   .settings-row-camera .settings-text span { display: none; }
 }
+/* V1: must beat ".session-screen .exercise { gap: 10px }" above; 20px column gap clears the ring's 6px glow */
+@media (max-width: 600px) { .session-screen .live-card { column-gap: 20px; row-gap: 12px; } }
+/* V1: the pill may shrink and wrap inside its column; the ring drops the old absolute offsets (with position:relative, right:16px shifted it left) */
+@media (max-width: 600px) {
+  .session-screen .live-card h1 { min-width: 0; box-sizing: border-box; overflow-wrap: break-word; padding: 8px 14px; font-size: 1.25rem; }
+  .session-screen .live-card .ring { top: auto; right: auto; }
+}
+/* V4: wrapped names stay off curved edges (24px corners instead of a full pill) */
+@media (max-width: 600px) { .session-screen .live-card h1 { border-radius: 24px; } }
