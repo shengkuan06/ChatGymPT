@@ -113,7 +113,7 @@ Final commit Mon 7 Dec before midnight (SPEC says "Sun", but 7 Dec 2026 is a Mon
 
 ## Day C: 7 Dec (SPEC Sun scope). Should F10, then wrap-up
 
-- [ ] **T-47** Capacitor config. Owner: logic. Files: `package.json`, `package-lock.json`, `capacitor.config.ts`. Deps: T-0. SPEC §2, §11.
+- [x] **T-47** Capacitor config. Owner: logic. Files: `package.json`, `package-lock.json`, `capacitor.config.ts`. Deps: T-0. SPEC §2, §11.
   Done when: pinned `@capacitor/core`, `@capacitor/android`, `@capacitor/cli` and `@capacitor/local-notifications` are added, `capacitor.config.ts` points at `dist`, and `npm run build` still passes.
 - [ ] **T-48** Android project + daily reminder. Owner: ui. Files: `android/`, `src/onboarding/reminders.ts`. Deps: T-47, T-15. SPEC §11, §15 F10.
   Done when: `npx cap add android && npx cap sync` succeed, and camera permission is in the manifest. Saving the profile reschedules a daily notification at `schedule.time` on `schedule.days`. On the web this does nothing.

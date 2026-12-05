@@ -42,6 +42,14 @@ Findings:
 - Dev-only: the first question is spoken twice at t=0 (StrictMode); at 1× the cadence is 5 s.
 - Not tested: a failed send (502) at 30 s, `fall_ok` after a failed `fall_possible`, a real camera or real person (H-12).
 
+### Re-checks after fixes
+
+| Item | Verdict | Evidence | What was shown |
+|---|---|---|---|
+| T-43 F-3 ("Help is being contacted" only when sent) | **PASS** | browser, `?fallspeed=30`, stubbed fetch/camera | Linked + send ok: "We've let Sarah know" + "Help is being contacted", calls `fall_possible`, `fall_no_response`. Linked + 502 on every send: only "We couldn't send a message. Please call Sarah now." + call button, no "contacted", log `fall_alert` `alertNotSent:true` (this also covers the previously untested failed-send case). Not linked: same "couldn't send" text, log `alertNotSent:true`. |
+| T-47 Capacitor config | **PASS** | `capacitor.config.ts`, `npx cap config` | `appId com.elderlyexercisecoach.app`, `appName Elderly Exercise Coach`, `webDir dist`. Build ok, suite 490/490. Versions pinned exactly (core/android/cli 9.1.0, local-notifications 9.0.0). No key/secret/token patterns in config or package.json; only `.env.example` is tracked. Note: the npm audit "high" (tar, dev-only via @capacitor/cli) is logic's report; not re-run by qa. |
+| T-41 F-1 (glitch frame) | **PASS** | `T-41/qa-fall.recheck.txt` | 28/28 qa checks. One glitch frame at +4 s, 0.5 s of glitch frames, and a glitch at +9.9 s: all still trigger. Genuinely up for 1.5 s (≥ 1 s) → cleared, no trigger. Low/high flicker with no 1 s run → still triggers. All earlier trajectories still behave. |
+
 ## Not covered here (needs HUMAN or deploy)
 
 - Live Gemini call and the Vercel function shape (`export default { fetch }`): T-36 live check.

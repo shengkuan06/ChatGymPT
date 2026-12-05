@@ -93,7 +93,7 @@ describe('QA independent fall trajectories (SPEC §10/§14)', () => {
       const glitch = Math.abs(t - (fallT + 4000)) < DT / 2;
       if (d.push(pose({ hipY: glitch ? 0.55 : 0.85, lean: glitch ? 0 : 90 }), t).triggered) trig = true;
     }
-    console.log('PROBE single-glitch-frame trigger =', trig);
+    console.log('PROBE single-glitch-frame trigger =', trig); expect(trig).toBe(true);
   });
   it('PROBE: fall where landmarks vanish DURING the fall (never see the drop)', () => {
     console.log('PROBE vanish-during-fall trigger =', run([stand(5), [0.2, (u) => ({ hipY: lerp(0.55, 0.6, u) })], [20, () => ({ hipY: 0, lost: true })]]));
@@ -104,6 +104,39 @@ describe('QA independent fall trajectories (SPEC §10/§14)', () => {
   it('PROBE: fall, person visible low but low-confidence flicker (vis 0.4 half the frames)', () => {
     const t = run([stand(5), drop(0.85, 0.7, 90), [14, () => ({ hipY: 0.85, lean: 90 })]]);
     console.log('PROBE baseline trig', t);
+  });
+});
+
+describe('QA F-1 recheck', () => {
+  const fallThen = (glitchSec: number, glitchFrames: number, tail = 25000) => {
+    const d = createFallDetector(); let t = 0, trig: number | null = null;
+    for (; t < 5000; t += DT) d.push(pose({ hipY: 0.55 }), t);
+    for (let i = 0; i < 11; i++, t += DT) d.push(pose({ hipY: lerp(0.55, 0.85, i / 10), lean: lerp(0, 90, i / 10) }), t);
+    const f0 = t; let k = 0;
+    for (; t < f0 + tail; t += DT) {
+      const g = t >= f0 + glitchSec * 1000 && k < glitchFrames && ++k > 0;
+      if (d.push(pose({ hipY: g ? 0.55 : 0.85, lean: g ? 0 : 90 }), t).triggered && trig === null) trig = t - f0;
+    }
+    return trig;
+  };
+  it('one glitch frame at +4s still triggers', () => expect(fallThen(4, 1)).not.toBeNull());
+  it('0.5s of glitch frames still triggers', () => expect(fallThen(4, 7)).not.toBeNull());
+  it('glitch at +9.9s (right before the check) still triggers', () => expect(fallThen(9.9, 1)).not.toBeNull());
+  it('genuinely up for 1.5s (>= 1s) -> cleared, no trigger', () => {
+    const d = createFallDetector(); let t = 0, trig = false;
+    for (; t < 5000; t += DT) d.push(pose({ hipY: 0.55 }), t);
+    for (let i = 0; i < 11; i++, t += DT) d.push(pose({ hipY: lerp(0.55, 0.85, i / 10), lean: lerp(0, 90, i / 10) }), t);
+    const f0 = t;
+    for (; t < f0 + 30000; t += DT) { const up = t > f0 + 3000 && t < f0 + 4500; if (d.push(pose({ hipY: up ? 0.55 : 0.85, lean: up ? 0 : 90 }), t).triggered) trig = true; }
+    expect(trig).toBe(false);
+  });
+  it('flicker: alternating low/high frames never clears (no 1s run) -> triggers eventually', () => {
+    const d = createFallDetector(); let t = 0, trig = false;
+    for (; t < 5000; t += DT) d.push(pose({ hipY: 0.55 }), t);
+    for (let i = 0; i < 11; i++, t += DT) d.push(pose({ hipY: lerp(0.55, 0.85, i / 10), lean: lerp(0, 90, i / 10) }), t);
+    const f0 = t; let n = 0;
+    for (; t < f0 + 40000; t += DT, n++) { const hi = t > f0 + 2000 && t < f0 + 6000 && n % 4 === 0; if (d.push(pose({ hipY: hi ? 0.55 : 0.85, lean: hi ? 0 : 90 }), t).triggered) trig = true; }
+    expect(trig).toBe(true);
   });
 });
 
