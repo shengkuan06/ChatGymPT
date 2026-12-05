@@ -94,8 +94,8 @@ describe('message', () => {
     const r = defaultPlan(safety({ allowed: [getExercise('breathing')!], gentle: true }), 5, 'en');
     expect(r.items.map((i) => i.exerciseId)).toEqual(['breathing', 'breathing']);
   });
-  test('non-English v1 languages fall back to the English template', () => {
-    expect(defaultPlan(safety(), 10, 'ms').message).toBe(defaultPlan(safety(), 10, 'en').message);
+  test('message is in the profile language and keeps {name}', () => {
+    expect(defaultPlan(safety(), 10, 'ms').message).toMatch(/^Helo \{name\}!/);
   });
 });
 

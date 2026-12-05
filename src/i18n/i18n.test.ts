@@ -1,6 +1,27 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import en from './en.json';
+import ms from './ms.json';
+import zh from './zh.json';
+import ta from './ta.json';
 import { t } from './index';
+import type { Lang } from '../types';
+
+const vars = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
+
+describe.each([['ms', ms], ['zh', zh], ['ta', ta]] as const)('%s.json', (_, dict) => {
+  const d = dict as Record<string, string>;
+  test('has every en key, non-empty, with the same {vars}', () => {
+    for (const [k, v] of Object.entries(en as Record<string, string>)) {
+      expect(d[k], k).toBeTruthy();
+      expect(vars(d[k]), k).toBe(vars(v));
+    }
+  });
+  test('range and tempo cues all begin with the same praise word (SPEC §8.3)', () => {
+    const ids = ['slow_down', 'range_arm_raise', 'range_side_raise', 'range_bicep_curl', 'range_seated_march', 'range_knee_extension', 'range_sit_to_stand'];
+    const heads = new Set(ids.map((id) => d[`cue.${id}`].split(/[!！]/)[0]));
+    expect(heads.size).toBe(1);
+  });
+});
 
 // Mock of CONTRACT §6.3 CueId until logic's cues.ts lands (T-12).
 const CUE_IDS = [
@@ -40,7 +61,11 @@ describe('t()', () => {
   });
 
   test('missing language falls back to en', () => {
-    expect(t('cue.sit_up', 'ms')).toBe(t('cue.sit_up', 'en'));
+    expect(t('cue.sit_up', 'xx' as Lang)).toBe(t('cue.sit_up', 'en'));
+  });
+
+  test('ms/zh/ta give their own text', () => {
+    for (const lang of ['ms', 'zh', 'ta'] as const) expect(t('session.well_done', lang)).not.toBe(t('session.well_done', 'en'));
   });
 
   test('unknown key returns the key and logs an error', () => {

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../ui/Icons';
-import { t } from '../i18n';
+import { LANGS, t } from '../i18n';
 import { speakKey, stopSpeech } from '../session/voice';
-import type { ActivityLevel, AgeBand, BodyArea, Lang, Mobility, Profile, Routine, UsualDuration, UsualExercise } from '../types';
+import type { ActivityLevel, AgeBand, BodyArea, Mobility, Profile, Routine, UsualDuration, UsualExercise } from '../types';
 import { buildProfile } from './profile';
 import CameraSetup from './screens/CameraSetup';
 import { PlanReady } from './screens/PlanReady';
@@ -15,7 +15,6 @@ import { Schedule } from './screens/Schedule';
 import { Choice } from './screens/Choice';
 import { MultiChoice } from './screens/MultiChoice';
 
-const LANGS: readonly Lang[] = ['en']; // v1 is English only
 const AGES: readonly AgeBand[] = ['60-69', '70-79', '80+'];
 const MOBILITY: readonly Mobility[] = ['independent', 'aid', 'seated_only'];
 // shortcut: text chips instead of a body picture / picture chips (SPEC §4 #6, #7b); swap in images if time allows.

@@ -2,13 +2,9 @@ import type { Lang, Routine, RoutineItem, SessionMinutes } from '../types';
 import { getExercise, type ExerciseDef } from '../exercises/library';
 import type { SafetyResult } from '../safety/filter';
 import { estimateSeconds } from './duration';
+import { t } from '../i18n';
 
 // CONTRACT §4.2 / SPEC §7.3: breathing → upper → lower → breathing, level reps, trimmed to sessionMinutes + 1 min.
-// shortcut: v1 is English only, so every language uses the en template; add ms/zh/ta here for F13.
-const TEMPLATES: Record<'normal' | 'gentle', string> = {
-  normal: "Hello {name}! Here is today's gentle exercise. Go slowly and stop if anything hurts.",
-  gentle: "Hello {name}! We've kept today very gentle.",
-};
 
 const BREATH: RoutineItem = { exerciseId: 'breathing', reps: 1 };
 const TOLERANCE_SECONDS = 60;
@@ -33,7 +29,7 @@ function raiseReps(items: RoutineItem[], limit: number): RoutineItem[] {
   return out;
 }
 
-export function defaultPlan(safety: SafetyResult, sessionMinutes: SessionMinutes, _lang: Lang): Routine {
+export function defaultPlan(safety: SafetyResult, sessionMinutes: SessionMinutes, lang: Lang): Routine {
   let upper = safety.allowed.filter((e) => e.body === 'upper');
   let lower = safety.allowed.filter((e) => e.body === 'lower');
   const limit = sessionMinutes * 60 + TOLERANCE_SECONDS;
@@ -44,7 +40,7 @@ export function defaultPlan(safety: SafetyResult, sessionMinutes: SessionMinutes
   }
   return {
     items: raiseReps(build(upper, lower, safety.level), limit),
-    message: TEMPLATES[safety.gentle ? 'gentle' : 'normal'],
+    message: t(safety.gentle ? 'plan.msg_gentle' : 'plan.msg_normal', lang), // {name} stays; filled on screen
     source: 'default',
     createdAt: new Date().toISOString(),
   };

@@ -16,8 +16,32 @@ const EN: Record<NotifyType, string> = {
   fall_no_response: '🆘 {name} has not responded for 3 minutes after a possible fall. Please call or go to them now.',
   test: '✅ Test message: you will get exercise updates about {name} here.',
 };
-// shortcut: v1 is English only (T-2), so every lang uses EN; add ms/zh/ta tables here for F13 (T-54).
-const TEMPLATES: Record<Lang, Record<NotifyType, string>> = { en: EN, ms: EN, zh: EN, ta: EN };
+// session_done/help must match wa.session_done/wa.help in src/i18n/<lang>.json (WhatsApp sends the same text).
+const MS: Record<NotifyType, string> = {
+  session_done: '✅ {name} sudah selesai senaman hari ini: {exercises} senaman, {minutes} minit. Hantarlah kata-kata semangat!',
+  help: "🆘 {name} menekan 'Saya perlukan bantuan' semasa bersenam. Sila telefon sekarang.",
+  fall_possible: '⚠️ {name} mungkin terjatuh semasa bersenam dan tidak menjawab selama 30 saat. Kami masih memeriksa. Sila telefon.',
+  fall_ok: "✅ Penggera palsu: {name} menekan 'Saya okey'.",
+  fall_no_response: '🆘 {name} tidak menjawab selama 3 minit selepas mungkin terjatuh. Sila telefon atau pergi kepadanya sekarang.',
+  test: '✅ Mesej ujian: anda akan menerima berita senaman {name} di sini.',
+};
+const ZH: Record<NotifyType, string> = {
+  session_done: '✅ {name}做完了今天的运动：{exercises} 个动作，{minutes} 分钟。给他们一点鼓励吧！',
+  help: '🆘 {name}在运动时按了“我需要帮助”。请马上打电话给他们。',
+  fall_possible: '⚠️ {name}在运动时可能跌倒了，30 秒内没有回应。我们还在确认。请打电话给他们。',
+  fall_ok: '✅ 虚惊一场：{name}按了“我没事”。',
+  fall_no_response: '🆘 {name}在可能跌倒后 3 分钟都没有回应。请马上打电话或去找他们。',
+  test: '✅ 测试消息：以后您会在这里收到{name}的运动消息。',
+};
+const TA: Record<NotifyType, string> = {
+  session_done: '✅ {name} இன்றைய உடற்பயிற்சியை முடித்தார்: {exercises} பயிற்சிகள், {minutes} நிமிடம். உற்சாகப்படுத்துங்கள்!',
+  help: "🆘 {name} உடற்பயிற்சியின்போது 'எனக்கு உதவி வேண்டும்' அழுத்தினார். இப்போதே அழையுங்கள்.",
+  fall_possible: '⚠️ {name} உடற்பயிற்சியின்போது கீழே விழுந்திருக்கலாம், 30 விநாடிகளாகப் பதில் இல்லை. நாங்கள் இன்னும் சரிபார்க்கிறோம். அவரை அழையுங்கள்.',
+  fall_ok: "✅ தவறான எச்சரிக்கை: {name} 'நான் நலம்' அழுத்தினார்.",
+  fall_no_response: '🆘 விழுந்திருக்கலாம் என்ற பிறகு {name} 3 நிமிடங்களாகப் பதில் அளிக்கவில்லை. இப்போதே அழையுங்கள் அல்லது அவரிடம் செல்லுங்கள்.',
+  test: '✅ சோதனைச் செய்தி: {name} பற்றிய உடற்பயிற்சிச் செய்திகளை இங்கே பெறுவீர்கள்.',
+};
+const TEMPLATES: Record<Lang, Record<NotifyType, string>> = { en: EN, ms: MS, zh: ZH, ta: TA };
 const ALERTS: NotifyType[] = ['help', 'fall_possible', 'fall_ok', 'fall_no_response'];
 const MAX_EXERCISES = 50;
 const MAX_MINUTES = 120;

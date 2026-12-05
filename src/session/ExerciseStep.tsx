@@ -86,7 +86,7 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNe
   );
   return (
     <section className="exercise card">
-      <h1>{def.name}</h1>
+      <h1>{t(`ex.${def.id}`, lang)}</h1>
       {finished ? (
         <div className="rest-card" role="status">
           <span className={`done-badge ${timedOut ? 'done-badge-neutral' : ''}`}><Icon name={timedOut ? 'figure' : 'check'} size={64} /></span>

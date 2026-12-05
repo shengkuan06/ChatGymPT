@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import { createRateLimiter, handleNotify, renderTemplate } from './notify';
+import { t } from '../src/i18n';
 
 // [SAFETY] T-34 / SPEC §9.2 / CONTRACT §8.3. Written before the implementation.
 const BOT = 'bot-secret-123';
@@ -35,8 +36,18 @@ describe('fixed templates, every type (SPEC §9.2 + CONTRACT §8.3 test)', () =>
     expect((f.mock.calls[0] as [string])[0]).toBe(`https://api.telegram.org/bot${BOT}/sendMessage`);
     expect(sent).toEqual({ chat_id: 777, text });
   });
-  test.each(['ms', 'zh', 'ta'])('lang %s uses the en template in v1', (lang) => {
-    expect(renderTemplate('help', lang as 'en', 'Ah Ma')).toBe(renderTemplate('help', 'en', 'Ah Ma'));
+  test.each(['ms', 'zh', 'ta'] as const)('lang %s has its own text for every type, all vars filled', (lang) => {
+    for (const type of ['session_done', 'help', 'fall_possible', 'fall_ok', 'fall_no_response', 'test'] as const) {
+      const out = renderTemplate(type, lang, 'Ah Ma', { exercises: 5, minutes: 10 });
+      expect(out).not.toBe(renderTemplate(type, 'en', 'Ah Ma', { exercises: 5, minutes: 10 }));
+      expect(out).toContain('Ah Ma');
+      expect(out).not.toMatch(/[{}]/);
+    }
+  });
+  test.each(['en', 'ms', 'zh', 'ta'] as const)('lang %s: Telegram and WhatsApp send the same text', (lang) => {
+    const v = { name: 'Ah Ma', exercises: 5, minutes: 10 };
+    expect(renderTemplate('session_done', lang, 'Ah Ma', v)).toBe(t('wa.session_done', lang, v));
+    expect(renderTemplate('help', lang, 'Ah Ma')).toBe(t('wa.help', lang, v));
   });
 });
 
