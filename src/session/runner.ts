@@ -55,3 +55,6 @@ export function endedByFor(results: SessionLog['results']): Extract<EndedBy, 'co
 const TORSO = [11, 12, 23, 24];
 /** T-57c: lean from vertical only when both shoulders and hips are visible, else null (no false "sit up"). */
 export const leanFor = (pose: Pose): number | null => (pose && visible(pose, TORSO) ? leanFromVerticalDeg(pose) : null);
+
+/** R-1: a fall can land after a step's result was recorded but before onNext; resuming must not replay that step. */
+export const resumeIndex = (idx: number, resultsCount: number): number => Math.max(idx, resultsCount);

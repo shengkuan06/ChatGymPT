@@ -7,7 +7,7 @@ import ExerciseStep from './ExerciseStep';
 import FallCheck from './FallCheck';
 import PoseView from './PoseView';
 import { createFallDetector } from '../fall/detector';
-import { buildLog, endedByFor, sessionSummary, telHref } from './runner';
+import { buildLog, endedByFor, resumeIndex, sessionSummary, telHref } from './runner';
 import { telegramLink } from '../onboarding/profile';
 import { sendNotify } from '../notify/telegram';
 import { speakKey, stopSpeech } from './voice';
@@ -84,7 +84,7 @@ export default function SessionScreen({ profile, routine, onSave, onExit }: Prop
   if (fall) {
     return (
       <FallCheck profile={profile}
-        onResume={() => { detector.current = createFallDetector(); setFall(false); }}
+        onResume={() => { detector.current = createFallDetector(); setIdx((i) => resumeIndex(i, results.length)); setFall(false); }}
         onLog={(endedBy, alertNotSent) => {
           saved.current = true;
           const log = buildLog(startedAt.current, new Date(), results, endedBy);

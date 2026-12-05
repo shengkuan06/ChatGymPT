@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { advanceClock, buildLog, endedByFor, frameStep, initialRun, leanFor, MAX_TICK_GAP_MS, sessionSummary, telHref, upsertLog } from './runner';
+import { advanceClock, buildLog, endedByFor, frameStep, initialRun, leanFor, MAX_TICK_GAP_MS, sessionSummary, resumeIndex, telHref, upsertLog } from './runner';
 import type { Landmark } from '../types';
 import { getExercise } from '../exercises/library';
 import type { TrackerOutput } from '../exercises/tracker';
@@ -111,4 +111,9 @@ describe('leanFor (T-57c: lean only when the torso is visible)', () => {
   test('null when no person', () => {
     expect(leanFor(null)).toBeNull();
   });
+});
+
+describe('resumeIndex (R-1)', () => {
+  test('keeps the step when it is not done yet', () => expect(resumeIndex(2, 2)).toBe(2));
+  test('moves past a step whose result was already recorded before the fall', () => expect(resumeIndex(2, 3)).toBe(3));
 });

@@ -3,6 +3,7 @@ import { t } from '../i18n';
 import type { EndedBy, Profile } from '../types';
 import { initialFallAlertState, stepFallAlert, type FallAlertAction } from '../fall/alertTimeline';
 import { sendNotify, type NotifyType } from '../notify/telegram';
+import { sendFallOk } from './fallSend';
 import { fallSpeed } from './fallSpeed';
 import { telegramLink } from '../onboarding/profile';
 import { telHref } from './runner';
@@ -31,6 +32,7 @@ export default function FallCheck({ profile, onResume, onLog, onExit }: Props) {
   const state = useRef(initialFallAlertState);
   const start = useRef(performance.now());
   const okPressed = useRef(false);
+  const possible = useRef<Promise<boolean>>(Promise.resolve(false)); // did fall_possible reach the family?
   const cb = useRef({ onResume, onLog });
   cb.current = { onResume, onLog };
   const speed = fallSpeed(location.search, import.meta.env.DEV);
@@ -41,15 +43,23 @@ export default function FallCheck({ profile, onResume, onLog, onExit }: Props) {
     state.current = next;
     const type = NOTIFY_FOR[action];
     const link = telegramLink(profile);
-    if (type && link) {
-      void sendNotify({ ...link, type, lang, name: profile.name }).then((ok) => {
-        if (action === 'send_fall_possible') setTold(ok);
-        if (action === 'send_fall_no_response') setFinalOk(ok);
-        if (!ok && endedBy) cb.current.onLog(endedBy as 'fall_alert' | 'fall_false_alarm', true); // same startedAt replaces the saved log
+    const send = () => (type && link ? sendNotify({ ...link, type, lang, name: profile.name }) : Promise.resolve(false));
+    const logEnd = endedBy as 'fall_alert' | 'fall_false_alarm' | undefined;
+    if (action === 'send_fall_possible') {
+      possible.current = send();
+      void possible.current.then(setTold);
+    } else if (action === 'send_fall_no_response') {
+      void send().then((ok) => {
+        setFinalOk(ok);
+        if (!ok && logEnd) cb.current.onLog(logEnd, true); // same startedAt replaces the saved log
       });
-    } else if (action === 'send_fall_possible') setTold(false);
-    else if (action === 'send_fall_no_response') setFinalOk(false);
-    if (endedBy) cb.current.onLog(endedBy as 'fall_alert' | 'fall_false_alarm', type === undefined || link === undefined);
+    } else if (action === 'send_fall_ok') {
+      // R-2: the all-clear only goes out if the alert did; either way the log says false alarm.
+      void sendFallOk(possible.current, send).then((r) => {
+        if (!r.delivered && logEnd) cb.current.onLog(logEnd, true);
+      });
+    }
+    if (logEnd) cb.current.onLog(logEnd, link === undefined);
     if (endedBy === 'fall_alert') setPhase('no_response');
     if (endedBy === 'fall_false_alarm') setPhase('glad');
     if (!wasResolved && next.resolved && !endedBy) cb.current.onResume();
