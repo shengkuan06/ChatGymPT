@@ -16,7 +16,7 @@ Built for ILMUcode: Jom Bina (YTL AI Labs), Dec 2026. See [PRD.md](PRD.md) and [
 
 ## Run it locally
 
-Requires Node.js 24.
+Requires Node.js 24 (`engines` in package.json).
 
 ```bash
 npm ci
@@ -57,8 +57,8 @@ Note: Capacitor's docs say `server.url` is **not intended for production** (it i
 ## Privacy
 
 - Camera frames are processed in memory on the device. They are **never uploaded or saved**.
-- The AI receives only the exercise profile (age range, mobility, pain areas, activity, preferred length, language). It never receives a name, phone number or contact.
-- The name, phone number and Telegram chat ID stay in the elder's device storage. Telegram receives only fixed message templates.
+- To build the routine, `/api/plan` sends Gemini only an anonymous exercise profile (age range, mobility, pain areas, activity, preferred length, language): no name, phone number or contact. On Gemini's free tier, Google may use this data to improve its models.
+- The phone number and Telegram chat ID stay in the elder's device storage. Telegram receives fixed message templates that include the name entered during setup, up to 30 characters (e.g. "Ah Ma finished today's exercise").
 - API keys exist only as server environment variables.
 
 ## Project layout

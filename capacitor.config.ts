@@ -6,8 +6,13 @@ import type { CapacitorConfig } from '@capacitor/cli';
 const serverUrl = process.env.CAP_SERVER_URL?.trim();
 if (serverUrl) {
   let ok = false;
-  try { ok = new URL(serverUrl).protocol === 'https:'; } catch { /* not a URL */ }
-  if (!ok) throw new Error(`CAP_SERVER_URL must be an https URL (e.g. https://your-app.vercel.app), got "${serverUrl}"`);
+  let shown = serverUrl;
+  try {
+    const u = new URL(serverUrl);
+    ok = u.protocol === 'https:' && !u.username && !u.password;
+    if (u.username || u.password) shown = 'a URL with user:password@ (removed)'; // never echo credentials
+  } catch { /* not a URL */ }
+  if (!ok) throw new Error(`CAP_SERVER_URL must be an https URL without credentials (e.g. https://your-app.vercel.app), got "${shown}"`);
 }
 
 const config: CapacitorConfig = {
