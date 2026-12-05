@@ -4,6 +4,7 @@ import type { EndedBy, Profile } from '../types';
 import { initialFallAlertState, stepFallAlert, type FallAlertAction } from '../fall/alertTimeline';
 import { sendNotify, type NotifyType } from '../notify/telegram';
 import { fallSpeed } from './fallSpeed';
+import { telegramLink } from '../onboarding/profile';
 import { telHref } from './runner';
 import { speakKey, stopSpeech } from './voice';
 
@@ -39,16 +40,16 @@ export default function FallCheck({ profile, onResume, onLog, onExit }: Props) {
     const wasResolved = state.current.resolved;
     state.current = next;
     const type = NOTIFY_FOR[action];
-    const chatId = contact.telegramChatId;
-    if (type && chatId !== undefined) {
-      void sendNotify({ chatId, type, lang, name: profile.name }).then((ok) => {
+    const link = telegramLink(profile);
+    if (type && link) {
+      void sendNotify({ ...link, type, lang, name: profile.name }).then((ok) => {
         if (action === 'send_fall_possible') setTold(ok);
         if (action === 'send_fall_no_response') setFinalOk(ok);
         if (!ok && endedBy) cb.current.onLog(endedBy as 'fall_alert' | 'fall_false_alarm', true); // same startedAt replaces the saved log
       });
     } else if (action === 'send_fall_possible') setTold(false);
     else if (action === 'send_fall_no_response') setFinalOk(false);
-    if (endedBy) cb.current.onLog(endedBy as 'fall_alert' | 'fall_false_alarm', type === undefined || chatId === undefined);
+    if (endedBy) cb.current.onLog(endedBy as 'fall_alert' | 'fall_false_alarm', type === undefined || link === undefined);
     if (endedBy === 'fall_alert') setPhase('no_response');
     if (endedBy === 'fall_false_alarm') setPhase('glad');
     if (!wasResolved && next.resolved && !endedBy) cb.current.onResume();

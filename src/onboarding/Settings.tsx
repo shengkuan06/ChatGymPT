@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { t } from '../i18n';
 import type { Profile } from '../types';
-import { withChatId } from './profile';
+import { telegramLink, withLink } from './profile';
 import { TelegramLink } from './screens/TelegramLink';
 
 /** Settings: connect family Telegram later (SPEC §4, screen 13 may be skipped). */
 export default function Settings({ profile, onSave, onBack }: { profile: Profile; onSave: (p: Profile) => void; onBack: () => void }) {
   const lang = profile.language;
   const [linking, setLinking] = useState(false);
-  const linked = profile.emergencyContact.telegramChatId !== undefined;
+  const linked = telegramLink(profile) !== undefined; // chatId without a sig = not linked (T-55)
   return (
     <main className="app">
       <nav className="ob-top"><button className="btn-back" onClick={onBack}>← {t('common.back', lang)}</button></nav>
@@ -16,7 +16,7 @@ export default function Settings({ profile, onSave, onBack }: { profile: Profile
       <h2>{t('ob.telegram.q', lang)}</h2>
       {linking ? (
         <TelegramLink name={profile.name} lang={lang} skipKey="common.cancel"
-          onLinked={(chatId) => { onSave(withChatId(profile, chatId)); setLinking(false); }}
+          onLinked={(link) => { onSave(withLink(profile, link)); setLinking(false); }}
           onSkip={() => setLinking(false)} />
       ) : (
         <>

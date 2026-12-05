@@ -31,5 +31,11 @@ export const fillName = (message: string, name: string) => message.replaceAll('{
 export const planExercises = (r: Routine) => r.items.filter((i) => i.exerciseId !== 'breathing').length;
 export const planMinutes = (r: Routine) => Math.round(estimateSeconds(r.items) / 60);
 
-export const withChatId = (p: Profile, telegramChatId: number): Profile =>
-  ({ ...p, emergencyContact: { ...p.emergencyContact, telegramChatId } });
+export const withLink = (p: Profile, { chatId, linkSig }: { chatId: number; linkSig: string }): Profile =>
+  ({ ...p, emergencyContact: { ...p.emergencyContact, telegramChatId: chatId, telegramLinkSig: linkSig } });
+
+/** T-55: linked only with BOTH chatId and a non-empty linkSig; an old chatId-only profile counts as not linked. */
+export function telegramLink(p: Profile): { chatId: number; sig: string } | undefined {
+  const { telegramChatId: chatId, telegramLinkSig: sig } = p.emergencyContact;
+  return chatId !== undefined && sig ? { chatId, sig } : undefined;
+}

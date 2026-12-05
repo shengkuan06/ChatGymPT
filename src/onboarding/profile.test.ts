@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { buildProfile, doneToday, fillName, localDate, planExercises, planMinutes, withChatId } from './profile';
+import { buildProfile, doneToday, fillName, localDate, planExercises, planMinutes, telegramLink, withLink } from './profile';
 import type { SessionLog } from '../types';
 import type { Draft } from './flow';
 
@@ -57,10 +57,20 @@ test('plan summary counts exercises without breathing, minutes from estimateSeco
   expect(planMinutes(r)).toBe(3); // 60 + (8×4 + 20) + 60 = 172 s
 });
 
-test('withChatId returns a new profile with telegramChatId set, original untouched', () => {
+test('withLink returns a new profile with chatId and linkSig set, original untouched', () => {
   const p = buildProfile(full, NOW)!;
-  const linked = withChatId(p, 12345);
-  expect(linked.emergencyContact).toEqual({ ...p.emergencyContact, telegramChatId: 12345 });
+  const linked = withLink(p, { chatId: 12345, linkSig: 'abc' });
+  expect(linked.emergencyContact).toEqual({ ...p.emergencyContact, telegramChatId: 12345, telegramLinkSig: 'abc' });
   expect(p.emergencyContact.telegramChatId).toBeUndefined();
   expect(linked).not.toBe(p);
+});
+
+test('telegramLink needs both chatId and a non-empty sig', () => {
+  const p = buildProfile(full, NOW)!;
+  const withContact = (c: object): typeof p => ({ ...p, emergencyContact: { ...p.emergencyContact, ...c } });
+  expect(telegramLink(p)).toBeUndefined();
+  expect(telegramLink(withContact({ telegramChatId: 5 }))).toBeUndefined(); // old profile
+  expect(telegramLink(withContact({ telegramChatId: 5, telegramLinkSig: '' }))).toBeUndefined();
+  expect(telegramLink(withContact({ telegramLinkSig: 'x' }))).toBeUndefined();
+  expect(telegramLink(withContact({ telegramChatId: 5, telegramLinkSig: 'x' }))).toEqual({ chatId: 5, sig: 'x' });
 });

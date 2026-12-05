@@ -8,6 +8,7 @@ import FallCheck from './FallCheck';
 import PoseView from './PoseView';
 import { createFallDetector } from '../fall/detector';
 import { buildLog, endedByFor, sessionSummary, telHref } from './runner';
+import { telegramLink } from '../onboarding/profile';
 import { sendNotify } from '../notify/telegram';
 import { speakKey, stopSpeech } from './voice';
 
@@ -41,9 +42,9 @@ export default function SessionScreen({ profile, routine, onSave, onExit }: Prop
     const endedBy = endedByFor(results); // T-57b: zero reps everywhere is not a completed session
     onSave(buildLog(startedAt.current, end, results, endedBy));
     speakKey('session.well_done', lang);
-    const chatId = profile.emergencyContact.telegramChatId;
-    if (chatId !== undefined && endedBy === 'completed') {
-      void sendNotify({ chatId, type: 'session_done', lang, name: profile.name, data: sessionSummary(results, startedAt.current, end) });
+    const link = telegramLink(profile);
+    if (link && endedBy === 'completed') {
+      void sendNotify({ ...link, type: 'session_done', lang, name: profile.name, data: sessionSummary(results, startedAt.current, end) });
     }
   }, [finished, results, onSave, lang, profile]);
 
@@ -53,17 +54,17 @@ export default function SessionScreen({ profile, routine, onSave, onExit }: Prop
     saved.current = true;
     stopSpeech();
     setEnded(endedBy);
-    const chatId = profile.emergencyContact.telegramChatId;
+    const link = telegramLink(profile);
     const log = buildLog(startedAt.current, new Date(), results, endedBy);
     if (endedBy === 'stopped_pain') return onSave(log); // no alert for pain
     // I need help: alert the family immediately; the screen works the same when Telegram isn't linked.
     // alertNotSent = due but not delivered (CONTRACT §1): not linked, or the send failed.
-    if (chatId === undefined) {
+    if (!link) {
       onSave({ ...log, alertNotSent: true });
       return setHelpSent(false);
     }
     onSave(log);
-    sendNotify({ chatId, type: 'help', lang, name: profile.name }).then((ok) => {
+    sendNotify({ ...link, type: 'help', lang, name: profile.name }).then((ok) => {
       setHelpSent(ok);
       if (!ok) onSave({ ...log, alertNotSent: true }); // same startedAt → replaces the saved log
     });
