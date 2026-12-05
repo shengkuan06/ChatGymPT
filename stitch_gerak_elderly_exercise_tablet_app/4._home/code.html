@@ -1,0 +1,236 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home — Gerak</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-cream': '#F6F2EC',
+        'brand-surface': '#ECE7E0',
+        'brand-ink': '#141312',
+        'accent-orange': '#FF6A00',
+        'accent-amber': '#FFB547',
+        'success': '#1B6E3A',
+        'on-success': '#FFFFFF',
+        'success-container': '#D8F3E0',
+        'on-success-container': '#0E4020',
+        'danger': '#C62828',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FDECEC',
+        'on-danger-container': '#8E1B1B',
+        'light-primary': '#141312',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#ECE7E0',
+        'light-on-primary-container': '#141312',
+        'light-secondary': '#A14000',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDBCC',
+        'light-on-secondary-container': '#571F00',
+        'light-background': '#F6F2EC',
+        'light-on-background': '#1C1C18',
+        'light-surface': '#F6F2EC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1EDE7',
+        'light-surface-container': '#ECE7E0',
+        'light-surface-container-high': '#E5DFD6',
+        'light-on-surface': '#1C1C18',
+        'light-on-surface-variant': '#4B4640',
+        'light-outline': '#635E57',
+        'light-outline-variant': '#CDC5BD',
+        'dark-primary': '#FFFFFF',
+        'dark-on-primary': '#141312',
+        'dark-primary-container': '#2B2A26',
+        'dark-on-primary-container': '#F6F2EC',
+        'dark-secondary': '#FFB547',
+        'dark-on-secondary': '#141312',
+        'dark-background': '#141312',
+        'dark-on-background': '#F6F2EC',
+        'dark-surface': '#141312',
+        'dark-surface-container-low': '#1E1D1B',
+        'dark-surface-container': '#272523',
+        'dark-surface-container-high': '#32302D',
+        'dark-on-surface': '#F6F2EC',
+        'dark-on-surface-variant': '#D6D0C8',
+        'dark-outline': '#969088',
+        'dark-outline-variant': '#4B4640',
+      },
+      borderRadius: {
+        'sm': '12px',
+        'DEFAULT': '20px',
+        'md': '28px',
+        'lg': '36px',
+        'xl': '44px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '8px',
+        'gutter-sm': '16px',
+        'gutter-md': '24px',
+        'gutter-lg': '32px',
+        'gutter-xl': '48px',
+        'section': '56px',
+        'page-margin': '48px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['160px', { lineHeight: '160px', letterSpacing: '-3px', fontWeight: '500' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-md': ['56px', { lineHeight: '64px', letterSpacing: '-1px', fontWeight: '500' }],
+        'display-md-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-md': ['40px', { lineHeight: '48px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-sm': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-lg': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-xl': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['20px', { lineHeight: '26px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '400ms',
+        'ring-progress': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'ring-progress': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'ring-progress': 'cubic-bezier(0.4, 0, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] w-full flex flex-col justify-between p-page-margin max-w-6xl mx-auto gap-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top bar: Greeting + Settings pill -->
+    <header class="flex items-center justify-between gap-gutter-md">
+      <h1 class="font-display text-display-md text-light-on-surface" data-design-text-token="display-md">
+        Selamat pagi, Ah Ma
+      </h1>
+
+      <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="min-h-[68px] px-gutter-lg rounded-full bg-light-surface-container text-light-on-surface font-label text-label-lg inline-flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[28px]" aria-hidden="true">settings</span>
+        <span data-design-text-token="label-lg">Settings</span>
+      </button>
+    </header>
+
+    <!-- Main Hero Card: Today's exercise -->
+    <main class="flex-1 flex flex-col justify-center gap-gutter-lg">
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest rounded-xl p-gutter-xl shadow-[0_12px_40px_rgba(20,19,18,0.06)] flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-md">
+              <h2 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Today&#39;s exercise</h2>
+              <span class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface font-label text-label-md" data-design-text-token="label-md">
+                Not yet
+              </span>
+            </div>
+            <p class="font-body text-body-lg text-light-on-surface-variant tabular-nums" data-design-text-token="body-lg">
+              5 gentle movements · 10 minutes
+            </p>
+          </div>
+        </div>
+
+        <!-- 5 exercises as small icon + label chips -->
+        <div class="grid grid-cols-5 gap-gutter-sm">
+          <div class="rounded-md bg-light-surface-container-low p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[36px] text-light-on-surface" aria-hidden="true">accessibility_new</span>
+            <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Arm raise</span>
+          </div>
+          <div class="rounded-md bg-light-surface-container-low p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[36px] text-light-on-surface" aria-hidden="true">directions_walk</span>
+            <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Knee lift</span>
+          </div>
+          <div class="rounded-md bg-light-surface-container-low p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[36px] text-light-on-surface" aria-hidden="true">self_improvement</span>
+            <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Shoulder roll</span>
+          </div>
+          <div class="rounded-md bg-light-surface-container-low p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[36px] text-light-on-surface" aria-hidden="true">airline_seat_recline_normal</span>
+            <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Ankle circles</span>
+          </div>
+          <div class="rounded-md bg-light-surface-container-low p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[36px] text-light-on-surface" aria-hidden="true">air</span>
+            <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Deep breath</span>
+          </div>
+        </div>
+
+        <!-- Huge glowing orange Start button (28px+ bold text with dark ink for WCAG AA+) -->
+        <button type="button" class="w-full min-h-[96px] rounded-full bg-gradient-to-r from-accent-orange to-accent-amber text-brand-ink font-label text-label-xl inline-flex items-center justify-center gap-gutter-sm shadow-[0_14px_40px_rgba(255,106,0,0.35)] transition-transform duration-state-change active:scale-[0.98]">
+          <span class="material-symbols-outlined text-[36px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bolt</span>
+          <span data-design-text-token="label-xl">Start</span>
+        </button>
+      </article>
+    </main>
+
+    <!-- Bottom: Week row of 7 circles -->
+    <footer class="bg-light-surface-container rounded-lg px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+      <div class="flex items-center gap-gutter-md">
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <span class="w-12 h-12 rounded-full bg-gradient-to-br from-accent-orange to-accent-amber text-brand-ink flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">check</span>
+          </span>
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Mon</span>
+        </div>
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <span class="w-12 h-12 rounded-full bg-gradient-to-br from-accent-orange to-accent-amber text-brand-ink flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">check</span>
+          </span>
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Tue</span>
+        </div>
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <span class="w-12 h-12 rounded-full bg-gradient-to-br from-accent-orange to-accent-amber text-brand-ink flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">check</span>
+          </span>
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Wed</span>
+        </div>
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <span class="w-12 h-12 rounded-full bg-light-surface-container-lowest border-2 border-light-primary"></span>
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Thu</span>
+        </div>
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <span class="w-12 h-12 rounded-full bg-light-surface-container-lowest border-2 border-light-outline-variant"></span>
+          <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Fri</span>
+        </div>
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <span class="w-12 h-12 rounded-full bg-light-surface-container-lowest border-2 border-light-outline-variant"></span>
+          <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Sat</span>
+        </div>
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <span class="w-12 h-12 rounded-full bg-light-surface-container-lowest border-2 border-light-outline-variant"></span>
+          <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Sun</span>
+        </div>
+      </div>
+
+      <span class="font-headline text-headline-sm text-light-on-surface tabular-nums" data-design-text-token="headline-sm">
+        3 days this week
+      </span>
+    </footer>
+  </div>
+
+
+</body></html>

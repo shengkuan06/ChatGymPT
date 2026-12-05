@@ -1,0 +1,210 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Exercise (Phone) — Gerak</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-cream': '#F6F2EC',
+        'brand-surface': '#ECE7E0',
+        'brand-ink': '#141312',
+        'accent-orange': '#FF6A00',
+        'accent-amber': '#FFB547',
+        'success': '#1B6E3A',
+        'on-success': '#FFFFFF',
+        'success-container': '#D8F3E0',
+        'on-success-container': '#0E4020',
+        'danger': '#C62828',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FDECEC',
+        'on-danger-container': '#8E1B1B',
+        'light-primary': '#141312',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#ECE7E0',
+        'light-on-primary-container': '#141312',
+        'light-secondary': '#A14000',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDBCC',
+        'light-on-secondary-container': '#571F00',
+        'light-background': '#F6F2EC',
+        'light-on-background': '#1C1C18',
+        'light-surface': '#F6F2EC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1EDE7',
+        'light-surface-container': '#ECE7E0',
+        'light-surface-container-high': '#E5DFD6',
+        'light-on-surface': '#1C1C18',
+        'light-on-surface-variant': '#4B4640',
+        'light-outline': '#635E57',
+        'light-outline-variant': '#CDC5BD',
+        'dark-primary': '#FFFFFF',
+        'dark-on-primary': '#141312',
+        'dark-primary-container': '#2B2A26',
+        'dark-on-primary-container': '#F6F2EC',
+        'dark-secondary': '#FFB547',
+        'dark-on-secondary': '#141312',
+        'dark-background': '#141312',
+        'dark-on-background': '#F6F2EC',
+        'dark-surface': '#141312',
+        'dark-surface-container-low': '#1E1D1B',
+        'dark-surface-container': '#272523',
+        'dark-surface-container-high': '#32302D',
+        'dark-on-surface': '#F6F2EC',
+        'dark-on-surface-variant': '#D6D0C8',
+        'dark-outline': '#969088',
+        'dark-outline-variant': '#4B4640',
+      },
+      borderRadius: {
+        'sm': '12px',
+        'DEFAULT': '20px',
+        'md': '28px',
+        'lg': '36px',
+        'xl': '44px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '8px',
+        'gutter-sm': '16px',
+        'gutter-md': '24px',
+        'gutter-lg': '32px',
+        'gutter-xl': '48px',
+        'section': '56px',
+        'page-margin': '48px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['160px', { lineHeight: '160px', letterSpacing: '-3px', fontWeight: '500' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-md': ['56px', { lineHeight: '64px', letterSpacing: '-1px', fontWeight: '500' }],
+        'display-md-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-md': ['40px', { lineHeight: '48px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-sm': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-lg': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-xl': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['20px', { lineHeight: '26px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '400ms',
+        'ring-progress': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'ring-progress': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'ring-progress': 'cubic-bezier(0.4, 0, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-brand-ink text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full flex flex-col justify-between bg-light-background" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top: Mirrored camera preview with stick-figure + floating rep ring -->
+    <div class="relative flex-1 min-h-[380px] bg-brand-ink overflow-hidden">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrCyCdd54p6pvuP72O6NhwuAkCq6iPEcKuoqlihg3mkK5NSww4ZYIW8LdulZ4mwEkg7bflZpikTU4QukqJXoSJw6g7gY33UlwaAcOGuQVcCLbuYjXe4afACskfUMX2iwNAwvoQ6Ty2FK7TlFeDR8jrjgVoFLzpbgXJ1vxvsP4PSDoFuUOQusZqFYI-GX7Qe6BoBQiD4B6csI3rN5JHTQSKndWocfBoFZjiVrfH8pd4-xpekzd1d-_AdNN3krgWw" alt="Live mirrored camera view during exercise" class="absolute inset-0 w-full h-full object-cover scale-x-[-1]">
+      <svg viewBox="0 0 390 420" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+        <g stroke="#4ADE80" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.92">
+          <circle cx="195" cy="90" r="20"></circle>
+          <line x1="195" y1="110" x2="195" y2="220"></line>
+          <line x1="145" y1="145" x2="245" y2="145"></line>
+          <line x1="145" y1="145" x2="130" y2="90"></line>
+          <line x1="245" y1="145" x2="260" y2="90"></line>
+          <line x1="170" y1="220" x2="220" y2="220"></line>
+          <line x1="170" y1="220" x2="164" y2="305"></line>
+          <line x1="220" y1="220" x2="226" y2="305"></line>
+        </g>
+      </svg>
+
+      <!-- Top overlay header -->
+      <div class="relative z-10 p-gutter-md flex items-center justify-between">
+        <div class="px-gutter-md py-gutter-xs rounded-full bg-light-background shadow-md">
+          <span class="font-headline text-headline-md-mobile text-light-on-surface" data-design-text-token="headline-md-mobile">Arm raise</span>
+        </div>
+
+        <!-- Compact orange progress ring -->
+        <div class="relative w-[104px] h-[104px] rounded-full bg-light-background shadow-xl flex items-center justify-center">
+          <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90" aria-hidden="true">
+            <defs>
+              <linearGradient id="repRingMob" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FF6A00"></stop>
+                <stop offset="100%" stop-color="#FFB547"></stop>
+              </linearGradient>
+            </defs>
+            <circle cx="50" cy="50" r="42" stroke="#ECE7E0" stroke-width="9" fill="none"></circle>
+            <circle id="ring-arc-mob" cx="50" cy="50" r="42" stroke="url(#repRingMob)" stroke-width="9" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="165" fill="none"></circle>
+          </svg>
+          <span id="rep-mob" class="absolute font-display text-display-xl-mobile text-light-on-surface tabular-nums" data-design-text-token="display-xl-mobile">3/8</span>
+        </div>
+      </div>
+
+      <!-- Calm voice cue bubble -->
+      <div class="absolute bottom-gutter-md left-gutter-md right-gutter-md rounded-md bg-light-background px-gutter-md py-gutter-sm shadow-lg flex items-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-[28px] text-light-secondary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">record_voice_over</span>
+        <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">
+          &#34;Good! Lift your arms a little higher&#34;
+        </p>
+      </div>
+    </div>
+
+    <!-- Bottom bar: ALWAYS VISIBLE 3 critical actions -->
+    <footer class="bg-light-background p-gutter-md flex flex-col gap-gutter-xs border-t border-light-outline-variant">
+      <button id="rep-plus-mob" type="button" class="w-full min-h-[72px] rounded-full bg-light-surface-container-lowest border-2 border-light-primary text-light-on-surface font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-[28px]" aria-hidden="true">add_circle</span>
+        <span data-design-text-token="label-lg">I did it +1</span>
+      </button>
+
+      <div class="grid grid-cols-2 gap-gutter-xs">
+        <button type="button" class="min-h-[68px] px-gutter-sm rounded-full bg-light-surface-container-lowest border-2 border-danger text-danger font-label text-label-md inline-flex items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">pause_circle</span>
+          <span data-design-text-token="label-md">Stop / Pain</span>
+        </button>
+
+        <button type="button" class="min-h-[68px] px-gutter-sm rounded-full bg-danger text-on-danger font-label text-label-md inline-flex items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">emergency</span>
+          <span data-design-text-token="label-md">I need help</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+  <script>
+    let reps = 3;
+    const total = 8;
+    const circ = 264;
+    const repEl = document.getElementById('rep-mob');
+    const arcEl = document.getElementById('ring-arc-mob');
+    document.getElementById('rep-plus-mob').addEventListener('click', () => {
+      reps = reps < total ? reps + 1 : 1;
+      repEl.textContent = `${reps}/${total}`;
+      arcEl.style.strokeDashoffset = String(Math.round(circ * (1 - reps / total)));
+    });
+  </script>
+
+
+</body></html>
