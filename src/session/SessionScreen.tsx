@@ -4,7 +4,9 @@ import { getExercise } from '../exercises/library';
 import type { EndedBy, Pose, Profile, Routine, SessionLog } from '../types';
 import Controls from './Controls';
 import ExerciseStep from './ExerciseStep';
+import FallCheck from './FallCheck';
 import PoseView from './PoseView';
+import { createFallDetector } from '../fall/detector';
 import { buildLog, endedByFor, sessionSummary, telHref } from './runner';
 import { sendNotify } from '../notify/telegram';
 import { speakKey, stopSpeech } from './voice';
@@ -27,6 +29,8 @@ export default function SessionScreen({ profile, routine, onSave, onExit }: Prop
   const startedAt = useRef(new Date());
   const saved = useRef(false);
   const poseSink = useRef<(pose: Pose, tMs: number) => void>(() => {});
+  const [fall, setFall] = useState(false);
+  const detector = useRef(createFallDetector());
   const finished = idx >= steps.length;
 
   useEffect(() => stopSpeech, []);
@@ -63,6 +67,30 @@ export default function SessionScreen({ profile, routine, onSave, onExit }: Prop
       setHelpSent(ok);
       if (!ok) onSave({ ...log, alertNotSent: true }); // same startedAt → replaces the saved log
     });
+  }
+
+  function onPose(pose: Pose, tMs: number) {
+    poseSink.current(pose, tMs);
+    if (!saved.current && detector.current.push(pose, tMs).triggered) triggerFall();
+  }
+
+  // Unmounting the session UI pauses it (timers, tracker, camera); Resume remounts the current step fresh.
+  function triggerFall() {
+    stopSpeech();
+    setFall(true);
+  }
+
+  if (fall) {
+    return (
+      <FallCheck profile={profile}
+        onResume={() => { detector.current = createFallDetector(); setFall(false); }}
+        onLog={(endedBy, alertNotSent) => {
+          saved.current = true;
+          const log = buildLog(startedAt.current, new Date(), results, endedBy);
+          onSave(alertNotSent ? { ...log, alertNotSent: true } : log);
+        }}
+        onExit={onExit} />
+    );
   }
 
   if (ended === 'stopped_pain') {
@@ -104,10 +132,11 @@ export default function SessionScreen({ profile, routine, onSave, onExit }: Prop
       <ExerciseStep key={idx} def={step.def} target={step.reps} lang={lang} poseSink={poseSink}
         onDone={(r) => setResults((rs) => [...rs, r])} onNext={() => setIdx((i) => i + 1)} />
       <div className="session-camera">
-        <PoseView onPose={(p, tMs) => poseSink.current(p, tMs)} onError={(k) => setCameraError(k)} />
+        <PoseView onPose={onPose} onError={(k) => setCameraError(k)} />
         {cameraError && <p className="big warn" role="alert">{t(`camera.${cameraError}`, lang)}</p>}
         <p>{t('session.progress', lang, { n: idx + 1, total: steps.length })}</p>
       </div>
+      {import.meta.env.DEV && <button className="btn-dev" onClick={triggerFall}>Simulate fall (dev)</button>}
       <Controls lang={lang} onStopPain={() => endEarly('stopped_pain')} onHelp={() => endEarly('help')} />
     </main>
   );

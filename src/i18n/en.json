@@ -138,6 +138,14 @@
   "help.sending": "Telling your family…",
   "help.sent": "We've let {contact} know.",
   "help.not_sent": "We couldn't send a message. Please call {contact} now.",
+  "fall.title": "Are you okay?",
+  "fall.ask": "Are you okay? Please press the big button if you are okay.",
+  "fall.ok": "I'm OK",
+  "fall.told": "We've let {contact} know.",
+  "fall.not_sent": "We couldn't send a message. Please call {contact} now.",
+  "fall.no_response": "Help is being contacted.",
+  "fall.call": "Call {contact}",
+  "fall.glad": "Glad you're okay. Please rest a little.",
   "help.call": "Call {contact}",
   "ob.telegram.not_setup": "Telegram isn't set up yet. You can connect it later in Settings."
 }

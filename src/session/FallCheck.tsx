@@ -1,0 +1,97 @@
+import { useEffect, useRef, useState } from 'react';
+import { t } from '../i18n';
+import type { EndedBy, Profile } from '../types';
+import { initialFallAlertState, stepFallAlert, type FallAlertAction } from '../fall/alertTimeline';
+import { sendNotify, type NotifyType } from '../notify/telegram';
+import { fallSpeed } from './fallSpeed';
+import { telHref } from './runner';
+import { speakKey, stopSpeech } from './voice';
+
+const TICK_MS = 250;
+const ASK_EVERY_MS = 5000;
+const NOTIFY_FOR: Partial<Record<FallAlertAction, NotifyType>> = {
+  send_fall_possible: 'fall_possible', send_fall_ok: 'fall_ok', send_fall_no_response: 'fall_no_response',
+};
+
+interface Props {
+  profile: Profile;
+  onResume: () => void;                                    // I'm OK before 30 s: nothing sent, session continues
+  onLog: (endedBy: Extract<EndedBy, 'fall_false_alarm' | 'fall_alert'>, alertNotSent: boolean) => void;
+  onExit: () => void;
+}
+
+/** Full-screen "Are you okay?" (SPEC §10). Drives logic's stepFallAlert; the session is paused while this is mounted. */
+export default function FallCheck({ profile, onResume, onLog, onExit }: Props) {
+  const lang = profile.language;
+  const contact = profile.emergencyContact;
+  const [told, setTold] = useState<boolean | null>(null); // null = not yet due, else delivered?
+  const [finalOk, setFinalOk] = useState<boolean | null>(null); // fall_no_response delivered? null = sending
+  const [phase, setPhase] = useState<'asking' | 'no_response' | 'glad'>('asking');
+  const state = useRef(initialFallAlertState);
+  const start = useRef(performance.now());
+  const okPressed = useRef(false);
+  const cb = useRef({ onResume, onLog });
+  cb.current = { onResume, onLog };
+  const speed = fallSpeed(location.search, import.meta.env.DEV);
+
+  function advance() {
+    const { state: next, action, endedBy } = stepFallAlert(state.current, (performance.now() - start.current) * speed, okPressed.current);
+    const wasResolved = state.current.resolved;
+    state.current = next;
+    const type = NOTIFY_FOR[action];
+    const chatId = contact.telegramChatId;
+    if (type && chatId !== undefined) {
+      void sendNotify({ chatId, type, lang, name: profile.name }).then((ok) => {
+        if (action === 'send_fall_possible') setTold(ok);
+        if (action === 'send_fall_no_response') setFinalOk(ok);
+        if (!ok && endedBy) cb.current.onLog(endedBy as 'fall_alert' | 'fall_false_alarm', true); // same startedAt replaces the saved log
+      });
+    } else if (action === 'send_fall_possible') setTold(false);
+    else if (action === 'send_fall_no_response') setFinalOk(false);
+    if (endedBy) cb.current.onLog(endedBy as 'fall_alert' | 'fall_false_alarm', type === undefined || chatId === undefined);
+    if (endedBy === 'fall_alert') setPhase('no_response');
+    if (endedBy === 'fall_false_alarm') setPhase('glad');
+    if (!wasResolved && next.resolved && !endedBy) cb.current.onResume();
+  }
+
+  useEffect(() => {
+    const ask = () => speakKey('fall.ask', lang);
+    ask();
+    const talk = setInterval(() => { if (!state.current.resolved) ask(); }, ASK_EVERY_MS);
+    const tick = setInterval(advance, TICK_MS);
+    return () => { clearInterval(talk); clearInterval(tick); stopSpeech(); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- one timer pair for the life of the screen
+
+  function imOk() { okPressed.current = true; advance(); }
+
+  const call = (
+    <>
+      <a className="btn-call" href={telHref(contact.phone)}>📞 {t('fall.call', lang, { contact: contact.name })}</a>
+      <p className="big">{contact.phone}</p>
+    </>
+  );
+
+  if (phase === 'glad') {
+    return (
+      <main className="app fall">
+        <h1 className="ok">{t('fall.glad', lang)}</h1>
+        <button className="btn-start" onClick={onExit}>{t('session.go_home', lang)}</button>
+      </main>
+    );
+  }
+
+  return (
+    <main className="app fall" role="alertdialog" aria-labelledby="fall-title">
+      <h1 id="fall-title">{t('fall.title', lang)}</h1>
+      {phase === 'asking' && <button className="btn-start btn-fall-ok" autoFocus onClick={imOk}>{t('fall.ok', lang)}</button>}
+      {told !== null && (
+        <p className="big" role="status" aria-live="polite">{t(told ? 'fall.told' : 'fall.not_sent', lang, { contact: contact.name })}</p>
+      )}
+      {phase === 'no_response' && finalOk === true && <p className="big warn" role="status">{t('fall.no_response', lang)}</p>}
+      {phase === 'no_response' && finalOk === false && told !== false && (
+        <p className="big warn" role="status">{t('fall.not_sent', lang, { contact: contact.name })}</p>
+      )}
+      {(told !== null || phase === 'no_response') && call}
+    </main>
+  );
+}
