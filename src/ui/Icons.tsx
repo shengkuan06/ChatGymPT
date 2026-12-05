@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { getExercise } from '../exercises/library';
 
 // Inline SVG icons (the Material Symbols web font is not allowed: offline APK + CSP). Decorative: callers always show a text label.
-type Name = 'bolt' | 'check' | 'settings' | 'figure' | 'arms' | 'leg' | 'stand' | 'breath' | 'voice' | 'stop' | 'alert';
+type Name = 'bolt' | 'check' | 'settings' | 'figure' | 'arms' | 'leg' | 'stand' | 'breath' | 'voice' | 'stop' | 'alert' | 'phone' | 'bell';
 
 const STROKE = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 const HEAD = <circle cx="12" cy="5" r="2" {...STROKE} />;
@@ -18,6 +18,8 @@ const SHAPES: Record<Name, ReactNode> = {
   voice: <path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" {...STROKE} />,
   stop: <><circle cx="12" cy="12" r="9" {...STROKE} /><path d="M9 9v6M15 9v6" {...STROKE} /></>,
   alert: <><path d="M12 3 2 20h20z" {...STROKE} /><path d="M12 10v4M12 17.5v.5" {...STROKE} /></>,
+  phone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" {...STROKE} />,
+  bell: <path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4" {...STROKE} />,
   breath: <path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7" {...STROKE} />,
 };
 

@@ -112,14 +112,20 @@ export default function SessionScreen({ profile, routine, sessions = [], onSave,
   if (ended === 'help') {
     const contact = profile.emergencyContact;
     return (
-      <main className="app">
-        <h1>{t('help.title', lang)}</h1>
-        <p className="big" role="status" aria-live="polite">
-          {helpSent === null ? t('help.sending', lang) : t(helpSent ? 'help.sent' : 'help.not_sent', lang, { contact: contact.name })}
-        </p>
-        <a className="btn-call" href={telHref(contact.phone)}>📞 {t('help.call', lang, { contact: contact.name })}</a>
-        <p className="big">{contact.phone}</p>
-        <button className="btn-back" onClick={onExit}>{t('session.go_home', lang)}</button>
+      <main className="result-screen">
+        <article className={`card result-card help-card ${helpSent === false ? 'help-not-sent' : ''}`}>
+          <span className="done-badge help-badge"><Icon name="bell" size={64} /></span>
+          <h1>{helpSent === false ? t('help.title_not_sent', lang, { name: contact.name }) : t('help.title', lang)}</h1>
+          <p className={`lead help-status ${helpSent === false ? 'help-warn' : ''}`} role="status" aria-live="polite">
+            {helpSent === null ? t('help.sending', lang) : helpSent ? t('help.sent', lang, { contact: contact.name }) : t('help.not_sent_status', lang)}
+          </p>
+          <div className="contact-card">
+            <strong>{contact.name}</strong>
+            <span>{contact.relationship} · {contact.phone}</span>
+          </div>
+          <a className="btn-call" href={telHref(contact.phone)}><Icon name="phone" size={36} /><span>{t('help.call', lang, { contact: contact.name })}</span></a>
+          <button className="pill-btn help-back" onClick={onExit}>{t('session.go_home', lang)}</button>
+        </article>
       </main>
     );
   }

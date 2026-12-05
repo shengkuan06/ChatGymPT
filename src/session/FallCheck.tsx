@@ -5,6 +5,7 @@ import { initialFallAlertState, stepFallAlert, type FallAlertAction } from '../f
 import { sendNotify, type NotifyType } from '../notify/telegram';
 import { sendFallOk } from './fallSend';
 import { fallSpeed } from './fallSpeed';
+import { Icon } from '../ui/Icons';
 import { telegramLink } from '../onboarding/profile';
 import { telHref } from './runner';
 import { speakKey, stopSpeech } from './voice';
@@ -77,30 +78,35 @@ export default function FallCheck({ profile, onResume, onLog, onExit }: Props) {
 
   const call = (
     <>
-      <a className="btn-call" href={telHref(contact.phone)}>📞 {t('fall.call', lang, { contact: contact.name })}</a>
-      <p className="big">{contact.phone}</p>
+      <a className="btn-call" href={telHref(contact.phone)}><Icon name="phone" size={36} /><span>{t('fall.call', lang, { contact: contact.name })}</span></a>
+      <p className="alert-phone">{contact.phone}</p>
     </>
   );
 
   if (phase === 'glad') {
     return (
-      <main className="app fall">
-        <h1 className="ok">{t('fall.glad', lang)}</h1>
-        <button className="btn-start" onClick={onExit}>{t('session.go_home', lang)}</button>
+      <main className="alert-screen">
+        <span className="done-badge"><Icon name="check" size={64} /></span>
+        <h1>{t('fall.glad', lang)}</h1>
+        <button className="btn-glow alert-wide" onClick={onExit}>{t('session.go_home', lang)}</button>
       </main>
     );
   }
 
   return (
-    <main className="app fall" role="alertdialog" aria-labelledby="fall-title">
+    <main className="alert-screen" role="alertdialog" aria-labelledby="fall-title">
       <h1 id="fall-title">{t('fall.title', lang)}</h1>
-      {phase === 'asking' && <button className="btn-start btn-fall-ok" autoFocus onClick={imOk}>{t('fall.ok', lang)}</button>}
-      {told !== null && (
-        <p className="big" role="status" aria-live="polite">{t(told ? 'fall.told' : 'fall.not_sent', lang, { contact: contact.name })}</p>
+      {phase === 'asking' && (
+        <button className="btn-ok" autoFocus onClick={imOk}><Icon name="check" size={72} /><span>{t('fall.ok', lang)}</span></button>
       )}
-      {phase === 'no_response' && finalOk === true && <p className="big warn" role="status">{t('fall.no_response', lang)}</p>}
+      {told !== null && (
+        <p className={`alert-note ${told ? '' : 'alert-note-warn'}`} role="status" aria-live="polite">
+          {t(told ? 'fall.told' : 'fall.not_sent', lang, { contact: contact.name })}
+        </p>
+      )}
+      {phase === 'no_response' && finalOk === true && <p className="alert-note alert-note-warn" role="status">{t('fall.no_response', lang)}</p>}
       {phase === 'no_response' && finalOk === false && told !== false && (
-        <p className="big warn" role="status">{t('fall.not_sent', lang, { contact: contact.name })}</p>
+        <p className="alert-note alert-note-warn" role="status">{t('fall.not_sent', lang, { contact: contact.name })}</p>
       )}
       {(told !== null || phase === 'no_response') && call}
     </main>

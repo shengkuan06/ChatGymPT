@@ -144,6 +144,8 @@
   "settings.telegram_connect": "Connect family Telegram",
   "settings.telegram_relink": "Connect a different Telegram",
   "session.help": "I need help",
+  "help.not_sent_status": "We couldn't send a message to your family.",
+  "help.title_not_sent": "Please call {name} now",
   "help.title": "Help is on the way",
   "help.sending": "Telling your family…",
   "help.sent": "We've let {contact} know.",
