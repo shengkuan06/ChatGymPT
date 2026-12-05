@@ -1,4 +1,4 @@
-import { createRateLimiter, fail, isObj, json, sanitizeName, sigOk, telegram, type Env } from './_shared';
+import { createRateLimiter, fail, isObj, json, sanitizeName, sigOk, telegram, type Env } from './_shared.js';
 
 export { createRateLimiter };
 

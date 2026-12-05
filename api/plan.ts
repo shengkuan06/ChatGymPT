@@ -1,4 +1,4 @@
-import { getExercise } from '../src/exercises/library';
+import { getExercise } from '../src/exercises/library.js';
 
 // T-29 / CONTRACT §8.1 / SPEC §7.1. Never forwards name, phone or free text; errors never echo secrets or upstream bodies.
 type Env = Record<string, string | undefined>;

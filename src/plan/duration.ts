@@ -1,5 +1,5 @@
-import type { RoutineItem } from '../types';
-import { getExercise } from '../exercises/library';
+import type { RoutineItem } from '../types.js';
+import { getExercise } from '../exercises/library.js';
 
 const REST_SECONDS = 20;
 const WARM_UP_SECONDS = 60;

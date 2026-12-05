@@ -1,4 +1,4 @@
-import type { BodyArea } from '../types';
+import type { BodyArea } from '../types.js';
 
 // CONTRACT §2. Thresholds and reps are SPEC §5 starting values; tune after elder sessions.
 export type ExerciseId = 'breathing' | 'arm_raise' | 'side_raise' | 'bicep_curl'

@@ -1,6 +1,6 @@
-import type { Routine, RoutineItem, SessionMinutes } from '../types';
-import type { ExerciseDef } from '../exercises/library';
-import { estimateSeconds } from './duration';
+import type { Routine, RoutineItem, SessionMinutes } from '../types.js';
+import type { ExerciseDef } from '../exercises/library.js';
+import { estimateSeconds } from './duration.js';
 
 // [SAFETY] CONTRACT §4.3 / SPEC §7.2: accept AI output only if every rule passes; otherwise null → default plan.
 const MIN_ITEMS = 3;

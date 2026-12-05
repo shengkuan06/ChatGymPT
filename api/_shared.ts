@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { URL_RE } from '../src/plan/validate';
+import { URL_RE } from '../src/plan/validate.js';
 
 // Shared by api/telegram/link.ts and api/notify.ts. Files starting with "_" are not served as functions by Vercel.
 export type Env = Record<string, string | undefined>;
