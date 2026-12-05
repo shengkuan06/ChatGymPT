@@ -1,0 +1,31 @@
+import type { ReactNode } from 'react';
+import { getExercise } from '../exercises/library';
+
+// Inline SVG icons (the Material Symbols web font is not allowed: offline APK + CSP). Decorative: callers always show a text label.
+type Name = 'bolt' | 'check' | 'settings' | 'figure' | 'arms' | 'leg' | 'stand' | 'breath';
+
+const STROKE = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+const HEAD = <circle cx="12" cy="5" r="2" {...STROKE} />;
+
+const SHAPES: Record<Name, ReactNode> = {
+  bolt: <path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor" />,
+  check: <path d="M5 12.5l4.5 4.5L19 7" {...STROKE} strokeWidth={3} />,
+  settings: <path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6" {...STROKE} />,
+  figure: <>{HEAD}<path d="M12 8v7M12 15l-3 6M12 15l3 6M7 11h10" {...STROKE} /></>,
+  arms: <>{HEAD}<path d="M12 8v7M12 15l-3 6M12 15l3 6M6 3l5 5M18 3l-5 5" {...STROKE} /></>,
+  leg: <>{HEAD}<path d="M11 8v6h5l2 5M11 14l-3 3" {...STROKE} /></>,
+  stand: <>{HEAD}<path d="M12 8v7M12 15v6M9 11h6M9 21h6" {...STROKE} /></>,
+  breath: <path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7" {...STROKE} />,
+};
+
+export function Icon({ name, size = 28 }: { name: Name; size?: number }) {
+  return <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false">{SHAPES[name]}</svg>;
+}
+
+/** One icon per exercise from its library data; unknown ids get the neutral figure. */
+export function ExerciseIcon({ id, size = 36 }: { id: string; size?: number }) {
+  const def = getExercise(id);
+  let name: Name = 'figure';
+  if (def) name = id === 'breathing' ? 'breath' : def.position === 'standing' ? 'stand' : def.body === 'upper' ? 'arms' : def.body === 'lower' ? 'leg' : 'figure';
+  return <Icon name={name} size={size} />;
+}
