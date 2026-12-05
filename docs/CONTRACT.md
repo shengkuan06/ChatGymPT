@@ -36,7 +36,7 @@ export interface Profile {
   doctorCleared: boolean;
   schedule: { time: string /* 'HH:MM' */; days: number[] /* 0=Sun */ };
   sessionMinutes: SessionMinutes;
-  emergencyContact: { name: string; relationship: string; phone: string; telegramChatId?: number };
+  emergencyContact: { name: string; relationship: string; phone: string; telegramChatId?: number; telegramLinkSig?: string /* T-55; a chatId without it counts as not linked */ };
   cameraConsent: boolean;
   createdAt: string;                  // ISO 8601
 }
@@ -302,18 +302,18 @@ export function stepFallAlert(
 ```ts
 export type NotifyType = 'session_done' | 'help' | 'fall_possible' | 'fall_ok' | 'fall_no_response' | 'test';
 export interface NotifyRequest {
-  chatId: number; type: NotifyType; lang: Lang; name: string;
+  chatId: number; sig: string /* T-55: linkSig from /api/telegram/link */; type: NotifyType; lang: Lang; name: string;
   data?: { exercises: number; minutes: number };
 }
-/** Never throws. Returns false when the chat is not linked or the request fails. */
+/** Never throws. Returns false when the chat is not linked (no chatId or no sig) or the request fails; sends nothing then. */
 export function sendNotify(req: NotifyRequest): Promise<boolean>;
 
 export function newLinkToken(): string;                       // crypto.randomUUID()
 /** https://t.me/<VITE_TELEGRAM_BOT_USERNAME>?start=<token>, or null when the username is unset
  *  (ui then shows "Telegram isn't set up yet" + Skip, never a t.me/undefined link). */
 export function telegramDeepLink(token: string): string | null;
-/** Polls POST /api/telegram/link every 3s for up to 2 min. Resolves chatId, or null on timeout/abort. */
-export function waitForLink(token: string, name: string, signal?: AbortSignal): Promise<number | null>;
+/** Polls POST /api/telegram/link every 3s for up to 2 min. Resolves { chatId, linkSig }, or null on timeout/abort. */
+export function waitForLink(token: string, name: string, signal?: AbortSignal): Promise<{ chatId: number; linkSig: string } | null>;
 ```
 
 ---
@@ -346,13 +346,13 @@ The server rejects any extra profile key (so `name`, `phone`, free text cannot b
 ### 8.2 `POST /api/telegram/link` (SPEC §9.1)
 
 Request: `{ token: string /* UUID v4 */, name: string }`
-Response `200`: `{ chatId: number }` when found (and the "Connected ✅" message is sent), or `{ pending: true }` when not found yet.
+Response `200`: `{ chatId: number, linkSig: string }` when found (T-55: `linkSig` = base64url HMAC-SHA256 of `String(chatId)` keyed with `TELEGRAM_BOT_TOKEN`) (and the "Connected ✅" message is sent), or `{ pending: true }` when not found yet.
 Errors: `400` bad token, `503` when `TELEGRAM_BOT_TOKEN` is unset.
 
 ### 8.3 `POST /api/notify` (SPEC §9.2)
 
 Request: `NotifyRequest` (§7 above). `chatId` must be an integer; `type` and `lang` must be in their enums; `name` trimmed to 30 chars and stripped of `<>&*_[]\`` markup.
-Response `200`: `{ ok: true }`. Errors: `400` invalid, `429` over 10 messages per chatId per hour (per instance), `502` Telegram failure, `503` token unset.
+Response `200`: `{ ok: true }`. Errors: `400` invalid, `403` when `sig` is missing or does not match HMAC(chatId) (constant-time compare, checked before the rate limit and before any Telegram call), `429` over 10 messages per chatId per hour (per instance), `502` Telegram failure, `503` token unset.
 Message text comes only from fixed server templates per `type` × `lang`. No client free text.
 `test` template (SPEC has none; lead decision): "✅ Test message: you will get exercise updates about {name} here."
 SPEC §10's log value `alert_not_sent` means the `SessionLog.alertNotSent = true` field (§1). There is no separate enum value.
