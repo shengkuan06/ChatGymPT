@@ -10,9 +10,16 @@ interface Linked { chatId: number; linkSig: string }
 const MAX_POLLS = 60;
 const POLL_WINDOW_MS = 10 * 60 * 1000;
 const MAX_LINKED = 1000;
+// F-8: random tokens each get their own budget, so cap getUpdates per instance too (Telegram allows far more).
+const MAX_GET_UPDATES = 120;
+const GET_UPDATES_WINDOW_MS = 60 * 1000;
 
 export function createLinkState() {
-  return { limiter: createRateLimiter(MAX_POLLS, POLL_WINDOW_MS), linked: new Map<string, Linked>() };
+  return {
+    limiter: createRateLimiter(MAX_POLLS, POLL_WINDOW_MS),
+    global: createRateLimiter(MAX_GET_UPDATES, GET_UPDATES_WINDOW_MS),
+    linked: new Map<string, Linked>(),
+  };
 }
 const defaultState = createLinkState();
 
@@ -29,6 +36,7 @@ export async function handleLink(req: Request, env: Env, fetchImpl: typeof fetch
   // S-2: "Connected" goes out once per token; repeat polls get the same answer without touching Telegram.
   const known = state.linked.get(b.token);
   if (known) return json(200, known);
+  if (!state.global.take('getUpdates', Date.now())) return fail(429, 'too many requests');
 
   try {
     const data = await telegram(fetchImpl, bot, 'getUpdates', { offset: -100 }) /* T-58: newest 100 only, so a backlog can't hide the /start */ as { result?: Update[] };

@@ -38,16 +38,25 @@ export function sigOk(chatId: number, sig: unknown, key: string): boolean {
   return got.length === want.length && timingSafeEqual(got, want);
 }
 
-/** Best-effort sliding window per key, per function instance (SPEC §9.2: not shared between instances). */
+/** Best-effort sliding window per key, per function instance (SPEC §9.2: not shared between instances).
+ *  F-8: mutated in place on purpose. The map is kept in last-hit order (delete + re-insert on each recorded hit),
+ *  so expired keys are always at the front and pruning is amortised O(1) per call. */
 export function createRateLimiter(max: number, windowMs: number) {
-  let hits = new Map<string, number[]>();
+  const hits = new Map<string, number[]>();
   return {
     take(key: string, now: number): boolean {
-      const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
-      if (recent.length >= max) return false;
-      hits = new Map(hits).set(key, [...recent, now]);
+      for (const [k, ts] of hits) {
+        if (now - ts[ts.length - 1] < windowMs) break;
+        hits.delete(k);
+      }
+      const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs); // ≤ max entries
+      if (recent.length >= max) { hits.set(key, recent); return false; }     // same last hit → order kept
+      recent.push(now);
+      hits.delete(key);
+      hits.set(key, recent);
       return true;
     },
+    size: () => hits.size,
   };
 }
 

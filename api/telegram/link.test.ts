@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import { createLinkState, handleLink } from './link';
-import { sanitizeName } from '../_shared';
+import { createRateLimiter, sanitizeName } from '../_shared';
 
 // T-33 / SPEC §9.1 / CONTRACT §8.2. Mocked Bot API; written before the implementation.
 const BOT = 'bot-secret-123';
@@ -155,5 +155,41 @@ describe('S-2: per-token limits', () => {
     expect(f.mock.calls.length).toBe(n);
     const other = '4f2b8c1e-9d4a-4c6b-8e2f-1a2b3c4d5e6f';
     expect((await call(req({ token: other, name: 'A' }), f, ENV, state)).status).toBe(200);
+  });
+});
+
+describe('F-8: global getUpdates cap + limiter pruning', () => {
+  const ENV = { TELEGRAM_BOT_TOKEN: BOT };
+  const tok = (i: number) => `${i.toString(16).padStart(8, '0')}-9d4a-4c6b-8e2f-1a2b3c4d5e6f`;
+  test('120 getUpdates per minute per instance across all tokens; the 121st is 429 with no Telegram call', async () => {
+    const state = createLinkState();
+    const f = bot(updates([]));
+    for (let i = 0; i < 120; i++) expect((await call(req({ token: tok(i), name: 'A' }), f, ENV, state)).status).toBe(200);
+    const n = f.mock.calls.length;
+    const r = await call(req({ token: tok(999), name: 'A' }), f, ENV, state);
+    expect(r.status).toBe(429);
+    expect(f.mock.calls.length).toBe(n);
+  });
+  test('an already-linked token still gets its answer when the global cap is used up', async () => {
+    const state = createLinkState();
+    const f = bot(updates([[`/start ${TOKEN}`, 777]]));
+    const first = await call(req({ token: TOKEN, name: 'A' }), f, ENV, state);
+    for (let i = 0; i < 130; i++) await call(req({ token: tok(i), name: 'A' }), f, ENV, state);
+    expect((await call(req({ token: TOKEN, name: 'A' }), f, ENV, state)).json).toEqual(first.json);
+  });
+  test('limiter drops expired keys, so memory does not grow with old traffic', () => {
+    const l = createRateLimiter(2, 1000);
+    for (let i = 0; i < 10_000; i++) l.take(`k${i}`, i % 500);
+    expect(l.size()).toBe(10_000);
+    expect(l.take('new', 2000)).toBe(true);
+    expect(l.size()).toBe(1);
+  });
+  test('limiter keeps live keys and their counts while pruning others', () => {
+    const l = createRateLimiter(2, 1000);
+    l.take('old', 0); l.take('live', 600); l.take('live', 700);
+    expect(l.take('x', 1200)).toBe(true);       // 'old' expired, 'live' still in window
+    expect(l.size()).toBe(2);
+    expect(l.take('live', 1300)).toBe(false);   // still 2 hits in the window
+    expect(l.take('live', 1601)).toBe(true);    // 600 has expired
   });
 });
