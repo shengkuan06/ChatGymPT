@@ -143,7 +143,7 @@ Final commit Mon 7 Dec before midnight (SPEC says "Sun", but 7 Dec 2026 is a Mon
 - [x] **T-58** `getUpdates` with `offset: -100` so linking still works when old updates pile up. Owner: logic. File: `api/telegram/link.ts` (+test). Fold it into T-56.
 
 ## Review follow-ups (5 Dec evening review of 963b857..HEAD; no CRITICAL/HIGH)
-- [ ] **F-7** Save the Telegram link the moment "Connected" shows (Settings, screen 13). Owner: ui.
+- [x] **F-7** Save the Telegram link the moment "Connected" shows (Settings, screen 13). Owner: ui.
 - [ ] **S-1** Pin CSP script-src/connect-src to the MediaPipe paths (vercel.json: logic; index.html: ui).
 - [ ] **S-2** `/api/telegram/link`: per-token limit, "Connected" sent at most once per token. Owner: logic.
 - [ ] **R-1** A fall in the finishTimer window double-counts that step after "I'm OK". Owner: ui (SessionScreen).
