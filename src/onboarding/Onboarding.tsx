@@ -6,7 +6,7 @@ import { buildProfile } from './profile';
 import CameraSetup from './screens/CameraSetup';
 import { PlanReady } from './screens/PlanReady';
 import { TelegramLink } from './screens/TelegramLink';
-import { anyScreening, QUESTION_KEY, screenOrder, type Draft } from './flow';
+import { anyScreening, progress, QUESTION_KEY, screenOrder, type Draft } from './flow';
 import { Contact } from './screens/Contact';
 import { HealthCheck } from './screens/HealthCheck';
 import { Minutes } from './screens/Minutes';
@@ -32,6 +32,7 @@ export default function Onboarding({ onFinish }: { onFinish: (profile: Profile, 
   const [name, setName] = useState('');
   const order = screenOrder(draft);
   const id = order[step];
+  const { pos, total } = progress(order, step);
   const lang = draft.language ?? 'en';
   // Memoised so screen 16 fetches the plan once, not on every render.
   const profile = useMemo(() => (id === 'plan' ? buildProfile(draft) : null), [id, draft]);
@@ -55,8 +56,8 @@ export default function Onboarding({ onFinish }: { onFinish: (profile: Profile, 
         {step > 0 && (
           <button className="btn-back" onClick={() => setStep(step - 1)}>← {t('common.back', lang)}</button>
         )}
-        <ol className="dots" aria-label={`Step ${step + 1} of ${order.length}`}>
-          {order.map((s, i) => <li key={s} className={i === step ? 'on' : i < step ? 'done' : ''} />)}
+        <ol className="dots" aria-label={`Step ${pos} of ${total}`}>
+          {Array.from({ length: total }, (_, i) => <li key={i} className={i + 1 === pos ? 'on' : i + 1 < pos ? 'done' : ''} />)}
         </ol>
       </nav>
 

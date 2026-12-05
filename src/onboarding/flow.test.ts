@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { contactComplete, isValidPhone, screenOrder, QUESTION_KEY } from './flow';
+import { contactComplete, isValidPhone, progress, screenOrder, QUESTION_KEY } from './flow';
 import { t } from '../i18n';
 
 const NO = { heartCondition: false, chestPain: false, dizziness: false, recentSurgery: false };
@@ -47,5 +47,28 @@ describe('contact validation', () => {
     expect(contactComplete({ name: ' ', relationship: 'Daughter', phone: '0123456789' })).toBe(false);
     expect(contactComplete({ name: 'Mei', relationship: '', phone: '0123456789' })).toBe(false);
     expect(contactComplete({ name: 'Mei', relationship: 'Daughter', phone: '123' })).toBe(false);
+  });
+});
+
+describe('progress (N-1)', () => {
+  const orders = [
+    screenOrder({}),                                                          // before any answer: usual/duration shown
+    screenOrder({ activityLevel: 'none' }),                                   // usual/duration skipped
+    screenOrder({ activityLevel: '3+', screening: { ...NO, chestPain: true } }), // doctor shown too
+  ];
+  test('the total is the same number for every path through the flow', () => {
+    expect(new Set(orders.map((o) => progress(o, 0).total))).toEqual(new Set([16]));
+  });
+  test('the total never changes while stepping through one flow', () => {
+    for (const o of orders) for (let i = 0; i < o.length; i++) expect(progress(o, i).total).toBe(16);
+  });
+  test('position counts main screens only and a conditional screen shares the previous position', () => {
+    const o = screenOrder({ activityLevel: '1-2', screening: { ...NO, dizziness: true } });
+    expect(progress(o, 0).pos).toBe(1);
+    expect(progress(o, o.indexOf('activity')).pos).toBe(7);
+    expect(progress(o, o.indexOf('usual')).pos).toBe(7);
+    expect(progress(o, o.indexOf('fall')).pos).toBe(8);
+    expect(progress(o, o.indexOf('doctor')).pos).toBe(progress(o, o.indexOf('health')).pos);
+    expect(progress(o, o.length - 1).pos).toBe(16);
   });
 });

@@ -39,6 +39,14 @@ export function screenOrder(d: Draft): ScreenId[] {
   return order;
 }
 
+const CONDITIONAL: readonly ScreenId[] = ['usual', 'duration', 'doctor'];
+
+/** N-1: dots and "Step n of N" count only the screens everyone sees, so N never changes. A conditional screen shares the previous position. */
+export function progress(order: readonly ScreenId[], step: number): { pos: number; total: number } {
+  const main = (s: ScreenId) => !CONDITIONAL.includes(s);
+  return { pos: order.slice(0, step + 1).filter(main).length, total: order.filter(main).length };
+}
+
 /** 7–15 digits, optional leading +, spaces and dashes allowed (Malaysian numbers are 10–11 digits). */
 export function isValidPhone(phone: string): boolean {
   return /^\+?[\d\s-]+$/.test(phone.trim()) && /^\d{7,15}$/.test(phone.replace(/[^\d]/g, ''));
