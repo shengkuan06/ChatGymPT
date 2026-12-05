@@ -1,0 +1,21 @@
+== T-57 2026-12-05T03:53:52+08:00 (uncommitted)
+      Tests  22 passed (22)
+      Tests  454 passed (454)
+build exit=0
+ok   hidden 30 s adds 0 ms (elapsed stays 4983)
+ok   first visible tick after hiding adds <= 1000 ms (added 1000)
+ok   visible 30 s stall (frozen tab) capped at 1000 ms
+ok   clock going backwards adds 0
+ok   all timeouts -> stopped_user
+ok   one I did it -> completed
+ok   one detected rep -> completed
+ok   breathing-only routine -> completed
+ok   empty results -> completed (INFO: no exercise at all)
+ok   all torso visible -> lean 18.4°
+ok   hips hidden -> null
+ok   shoulders hidden -> null
+ok   one hip hidden -> null
+ok   null pose -> null
+ok   visibility exactly 0.5 counts as visible (T-3 rule)
+RESULT: all ok (15 checks)
+exit=0

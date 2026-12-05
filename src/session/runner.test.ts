@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { buildLog, frameStep, initialRun, sessionSummary, telHref, upsertLog } from './runner';
+import { advanceClock, buildLog, endedByFor, frameStep, initialRun, leanFor, MAX_TICK_GAP_MS, sessionSummary, telHref, upsertLog } from './runner';
+import type { Landmark } from '../types';
 import { getExercise } from '../exercises/library';
 import type { TrackerOutput } from '../exercises/tracker';
 
@@ -69,5 +70,45 @@ describe('upsertLog', () => {
     const after = upsertLog(before, log('b', { alertNotSent: true }));
     expect(after).toEqual([log('a'), log('b', { alertNotSent: true })]);
     expect(before[1]).toEqual(log('b')); // input not mutated
+  });
+});
+
+describe('advanceClock (T-57a: pause while hidden)', () => {
+  test('adds the time since the last tick while visible', () => {
+    expect(advanceClock(1000, 5000, 5250, false)).toBe(1250);
+  });
+  test('does not advance while the page is hidden', () => {
+    expect(advanceClock(1000, 5000, 9000, true)).toBe(1000);
+  });
+  test('a long gap (throttled timers, waking from lock) adds at most MAX_TICK_GAP_MS', () => {
+    expect(advanceClock(1000, 5000, 65_000, false)).toBe(1000 + MAX_TICK_GAP_MS);
+  });
+});
+
+describe('endedByFor (T-57b: no fake completed)', () => {
+  const r = (exerciseId: string, reps: number, manualReps = 0) => ({ exerciseId, reps, target: 8, manualReps });
+  test('completed when any exercise rep (detected or manual) was done', () => {
+    expect(endedByFor([r('breathing', 1), r('arm_raise', 0, 1), r('breathing', 1)])).toBe('completed');
+    expect(endedByFor([r('arm_raise', 3)])).toBe('completed');
+  });
+  test('stopped_user when every exercise timed out with zero reps (breathing does not count)', () => {
+    expect(endedByFor([r('breathing', 1), r('arm_raise', 0), r('side_raise', 0), r('breathing', 1)])).toBe('stopped_user');
+  });
+  test('a breathing-only routine still counts as completed', () => {
+    expect(endedByFor([r('breathing', 1), r('breathing', 1)])).toBe('completed');
+  });
+});
+
+describe('leanFor (T-57c: lean only when the torso is visible)', () => {
+  const pose = (hidden: number[] = []): Landmark[] =>
+    Array.from({ length: 33 }, (_, i) => ({ x: [11, 23].includes(i) ? 0.4 : 0.6, y: i >= 23 ? 0.8 : 0.3, z: 0, visibility: hidden.includes(i) ? 0.1 : 1 }));
+  test('a number when shoulders and hips are visible', () => {
+    expect(leanFor(pose())).toBeCloseTo(0);
+  });
+  test.each([11, 12, 23, 24])('null when landmark %i is hidden', (i) => {
+    expect(leanFor(pose([i]))).toBeNull();
+  });
+  test('null when no person', () => {
+    expect(leanFor(null)).toBeNull();
   });
 });

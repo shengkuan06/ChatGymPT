@@ -5,7 +5,7 @@ import type { EndedBy, Pose, Profile, Routine, SessionLog } from '../types';
 import Controls from './Controls';
 import ExerciseStep from './ExerciseStep';
 import PoseView from './PoseView';
-import { buildLog, sessionSummary, telHref } from './runner';
+import { buildLog, endedByFor, sessionSummary, telHref } from './runner';
 import { sendNotify } from '../notify/telegram';
 import { speakKey, stopSpeech } from './voice';
 
@@ -34,10 +34,11 @@ export default function SessionScreen({ profile, routine, onSave, onExit }: Prop
     if (!finished || saved.current) return; // ref guard: StrictMode runs effects twice in dev
     saved.current = true;
     const end = new Date();
-    onSave(buildLog(startedAt.current, end, results, 'completed'));
+    const endedBy = endedByFor(results); // T-57b: zero reps everywhere is not a completed session
+    onSave(buildLog(startedAt.current, end, results, endedBy));
     speakKey('session.well_done', lang);
     const chatId = profile.emergencyContact.telegramChatId;
-    if (chatId !== undefined) {
+    if (chatId !== undefined && endedBy === 'completed') {
       void sendNotify({ chatId, type: 'session_done', lang, name: profile.name, data: sessionSummary(results, startedAt.current, end) });
     }
   }, [finished, results, onSave, lang, profile]);

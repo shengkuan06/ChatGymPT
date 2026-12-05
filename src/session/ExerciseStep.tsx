@@ -3,9 +3,8 @@ import { t } from '../i18n';
 import type { ExerciseDef } from '../exercises/library';
 import { createTracker } from '../exercises/tracker';
 import { exerciseDone } from '../exercises/repCounter';
-import { leanFromVerticalDeg } from '../pose/geometry';
 import type { Lang, Pose, SessionLog } from '../types';
-import { frameStep, initialRun } from './runner';
+import { advanceClock, frameStep, initialRun, leanFor } from './runner';
 import { speak, speakKey } from './voice';
 
 type Result = SessionLog['results'][number];
@@ -35,16 +34,20 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNe
     poseSink.current = (pose, tMs) => {
       if (timed) return;
       const out = tracker.push(pose, tMs);
-      const { run: next, cue } = frameStep(run.current, out, pose ? leanFromVerticalDeg(pose) : null, tMs, def);
+      const { run: next, cue } = frameStep(run.current, out, leanFor(pose), tMs, def);
       run.current = next;
       if (cue) speak(cue, lang);
       setView((v) => (v.reps === next.reps && v.status === next.status ? v : next));
     };
     // Ends on a clock, not on frames, so breathing and "move on" still work if the camera is blocked.
-    const start = performance.now();
+    // Paused while the page is hidden (locked screen), so steps don't time out unseen (T-57a).
+    let elapsedMs = 0;
+    let lastTick = performance.now();
     let finishTimer: ReturnType<typeof setTimeout> | undefined;
     const tick = setInterval(() => {
-      const elapsedMs = performance.now() - start;
+      const now = performance.now();
+      elapsedMs = advanceClock(elapsedMs, lastTick, now, document.hidden);
+      lastTick = now;
       setElapsed(elapsedMs);
       const { reps, manualReps } = run.current;
       const done = exerciseDone({ reps, manualReps, targetReps: target, elapsedMs, def });

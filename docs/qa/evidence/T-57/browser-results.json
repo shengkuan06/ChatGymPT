@@ -1,0 +1,6 @@
+{"date":"2026-12-05T03:5x+08:00","tree":"working tree (uncommitted), dev, performance.now x10, document.hidden emulated + visibilitychange, linked chatId 12345, /api/notify mocked",
+ "(a) hidden tab":{"breathing":"58 s left -> hidden 3 s real (30 s virtual) -> still 58 -> back: 57","arm_raise":"0 of 8, hidden 8 s real (80 s virtual, timeout is 64 s) -> still on arm_raise, no 'Let's move on' spoken"},
+ "(b) all timeouts":{"end":"'Well done!'","log":"endedBy stopped_user, results breathing:1, arm_raise:0+0, bicep_curl:0+0, breathing:1","notify":"0 requests","home":"Today's exercise: not yet"},
+ "(b) one I did it on arm_raise":{"log":"endedBy completed, arm_raise:0+1","notify":"one session_done {exercises:2, minutes:1}","home":"Today's exercise ✓"},
+ "(c) lean":"unit: leanFor null when any of 11/12/23/24 < 0.5 or pose null, number when all visible (0.5 counts); wiring: ExerciseStep passes leanFor(pose) as the only lean to frameStep -> nextCue (T-12: null lean -> no sit_up). Browser cue run with hidden hips NOT done.",
+ "note":"session_done exercises counts non-breathing items (2) though only 1 had a rep (T-38 rule as written)"}
