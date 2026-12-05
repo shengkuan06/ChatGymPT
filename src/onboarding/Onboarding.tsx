@@ -106,8 +106,8 @@ export default function Onboarding({ onFinish }: { onFinish: (profile: Profile, 
         <Contact initial={draft.emergencyContact} lang={lang} onDone={(emergencyContact) => next({ emergencyContact })} />
       )}
       {id === 'telegram' && draft.emergencyContact && (
-        <TelegramLink name={draft.name ?? ''} lang={lang} onSkip={() => next()}
-          onLinked={({ chatId, linkSig }) => next({ emergencyContact: { ...draft.emergencyContact!, telegramChatId: chatId, telegramLinkSig: linkSig } })} />
+        <TelegramLink name={draft.name ?? ''} lang={lang} onSkip={() => next()} onContinue={() => next()}
+          onLinked={({ chatId, linkSig }) => setDraft((d) => ({ ...d, emergencyContact: { ...d.emergencyContact!, telegramChatId: chatId, telegramLinkSig: linkSig } }))} />
       )}
       {id === 'consent' && (
         <button className="btn-primary" onClick={() => next({ cameraConsent: true })}>{t('ob.consent.agree', lang)}</button>

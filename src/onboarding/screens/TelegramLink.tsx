@@ -2,19 +2,19 @@ import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import { t } from '../../i18n';
 import type { Lang } from '../../types';
+import { applyLinkResult } from '../linkResult';
 import { newLinkToken, telegramDeepLink, waitForLink, type LinkResult } from '../../notify/telegram';
 
 type Phase = 'waiting' | 'linked' | 'timeout';
 
-/** Screen 13 / Settings: QR + Open Telegram + waiting state (SPEC §9.1). Calls onLinked({ chatId, linkSig }) once linked. */
-export function TelegramLink({ name, lang, onLinked, onSkip, skipKey = 'ob.telegram.skip' }:
-  { name: string; lang: Lang; onLinked: (link: LinkResult) => void; onSkip: () => void; skipKey?: string }) {
+/** Screen 13 / Settings: QR + Open Telegram + waiting state (SPEC §9.1). Calls onLinked({ chatId, linkSig }) the moment it links (saved at once); Next only continues. */
+export function TelegramLink({ name, lang, onLinked, onContinue, onSkip, skipKey = 'ob.telegram.skip' }:
+  { name: string; lang: Lang; onLinked: (link: LinkResult) => void; onContinue: () => void; onSkip: () => void; skipKey?: string }) {
   const [attempt, setAttempt] = useState(0);
   // null when the bot username isn't configured (qa T-35 finding): never send the family to t.me/undefined.
   const link: string | null = useMemo(() => telegramDeepLink(newLinkToken()) || null, [attempt]);
   const [qr, setQr] = useState('');
   const [phase, setPhase] = useState<Phase>('waiting');
-  const [linked, setLinked] = useState<LinkResult | null>(null);
 
   useEffect(() => {
     if (!link) return;
@@ -23,8 +23,7 @@ export function TelegramLink({ name, lang, onLinked, onSkip, skipKey = 'ob.teleg
     const token = new URL(link).searchParams.get('start')!;
     waitForLink(token, name, ctrl.signal).then((res) => {
       if (ctrl.signal.aborted) return;
-      setLinked(res);
-      setPhase(res === null ? 'timeout' : 'linked');
+      setPhase(applyLinkResult(res, onLinked));
     });
     return () => ctrl.abort();
   }, [link, name]);
@@ -37,11 +36,11 @@ export function TelegramLink({ name, lang, onLinked, onSkip, skipKey = 'ob.teleg
       </>
     );
   }
-  if (phase === 'linked' && linked !== null) {
+  if (phase === 'linked') {
     return (
       <>
         <p className="big ok" role="status">{t('ob.telegram.connected', lang)}</p>
-        <button className="btn-primary" onClick={() => onLinked(linked)}>{t('common.next', lang)}</button>
+        <button className="btn-primary" onClick={onContinue}>{t('common.next', lang)}</button>
       </>
     );
   }

@@ -16,7 +16,7 @@ export default function Settings({ profile, onSave, onBack }: { profile: Profile
       <h2>{t('ob.telegram.q', lang)}</h2>
       {linking ? (
         <TelegramLink name={profile.name} lang={lang} skipKey="common.cancel"
-          onLinked={(link) => { onSave(withLink(profile, link)); setLinking(false); }}
+          onLinked={(link) => onSave(withLink(profile, link))} onContinue={() => setLinking(false)}
           onSkip={() => setLinking(false)} />
       ) : (
         <>
