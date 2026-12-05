@@ -5,6 +5,7 @@ import { filterExercises } from '../../safety/filter';
 import { getExercise } from '../../exercises/library';
 import { defaultPlan } from '../../plan/defaultPlan';
 import { buildRoutine } from '../../plan/client';
+import { ExerciseIcon } from '../../ui/Icons';
 import { fillName, planExercises, planMinutes } from '../profile';
 
 /** Screen 16: loading, then the routine from buildRoutine (AI → validate → default), {name} filled in on the device. */
@@ -24,19 +25,19 @@ export function PlanReady({ profile, onDone }: { profile: Profile; onDone: (rout
     return () => { alive = false; };
   }, [profile, lang]);
 
-  if (!routine) return <p className="big" role="status" aria-live="polite">{t('ob.plan.loading', lang)}</p>;
+  if (!routine) return <p className="note plan-loading" role="status" aria-live="polite">{t('ob.plan.loading', lang)}</p>;
   return (
-    <>
+    <div className="card plan-card">
       <p className="big">{fillName(routine.message, profile.name)}</p>
-      <p>{t('home.plan_summary', lang, { name: profile.name, n: planExercises(routine), m: planMinutes(routine) })}</p>
+      <p className="lead">{t('home.plan_summary', lang, { name: profile.name, n: planExercises(routine), m: planMinutes(routine) })}</p>
       <ol className="plan-list">
         {routine.items.map((it, i) => {
           const def = getExercise(it.exerciseId);
           const exercise = def?.name ?? it.exerciseId;
-          return <li key={i}>{t(def?.timedSeconds ? 'ob.plan.item_timed' : 'ob.plan.item', lang, { exercise, reps: it.reps })}</li>;
+          return <li key={i}><ExerciseIcon id={it.exerciseId} size={32} /><span>{t(def?.timedSeconds ? 'ob.plan.item_timed' : 'ob.plan.item', lang, { exercise, reps: it.reps })}</span></li>;
         })}
       </ol>
-      <button className="btn-primary" onClick={() => onDone(routine)}>{t('ob.plan.go_home', lang)}</button>
-    </>
+      <button className="btn-glow" onClick={() => onDone(routine)}>{t('ob.plan.go_home', lang)}</button>
+    </div>
   );
 }

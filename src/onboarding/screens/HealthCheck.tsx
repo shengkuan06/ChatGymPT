@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from '../../ui/Icons';
 import { t } from '../../i18n';
 import type { Lang, Profile } from '../../types';
 
@@ -24,7 +25,7 @@ export function HealthCheck({ initial, lang, onDone }: { initial?: Screening; la
         </fieldset>
       ))}
       <button className="btn-primary" disabled={!complete} onClick={() => onDone(answers as Screening)}>
-        {t('common.next', lang)}
+        <span>{t('common.next', lang)}</span><Icon name="arrow" size={32} />
       </button>
     </>
   );

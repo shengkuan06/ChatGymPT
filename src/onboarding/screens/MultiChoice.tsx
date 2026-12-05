@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from '../../ui/Icons';
 import { t } from '../../i18n';
 import type { Lang } from '../../types';
 
@@ -28,7 +29,7 @@ export function MultiChoice<T extends string>({ options, labelKey, initial, none
         ))}
       </div>
       <button className="btn-primary" disabled={picked.length === 0} onClick={() => onDone(picked)}>
-        {t('common.next', lang)}
+        <span>{t('common.next', lang)}</span><Icon name="arrow" size={32} />
       </button>
     </>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Icon } from '../ui/Icons';
 import { t } from '../i18n';
 import { speakKey, stopSpeech } from '../session/voice';
 import type { ActivityLevel, AgeBand, BodyArea, Lang, Mobility, Profile, Routine, UsualDuration, UsualExercise } from '../types';
@@ -54,7 +55,7 @@ export default function Onboarding({ onFinish }: { onFinish: (profile: Profile, 
     <main className="app onboarding">
       <nav className="ob-top">
         {step > 0 && (
-          <button className="btn-back" onClick={() => setStep(step - 1)}>← {t('common.back', lang)}</button>
+          <button className="btn-back" onClick={() => setStep(step - 1)}><span className="flip"><Icon name="arrow" size={28} /></span><span>{t('common.back', lang)}</span></button>
         )}
         <ol className="dots" aria-label={`Step ${pos} of ${total}`}>
           {Array.from({ length: total }, (_, i) => <li key={i} className={i + 1 === pos ? 'on' : i + 1 < pos ? 'done' : ''} />)}
@@ -65,8 +66,9 @@ export default function Onboarding({ onFinish }: { onFinish: (profile: Profile, 
 
       {id === 'welcome' && (
         <>
+          <span className="done-badge welcome-badge"><Icon name="bolt" size={56} /></span>
           <p className="big">{t('ob.welcome.body', lang)}</p>
-          <button className="btn-primary" onClick={() => next()}>{t('common.next', lang)}</button>
+          <button className="btn-primary" onClick={() => next()}><span>{t('common.next', lang)}</span><Icon name="arrow" size={32} /></button>
         </>
       )}
       {id === 'language' && (
@@ -77,7 +79,7 @@ export default function Onboarding({ onFinish }: { onFinish: (profile: Profile, 
           <label htmlFor="ob-name" className="sr-only">{t('ob.name.q', lang)}</label>
           <input id="ob-name" className="text-input" value={name} maxLength={NAME_MAX} autoComplete="off"
             onChange={(e) => setName(e.target.value)} />
-          <button className="btn-primary" disabled={!name.trim()}>{t('common.next', lang)}</button>
+          <button className="btn-primary" disabled={!name.trim()}><span>{t('common.next', lang)}</span><Icon name="arrow" size={32} /></button>
         </form>
       )}
       {id === 'age' && <Choice options={AGES} labelKey="ob.age" value={draft.ageBand} lang={lang} onPick={(ageBand) => next({ ageBand })} />}
@@ -111,7 +113,10 @@ export default function Onboarding({ onFinish }: { onFinish: (profile: Profile, 
           onLinked={({ chatId, linkSig }) => setDraft((d) => ({ ...d, emergencyContact: { ...d.emergencyContact!, telegramChatId: chatId, telegramLinkSig: linkSig } }))} />
       )}
       {id === 'consent' && (
-        <button className="btn-primary" onClick={() => next({ cameraConsent: true })}>{t('ob.consent.agree', lang)}</button>
+        <div className="card consent-card">
+          <span className="done-badge help-badge"><Icon name="lock" size={56} /></span>
+          <button className="btn-primary" onClick={() => next({ cameraConsent: true })}><Icon name="check" size={32} /><span>{t('ob.consent.agree', lang)}</span></button>
+        </div>
       )}
       {id === 'camera' && <CameraSetup lang={lang} onDone={() => next()} />}
       {id === 'plan' && profile && <PlanReady profile={profile} onDone={(routine) => onFinish(profile, routine)} />}

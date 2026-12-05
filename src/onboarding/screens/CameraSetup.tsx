@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from '../../ui/Icons';
 import type { CameraErrorKind } from '../../pose/camera';
 import { t } from '../../i18n';
 import type { Lang } from '../../types';
@@ -26,7 +27,7 @@ export default function CameraSetup({ lang = 'en', onDone }: { lang?: Lang; onDo
           {t(status === 'idle' ? 'camera.start' : 'common.try_again', lang)}
         </button>
       )}
-      <button className={status === 'running' && seen ? 'btn-primary' : 'btn-back'} onClick={onDone}>{t('common.next', lang)}</button>
+      <button className={status === 'running' && seen ? 'btn-primary' : 'btn-back'} onClick={onDone}><span>{t('common.next', lang)}</span><Icon name="arrow" size={32} /></button>
     </div>
   );
 }

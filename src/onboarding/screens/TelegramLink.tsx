@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Icon } from '../../ui/Icons';
 import QRCode from 'qrcode';
 import { t } from '../../i18n';
 import type { Lang } from '../../types';
@@ -40,7 +41,7 @@ export function TelegramLink({ name, lang, onLinked, onContinue, onSkip, skipKey
     return (
       <>
         <p className="big ok" role="status">{t('ob.telegram.connected', lang)}</p>
-        <button className="btn-primary" onClick={onContinue}>{t('common.next', lang)}</button>
+        <button className="btn-primary" onClick={onContinue}><span>{t('common.next', lang)}</span><Icon name="arrow" size={32} /></button>
       </>
     );
   }

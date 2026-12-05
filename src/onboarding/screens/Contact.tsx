@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from '../../ui/Icons';
 import { t } from '../../i18n';
 import type { Lang, Profile } from '../../types';
 import { contactComplete, isValidPhone } from '../flow';
@@ -26,7 +27,7 @@ export function Contact({ initial, lang, onDone }: { initial?: ContactValue; lan
       {field('relationship', 'text', 'off')}
       {field('phone', 'tel', 'tel')}
       {showPhoneHint && <p id="phone-hint" className="hint" role="alert">{t('ob.contact.phone_hint', lang)}</p>}
-      <button className="btn-primary" disabled={!contactComplete(c)}>{t('common.next', lang)}</button>
+      <button className="btn-primary" disabled={!contactComplete(c)}><span>{t('common.next', lang)}</span><Icon name="arrow" size={32} /></button>
     </form>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from '../../ui/Icons';
 import { t } from '../../i18n';
 import type { Lang, Profile } from '../../types';
 
@@ -26,7 +27,7 @@ export function Schedule({ initial, lang, onDone }: { initial?: ScheduleValue; l
           </button>
         ))}
       </fieldset>
-      <button className="btn-primary" disabled={!valid} onClick={() => onDone({ time, days })}>{t('common.next', lang)}</button>
+      <button className="btn-primary" disabled={!valid} onClick={() => onDone({ time, days })}><span>{t('common.next', lang)}</span><Icon name="arrow" size={32} /></button>
     </>
   );
 }

@@ -234,3 +234,45 @@ body { background: var(--cream); color: var(--ink-2); font-family: var(--font-bo
 .help-not-sent .btn-call { order: 1; min-height: 112px; }
 .help-not-sent .contact-card { order: 2; }
 .help-not-sent .help-back { order: 3; }
+
+/* ---- Onboarding (group 4): same class names, Stitch look ---- */
+.onboarding { max-width: 960px; padding: 32px 48px 56px; gap: 28px; }
+.onboarding h1 { font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 4.2vw, 3rem); line-height: 1.15; letter-spacing: -0.5px; margin: 8px 0; color: var(--ink-2); }
+.onboarding .big { font-size: 1.3rem; font-weight: 700; }
+.btn-primary { min-height: 80px; padding: 0 48px; border: 0; border-radius: 9999px; background: var(--ink); color: #fff; font-family: var(--font-body); font-size: 1.3rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 12px; text-decoration: none; cursor: pointer; transition: transform 150ms ease-out; box-sizing: border-box; }
+.btn-primary:active, .choice:active { transform: scale(0.98); }
+.btn-primary:disabled { background: var(--surface); color: var(--outline); cursor: not-allowed; }
+.btn-primary:focus-visible, .btn-back:focus-visible, .choice:focus-visible, .text-input:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+.onboarding .btn-primary { min-width: min(100%, 360px); }
+.btn-back { min-height: 64px; padding: 0 28px; border: 0; border-radius: 9999px; background: var(--surface); color: var(--ink-2); font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
+.flip { display: inline-flex; transform: rotate(180deg); }
+.ob-top { justify-content: space-between; }
+.dots { margin: 0 0 0 auto; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.dots li { width: 12px; height: 12px; border: 0; background: var(--outline-variant); }
+.dots li.done { background: var(--ink); }
+.dots li.on { background: linear-gradient(135deg, var(--orange), var(--amber)); transform: scale(1.5); }
+.choices { gap: 20px; }
+.choice { min-height: 96px; padding: 16px 28px; border: 2px solid var(--outline-variant); border-radius: 28px; background: var(--white); color: var(--ink-2); font-family: var(--font-body); font-size: 1.3rem; font-weight: 700; box-shadow: var(--shadow-card); transition: transform 150ms ease-out; }
+.choice[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.days .choice { border-radius: 9999px; min-width: 104px; min-height: 80px; }
+.yes-no legend, .days legend { font-size: 1.2rem; font-weight: 700; text-align: left; }
+.yes-no .choice { min-height: 80px; }
+.text-input { min-height: 72px; padding: 0 24px; border: 2px solid var(--outline); border-radius: 28px; background: var(--white); color: var(--ink-2); font-family: var(--font-body); font-size: 1.4rem; }
+.field { max-width: 560px; font-size: 1.15rem; font-weight: 700; gap: 8px; }
+.hint { color: #8E1B1B; }
+.onboarding .disclaimer { border-radius: 20px; border-left: 6px solid var(--orange); background: var(--surface); font-size: 1rem; color: var(--ink-variant); }
+.welcome-badge { width: 120px; height: 120px; }
+.consent-card { align-items: center; max-width: 560px; }
+.camera-setup .big { padding: 12px 28px; border-radius: 9999px; background: var(--surface); }
+.camera-setup .big.ok { background: #D8F3E0; color: #0E4020; }
+.camera-setup .pose-view video { border-radius: 36px; }
+.qr { border: 0; border-radius: 28px; padding: 12px; background: #fff; box-shadow: var(--shadow-card); outline: 0; }
+.plan-card { width: 100%; box-sizing: border-box; align-items: stretch; text-align: left; gap: 16px; }
+.plan-card .big { font-family: var(--font-display); font-size: 2rem; font-weight: 500; }
+.plan-list { list-style: none; padding: 0; display: grid; gap: 12px; font-size: 1.15rem; }
+.plan-list li { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-radius: 28px; background: var(--surface-low); }
+.plan-loading { font-size: 1.3rem; }
+.plan-card .btn-glow { margin-top: 8px; }
+/* Headlines to Stitch size (root is 22px: 1.8rem = 40px, 2.2rem = 48px) */
+.onboarding h1 { font-size: clamp(1.7rem, 3.2vw, 2.2rem); text-wrap: balance; }
+.plan-card .big { font-size: 1.6rem; }
