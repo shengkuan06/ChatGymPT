@@ -127,3 +127,43 @@ describe('errors', () => {
     expect((f.mock.calls[0] as unknown as [string, RequestInit])[1].signal).toBeInstanceOf(AbortSignal);
   });
 });
+
+describe('env hardening (pasted values with spaces, newlines, quotes)', () => {
+  const urlOf = (f: ReturnType<typeof llmOk>) => (f.mock.calls[0] as unknown as [string, RequestInit])[0];
+  const initOf = (f: ReturnType<typeof llmOk>) => (f.mock.calls[0] as unknown as [string, RequestInit])[1];
+  test('values are trimmed and surrounding quotes removed; base URL trailing slash removed', async () => {
+    const env = { LLM_API_KEY: '  "secret-key-123"\n', LLM_MODEL: " 'gemini-flash' ", LLM_BASE_URL: ' "https://llm.example/v1/" \r\n' };
+    const { status, f } = await call(req(body()), env);
+    expect(status).toBe(200);
+    expect(urlOf(f)).toBe('https://llm.example/v1/chat/completions');
+    expect((initOf(f).headers as Record<string, string>).authorization).toBe('Bearer secret-key-123');
+    expect(JSON.parse(initOf(f).body as string).model).toBe('gemini-flash');
+  });
+  test.each([['  \n'], ['""'], ["' '"]])('key %j counts as unset → 503, no upstream call', async (key) => {
+    const { status, f } = await call(req(body()), { ...ENV, LLM_API_KEY: key });
+    expect(status).toBe(503);
+    expect(f).not.toHaveBeenCalled();
+  });
+  test.each([['http://llm.example/v1'], ['llm.example/v1'], ['not a url']])('base URL %j is not https → default used, logged without the value', async (base) => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { f } = await call(req(body()), { ...ENV, LLM_BASE_URL: base });
+    expect(urlOf(f)).toBe('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
+    expect(log).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(log.mock.calls)).not.toContain(base);
+    log.mockRestore();
+  });
+  test('fetch throws → 502 and logs only the error name + cause code (no URL, key or headers)', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const err = Object.assign(new TypeError('Failed to parse URL from https://llm.example/v1?key=secret-key-123'), { cause: { code: 'ERR_INVALID_URL' } });
+    const { status } = await call(req(body()), ENV, vi.fn(async () => { throw err; }) as unknown as ReturnType<typeof llmOk>);
+    expect(status).toBe(502);
+    expect(log.mock.calls).toEqual([['plan fetch failed: TypeError ERR_INVALID_URL']]);
+    log.mockRestore();
+  });
+  test('fetch throws without a cause code → name only', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await call(req(body()), ENV, vi.fn(async () => { throw new TypeError('Headers: invalid value Bearer secret-key-123'); }) as unknown as ReturnType<typeof llmOk>);
+    expect(log.mock.calls).toEqual([['plan fetch failed: TypeError']]);
+    log.mockRestore();
+  });
+});

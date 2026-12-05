@@ -1,4 +1,4 @@
-import { createRateLimiter, fail, isObj, json, sanitizeName, sigOk, telegram, type Env } from './_shared.js';
+import { createRateLimiter, envValue, fail, isObj, json, sanitizeName, sigOk, telegram, type Env } from './_shared.js';
 
 export { createRateLimiter };
 
@@ -50,7 +50,7 @@ export async function handleNotify(req: Request, env: Env, fetchImpl: typeof fet
     }
     data = { exercises: b.data.exercises as number, minutes: b.data.minutes as number };
   }
-  const bot = env.TELEGRAM_BOT_TOKEN;
+  const bot = envValue(env, 'TELEGRAM_BOT_TOKEN');
   if (!bot) return fail(503, 'telegram not configured');
   // T-55: only a chat this server linked can be messaged. Before the rate limit, so forged requests can't drain a chat's budget.
   if (!sigOk(b.chatId, b.sig, bot)) return fail(403, 'forbidden');

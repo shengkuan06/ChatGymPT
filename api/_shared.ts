@@ -4,6 +4,12 @@ import { URL_RE } from '../src/plan/validate.js';
 // Shared by api/telegram/link.ts and api/notify.ts. Files starting with "_" are not served as functions by Vercel.
 export type Env = Record<string, string | undefined>;
 
+/** Env values pasted into a dashboard often carry spaces, newlines or quotes. Trim, unquote, trim; empty → unset. */
+export function envValue(env: Env, name: string): string | undefined {
+  const v = (env[name] ?? '').trim().replace(/^(["'])(.*)\1$/s, '$2').trim();
+  return v || undefined;
+}
+
 export const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 export const fail = (status: number, error: string) => json(status, { error });

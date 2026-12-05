@@ -1,4 +1,4 @@
-import { createRateLimiter, fail, isObj, json, linkSig, sanitizeName, telegram, type Env } from '../_shared.js';
+import { createRateLimiter, envValue, fail, isObj, json, linkSig, sanitizeName, telegram, type Env } from '../_shared.js';
 
 // T-33 / CONTRACT §8.2 / SPEC §9.1: find "/start <token>" via getUpdates, say Connected, return the chatId.
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -30,7 +30,7 @@ export async function handleLink(req: Request, env: Env, fetchImpl: typeof fetch
   if (!isObj(b) || typeof b.token !== 'string' || !UUID_V4.test(b.token) || typeof b.name !== 'string') {
     return fail(400, 'invalid link request');
   }
-  const bot = env.TELEGRAM_BOT_TOKEN;
+  const bot = envValue(env, 'TELEGRAM_BOT_TOKEN');
   if (!bot) return fail(503, 'telegram not configured');
   if (!state.limiter.take(b.token, Date.now())) return fail(429, 'too many requests');
   // S-2: "Connected" goes out once per token; repeat polls get the same answer without touching Telegram.

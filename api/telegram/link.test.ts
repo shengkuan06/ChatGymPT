@@ -193,3 +193,12 @@ describe('F-8: global getUpdates cap + limiter pruning', () => {
     expect(l.take('live', 1601)).toBe(true);    // 600 has expired
   });
 });
+
+describe('TELEGRAM_BOT_TOKEN pasted with spaces/quotes/newline (link)', () => {
+  test('trimmed token: same linkSig as the clean token, clean Telegram URL', async () => {
+    const f = bot(updates([[`/start ${TOKEN}`, 777]]));
+    const { json } = await call(req({ token: TOKEN, name: 'A' }), f, { TELEGRAM_BOT_TOKEN: `'${BOT}' \r\n` });
+    expect(json.linkSig).toBe('ugK0VNBGsXVmUvJoBF_cdhUOtC55BaXTOvmQU3_wdog');
+    expect(String(f.mock.calls[0][0])).toBe(`https://api.telegram.org/bot${BOT}/getUpdates`);
+  });
+});

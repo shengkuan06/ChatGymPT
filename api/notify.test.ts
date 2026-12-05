@@ -174,3 +174,14 @@ describe('signed links (T-55): 403 unless sig = HMAC(chatId)', () => {
     expect((await call(base, { env: {} })).status).toBe(503);
   });
 });
+
+describe('TELEGRAM_BOT_TOKEN pasted with spaces/quotes/newline', () => {
+  test('trimmed and unquoted: Telegram URL and sig check use the clean token', async () => {
+    const { status, f } = await call(base, { env: { TELEGRAM_BOT_TOKEN: ` "${BOT}"\n` } });
+    expect(status).toBe(200);
+    expect((f.mock.calls[0] as [string])[0]).toBe(`https://api.telegram.org/bot${BOT}/sendMessage`);
+  });
+  test('whitespace-only token counts as unset → 503', async () => {
+    expect((await call(base, { env: { TELEGRAM_BOT_TOKEN: '  \n' } })).status).toBe(503);
+  });
+});

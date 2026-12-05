@@ -1,10 +1,20 @@
 import { getExercise } from '../src/exercises/library.js';
+import { envValue } from './_shared.js';
 
 // T-29 / CONTRACT §8.1 / SPEC §7.1. Never forwards name, phone or free text; errors never echo secrets or upstream bodies.
 type Env = Record<string, string | undefined>;
 
 const DEFAULT_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai';
 const TIMEOUT_MS = 8000;
+
+/** LLM_BASE_URL cleaned up; anything that is not an https URL falls back to the default (logged without the value). */
+function baseUrl(env: Env): string {
+  const raw = envValue(env, 'LLM_BASE_URL')?.replace(/\/+$/, '');
+  if (!raw) return DEFAULT_BASE_URL;
+  try { if (new URL(raw).protocol === 'https:') return raw; } catch { /* not a URL */ }
+  console.error('plan: LLM_BASE_URL is not an https URL, using the default');
+  return DEFAULT_BASE_URL;
+}
 
 const ENUMS = {
   ageBand: ['60-69', '70-79', '80+'],
@@ -61,15 +71,16 @@ export async function handlePlan(req: Request, env: Env, fetchImpl: typeof fetch
   try { raw = await req.json(); } catch { return fail(400, 'invalid JSON'); }
   const parsed = parseBody(raw);
   if (!parsed) return fail(400, 'invalid plan request');
-  if (!env.LLM_API_KEY || !env.LLM_MODEL) return fail(503, 'planner not configured');
+  const key = envValue(env, 'LLM_API_KEY'), model = envValue(env, 'LLM_MODEL');
+  if (!key || !model) return fail(503, 'planner not configured');
 
   let upstream: Response;
   try {
-    upstream = await fetchImpl(`${env.LLM_BASE_URL || DEFAULT_BASE_URL}/chat/completions`, {
+    upstream = await fetchImpl(`${baseUrl(env)}/chat/completions`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${env.LLM_API_KEY}` },
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
       body: JSON.stringify({
-        model: env.LLM_MODEL,
+        model,
         response_format: { type: 'json_object' },
         messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: JSON.stringify(parsed) }],
       }),
@@ -77,6 +88,9 @@ export async function handlePlan(req: Request, env: Env, fetchImpl: typeof fetch
     });
   } catch (e) {
     const timedOut = e instanceof DOMException && (e.name === 'TimeoutError' || e.name === 'AbortError');
+    // Name + cause code only: the message can contain the URL or header value (i.e. the key).
+    const err = e as { name?: string; cause?: { code?: unknown } };
+    console.error(['plan fetch failed:', err?.name ?? 'Error', typeof err?.cause?.code === 'string' ? err.cause.code : ''].join(' ').trim());
     return timedOut ? fail(504, 'planner timed out') : fail(502, 'planner unreachable');
   }
   if (upstream.status === 429) return fail(429, 'planner rate limited');
