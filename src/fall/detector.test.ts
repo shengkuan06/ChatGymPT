@@ -58,6 +58,14 @@ describe('§14: real fall → trigger', () => {
   test('just over 1.0 torso in 1.0s triggers', () => {
     expect(run(fall(1.05, 900, 80, lieStill(80)), 20000)).not.toBeNull();
   });
+  test('qa F-1: one glitch frame at standing height 4s after the fall does not cancel the alert', () => {
+    const glitch = (dt: number, low: number) => (Math.abs(dt - 4000) < FPS_MS / 2 ? body(HIP) : body(low + jitter(dt), 85));
+    expect(run(fall(1.5, 600, 85, glitch), 25000)).not.toBeNull();
+  });
+  test('qa F-1: a 0.5s run of glitch frames at standing height does not cancel the alert', () => {
+    const glitch = (dt: number, low: number) => (dt >= 2000 && dt < 2500 ? body(HIP) : body(low + jitter(dt), 85));
+    expect(run(fall(1.5, 600, 85, glitch), 25000)).not.toBeNull();
+  });
   test('once triggered it stays triggered, even if the person stands up', () => {
     const d = createFallDetector();
     const scene = fall(1.5, 600, 85, (dt, low) => (dt < 12000 ? body(low, 85) : body(HIP)));

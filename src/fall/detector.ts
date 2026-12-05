@@ -12,6 +12,7 @@ const DROP_TORSOS = 1.0;
 const LOW_TORSOS = 0.8;
 const STILL_STD_TORSOS = 0.05;
 const LYING_DEG = 60;          // C2
+const RECOVER_MS = 1000;      // hip must stay back up this long to cancel (one glitch frame must not, qa F-1)
 const MIN_SAMPLES = 5;         // too few frames to judge → no decision
 const KEEP_MS = BASELINE_MS + DROP_WINDOW_MS + STILL_MS;
 
@@ -58,6 +59,7 @@ export function createFallDetector(): FallDetector {
   let samples: Sample[] = [];
   let drop: Drop | null = null;
   let lastSeen = -Infinity;
+  let upSince: number | null = null; // first frame of the current run with the hip back up
   let triggered = false;
 
   return {
@@ -67,7 +69,11 @@ export function createFallDetector(): FallDetector {
       if (s) { samples = [...samples.filter((x) => x.t >= tMs - KEEP_MS), s]; lastSeen = tMs; }
 
       if (!drop && s) drop = detectDrop(samples, s);
-      if (drop && s && s.hipY < drop.baseHip + LOW_TORSOS * drop.torsoRef) drop = null; // back up: not a fall
+      if (drop && s) {
+        const up = s.hipY < drop.baseHip + LOW_TORSOS * drop.torsoRef;
+        upSince = up ? (upSince ?? tMs) : null;
+        if (upSince !== null && tMs - upSince >= RECOVER_MS) { drop = null; upSince = null; } // really back up: not a fall
+      }
       if (drop && tMs - drop.t >= STILL_MS) {
         triggered = s ? lyingStill(samples, drop, tMs) : tMs - lastSeen >= STILL_MS;
       }
