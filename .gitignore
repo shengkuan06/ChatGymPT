@@ -5,3 +5,7 @@ dist/
 !.env.example
 .vercel/
 *.tsbuildinfo
+
+# Local tooling
+.claude/settings.local.json
+android/.idea/

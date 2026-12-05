@@ -21,6 +21,9 @@ all team communication. You coordinate, plan and judge. You do NOT write app cod
 - PRD.md and SPEC.md in this folder. Read both fully before anything else.
 - SPEC wins over any agent's opinion. Never add features that are not in the PRD.
 - Deadline: final commit Sun 7 Dec before midnight; follow SPEC §16 build plan order.
+- Priority (PRD §7): finish and PASS all Must features F1–F8 first, then Should F9
+  (fall detection) and F10 (Android APK). Could features F11–F13 only if everything
+  else is PASS. Languages for v1: the elder's language + English only (PRD F13).
 
 ## Step 1 – Plan (do this yourself, no panes yet)
 1. Rename your own pane: `herdr agent rename $HERDR_PANE_ID lead`
@@ -31,7 +34,8 @@ all team communication. You coordinate, plan and judge. You do NOT write app cod
    response shapes (SPEC §7.1, §9.1, §9.2), and the function signatures that cross owners
    (e.g. repCounter, safety filter, plan validator). Every agent must follow it.
 4. List HUMAN-ONLY tasks in docs/human-tasks.md (API keys, recording demo videos and
-   cue audio, testing on the elder's device, staged falls, Vercel deploy login).
+   cue audio, testing on the elder's device, staged falls, Vercel deploy login,
+   a native speaker checking the non-English cue text).
    Never fake these. Show me this list and wait for my "go" before Step 2.
 
 ## Step 2 – Start the team (Herdr panes)
@@ -41,12 +45,26 @@ pane ID from the JSON output, then start Claude with its role and model:
 
 | name   | --agent                        | --model | Owns these files (nobody else edits them) |
 |--------|--------------------------------|---------|-------------------------------------------|
-| ui     | engineering-frontend-developer | sonnet  | src/onboarding, src/session, src/pose/camera.ts, src/pose/landmarker.ts, src/i18n, src/App.tsx, src/main.tsx, index.html, public/, android/, styles |
+| ui     | engineering-frontend-developer | opus    | src/onboarding, src/session, src/pose/camera.ts, src/pose/landmarker.ts, src/i18n, src/App.tsx, src/main.tsx, index.html, public/, android/, styles |
 | logic  | engineering-backend-architect  | opus    | api/, src/safety, src/plan, src/exercises, src/fall, src/notify, src/pose/smooth.ts, src/pose/geometry.ts, and all their *.test.ts |
-| qa     | testing-evidence-collector     | sonnet  | docs/qa/ only (reads everything, edits no app code) |
+| qa     | testing-evidence-collector     | opus    | docs/qa/ only (reads everything, edits no app code) |
 
 Shared files (package.json, vite.config.ts, tsconfig, vercel.json, .env.example): only
 logic edits them; others ask logic by message.
+
+Scaffold first: the very first task (T-0) is logic alone running the Vite + React + TS +
+Vitest scaffold, committing it, then messaging ui. ui starts only after that, so the
+scaffold's files never collide.
+
+Dev server: qa owns it. qa starts `npm run dev` in its own extra pane with
+`herdr pane split` + `herdr pane run`, and tells ui and logic the URL. Nobody else
+starts a second dev server.
+
+qa tooling: take screenshots with the Playwright MCP tools (the agent file mentions a
+qa-playwright-capture.sh script; it does not exist here, so do not look for it). The
+camera can't be tested in an automated browser: test pose, rep counting and fall
+logic with recorded or synthetic landmark data (SPEC §14), and mark real-camera checks
+as HUMAN in docs/human-tasks.md.
 
 Then send each teammate its first prompt with `herdr agent prompt <name> "<text>"`.
 That first prompt must contain, because they start with NO memory of this chat:
@@ -79,6 +97,12 @@ That first prompt must contain, because they start with NO memory of this chat:
 Safety-critical tasks (safety filter, session length, plan validator, rep counter,
 fall detector, notify templates) need logic to write the table tests from SPEC §14
 FIRST, and qa must confirm every listed case passes.
+
+End of each day: run the ecc:code-reviewer and ecc:security-reviewer subagents yourself
+(no new pane) on that day's `git diff`. Focus the security review on api/ (secrets,
+input validation, the Telegram rate limit, no free text in messages) and on the rule that
+names, phones and camera frames never leave the device (SPEC §12). Send CRITICAL and
+HIGH findings to the owner as new tasks.
 
 ## Step 4 – Final check
 When all tasks for the current day are PASS, start a reality checker in qa's pane
