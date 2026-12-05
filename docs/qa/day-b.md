@@ -27,6 +27,21 @@ Per-task verdicts and details: `docs/qa/day-a.md` (it also holds the Day B task 
 
 Open nits (not blocking): the help log's missing finished steps is fixed and re-checked (`T-38/nit1-recheck.json`); `alertNotSent` on a failed linked send is fixed and re-checked (`T-38/nit2-recheck.json`); dev StrictMode fires duplicate first requests (plan, link poll).
 
+## T-41 / T-42 / T-43 fall detector, alert timeline, "Are you okay?" screen ([SAFETY])
+
+| Task | Verdict | Evidence | What was shown |
+|---|---|---|---|
+| T-41 Fall detector | **PASS** with 2 findings (F-1 medium, F-2 low) | `T-41/qa-fall.check.test.ts`, `T-41/qa-fall.out.txt` | 23 qa-written checks (own trajectories, torso 0.25, 15 fps, 5 fps), all green. SPEC §14 cases: real fall → trigger ~10 s after the drop; fast sit-down 0.6 torso → no; sit-down to floor upright 1.1 torso → no (C2); bend to pick up (lean 80°, hip fixed) → no; deep squat 0.7 torso back up in 3 s → no; walk out of frame with no drop → no; fall then lost 10 s → trigger; gets up within 6 s → no; 3 s slow lie-down → no; drop 0.9 torso → no, 1.1 → yes. |
+| T-42 Alert timeline | **PASS** | same file | 0–30 s nothing; `fall_possible` once at 30 s; `fall_no_response` + `fall_alert` at 180 s; OK at 10 s / 29.75 s → nothing sent; OK at 31 s / 179 s → `fall_ok` + `fall_false_alarm`; OK at 181 s → nothing. |
+| T-43 Fall screen | **PASS** with 1 finding (F-3 medium) | `T-43/init.js`, `T-43/glad.png`, `T-43/no-response-3min.png` | Browser, dev, `?fallspeed=30`, stubbed camera + fetch + speech. Full-screen "Are you okay?", I'm OK button 420×359 px. OK before 30 s → back on the exercise, 0 notify, no log. 30 s → exactly one `fall_possible {chatId, lang, name}`, "We've let Sarah know" + `tel:+60123456789`. OK after → `fall_ok`, log `fall_false_alarm`, "Glad you're okay". 3 min → `fall_no_response`, log `fall_alert`, "Help is being contacted" + call button, no OK button, voice stops. No chat linked → same screens, "We couldn't send a message. Please call Sarah now.", 0 requests, both logs `alertNotSent:true`. Real time (1×): voice at 0, 5, 10 … 30 s; `fall_possible` at 30.0 s. Production build has no "Simulate fall" and `fallspeed` is inert (returns 1 when DEV is false). |
+
+Findings:
+- **F-1 (medium, safety, T-41)**: one glitch frame back at standing height after the drop clears the pending fall, so no alert is ever sent (probe: `single-glitch-frame trigger = false`). The rule "hip back above baseline + 0.8 torso → not a fall" fires on a single frame. Suggest: require it for ≥ 1 s, or clear on a median.
+- **F-2 (low, T-41)**: if landmarks vanish during the fall itself (no drop frames seen), C1 never holds and nothing triggers (`vanish-during-fall = null`). This follows SPEC C1 literally; flagging as a known gap for H-12.
+- **F-3 (medium, T-43)**: with no Telegram linked, the 3-minute screen still says "Help is being contacted" although nothing was sent (SPEC §10 text, but untrue here). Suggest showing only the "couldn't send, call now" line in that case.
+- Dev-only: the first question is spoken twice at t=0 (StrictMode); at 1× the cadence is 5 s.
+- Not tested: a failed send (502) at 30 s, `fall_ok` after a failed `fall_possible`, a real camera or real person (H-12).
+
 ## Not covered here (needs HUMAN or deploy)
 
 - Live Gemini call and the Vercel function shape (`export default { fetch }`): T-36 live check.

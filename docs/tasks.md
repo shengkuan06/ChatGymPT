@@ -98,11 +98,11 @@ Final commit Mon 7 Dec before midnight (SPEC says "Sun", but 7 Dec 2026 is a Mon
   Done when: the report has evidence for F3 (env unset → default plan ≤ 10s), F5 (cue tests), F6 and F8 (Playwright with mocked notify), F7, and a network capture showing `/api/plan` carries no name or phone.
 - [ ] **T-40** Elder session #2 + Telegram check. Owner: HUMAN. Deps: T-36, T-37, T-38. SPEC §15 F7, F8.
   Done when: the family links Telegram, the elder completes the session, and the summary arrives. A test "I need help" arrives within 10s. A native speaker checks the `<L>` cue and template text.
-- [ ] **T-41** **[SAFETY]** Fall detector. Owner: logic. Files: `src/fall/detector.ts`, `src/fall/detector.test.ts`. Deps: T-3, T-4. SPEC §10, §14.
+- [x] **T-41** **[SAFETY]** Fall detector. Owner: logic. Files: `src/fall/detector.ts`, `src/fall/detector.test.ts`. Deps: T-3, T-4. SPEC §10, §14.
   Done when: the §14 synthetic-trajectory tests are written FIRST: a real fall triggers; a fast sit-down does not (~0.6 torso drop, upright); bending to pick something up does not; walking out of frame normally does not. The pure detector implements C1, C2 or person lost, and C3 (or still missing for 10s), with baseline and torsoRef taken from the 3s before the drop. qa confirms every case passes.
-- [ ] **T-42** **[SAFETY]** Fall alert timeline. Owner: logic. Files: `src/fall/alertTimeline.ts`, `src/fall/alertTimeline.test.ts`. Deps: T-41. SPEC §10 (table).
+- [x] **T-42** **[SAFETY]** Fall alert timeline. Owner: logic. Files: `src/fall/alertTimeline.ts`, `src/fall/alertTimeline.test.ts`. Deps: T-41. SPEC §10 (table).
   Done when: fake-clock tests are written FIRST: I'm OK before 30s sends nothing; no response at 30s sends `fall_possible`; I'm OK between 30s and 3 min sends `fall_ok` and logs `fall_false_alarm`; no response at 3 min sends `fall_no_response` and logs `fall_alert`; when not linked, no send and `alertNotSent`. qa confirms every case passes.
-- [ ] **T-43** "Are you okay?" screen. Owner: ui. Files: `src/session/FallCheck.tsx`, `src/session/SessionScreen.tsx`. Deps: T-41, T-42, T-38. SPEC §10, §15 F9.
+- [x] **T-43** "Are you okay?" screen. Owner: ui. Files: `src/session/FallCheck.tsx`, `src/session/SessionScreen.tsx`. Deps: T-41, T-42, T-38. SPEC §10, §15 F9.
   Done when: the detector runs during and between exercises. On a trigger the session pauses and a full-screen huge I'm OK button appears, with the voice asking every 5s for up to 3 min. After 30s it shows "We've let {contact} know" and a `tel:` button. qa checks with a stubbed trigger in dev and time sped up.
 - [ ] **T-44** Staged falls. Owner: HUMAN. Deps: T-43, T-7. SPEC §10, §15 F9.
   Done when: a **team member only** (never the elder) does staged mat falls, fast sit-downs and bends. The results are noted, and landmark JSON for each is saved.

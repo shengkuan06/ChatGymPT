@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 C:/Users/User/Desktop/Claude Playground/IlmuHackathon
+
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > real fall -> trigger ~10s after the drop 27ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > real fall lying with breathing-scale jitter -> trigger 11ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > fast sit-down (0.6 torso, upright) -> no 20ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > fast sit-down onto floor upright (1.1 torso) then sit still -> no (C2 fails) 14ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > bend to pick up (torso leans 80deg, hip fixed) -> no 10ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > deep squat to pick up (hip drops 0.7 torso, back in 3s) -> no 10ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > walk out of frame normally (landmarks vanish at edge, no drop) -> no 7ms
+stdout | docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > PROBE: fall then ONE glitch frame back at standing height at +4s
+PROBE single-glitch-frame trigger = false
+
+stdout | docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > PROBE: fall where landmarks vanish DURING the fall (never see the drop)
+PROBE vanish-during-fall trigger = null
+
+stdout | docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > PROBE: fall in first 3s of session
+PROBE fall-at-2s trigger = 12666.66666666664
+
+stdout | docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > PROBE: fall, person visible low but low-confidence flicker (vis 0.4 half the frames)
+PROBE baseline trig 15666.666666666613
+
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > fall out of frame: drop seen then lost 10s -> trigger 4ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > fall then gets up within 6s -> no 24ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > slow lie-down (3s) -> no 19ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > drop just under 1.0 torso -> no ; just over -> yes 19ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > slow device 5 fps still triggers 4ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > PROBE: fall then ONE glitch frame back at standing height at +4s 19ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > PROBE: fall where landmarks vanish DURING the fall (never see the drop) 3ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > PROBE: fall in first 3s of session 6ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA independent fall trajectories (SPEC §10/§14) > PROBE: fall, person visible low but low-confidence flicker (vis 0.4 half the frames) 9ms
+stdout | docs/qa/evidence/T-41/qa-fall.check.test.ts > QA alert timeline (SPEC §10 table) > late tick (jump straight to 200s) does not skip fall_possible
+PROBE jump to 200s action = send_fall_no_response
+
+stdout | docs/qa/evidence/T-41/qa-fall.check.test.ts > QA alert timeline (SPEC §10 table) > OK pressed exactly at 30s boundary
+PROBE ok@30000 on fresh state action = none
+
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA alert timeline (SPEC §10 table) > no response: possible@30s, no_response@180s only 4ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA alert timeline (SPEC §10 table) > OK at 10s: nothing sent 1ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA alert timeline (SPEC §10 table) > OK at 29.75s: nothing sent 0ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA alert timeline (SPEC §10 table) > OK at 31s: possible then ok + false_alarm 1ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA alert timeline (SPEC §10 table) > OK at 179s: ok sent; OK at 181s: nothing more 1ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA alert timeline (SPEC §10 table) > late tick (jump straight to 200s) does not skip fall_possible 1ms
+ ✓ docs/qa/evidence/T-41/qa-fall.check.test.ts > QA alert timeline (SPEC §10 table) > OK pressed exactly at 30s boundary 1ms
+
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+   Start at  11:01:53
+   Duration  987ms (tests 47%, transform 38%, import 11%, worker 4%)
+
