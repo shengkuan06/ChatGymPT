@@ -9,7 +9,7 @@ A web app that coaches an older person through a short, safe exercise routine us
 
 Built for ILMUcode: Jom Bina (YTL AI Labs), Dec 2026. See [PRD.md](PRD.md) and [SPEC.md](SPEC.md) for details.
 
-**Live app:** `<VERCEL_URL>` (placeholder until deployed)
+**Live app:** https://ilmu-hackathon.vercel.app/
 **Telegram bot:** `@<BOT_USERNAME>` (placeholder)
 
 > This app supports gentle exercise. It is not medical advice. Stop if you feel pain, dizziness or chest discomfort.
@@ -48,7 +48,7 @@ The APK is the same web app wrapped with Capacitor. It loads the live site, so `
 
 ```bash
 npm run build
-CAP_SERVER_URL=<VERCEL_URL> npx cap sync android   # must be https
+CAP_SERVER_URL=https://ilmu-hackathon.vercel.app npx cap sync android
 npx cap open android                              # build the APK in Android Studio
 ```
 
