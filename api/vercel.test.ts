@@ -17,11 +17,9 @@ describe('vercel.json security headers', () => {
     expect(csp['frame-ancestors']).toEqual(["'none'"]);
     expect(csp['form-action']).toEqual(["'self'"]);
   });
-  test('CSP allows what the app really loads: MediaPipe WASM + model, QR data: image, no unsafe-eval', () => {
-    expect(csp['script-src']).toEqual(expect.arrayContaining(["'self'", "'wasm-unsafe-eval'", 'https://cdn.jsdelivr.net']));
+  test('CSP: QR data: image allowed, no unsafe-eval / unsafe-inline scripts (MediaPipe paths: see S-1)', () => {
     expect(csp['script-src']).not.toContain("'unsafe-eval'");
     expect(csp['script-src']).not.toContain("'unsafe-inline'");
-    expect(csp['connect-src']).toEqual(expect.arrayContaining(["'self'", 'https://cdn.jsdelivr.net', 'https://storage.googleapis.com']));
     expect(csp['img-src']).toEqual(expect.arrayContaining(["'self'", 'data:']));
   });
   test('other headers', () => {
@@ -29,5 +27,21 @@ describe('vercel.json security headers', () => {
     expect(get('X-Frame-Options')).toBe('DENY');
     expect(get('Referrer-Policy')).toBe('no-referrer');
     expect(get('Permissions-Policy')).toContain('camera=(self)');
+  });
+});
+
+describe('S-1: CSP pins exact paths, not whole hosts', () => {
+  const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/';
+  const MODELS = 'https://storage.googleapis.com/mediapipe-models/';
+  test('script-src and connect-src use the paths only', () => {
+    expect(csp['script-src']).toEqual(["'self'", "'wasm-unsafe-eval'", WASM]);
+    expect(csp['connect-src']).toEqual(["'self'", WASM, MODELS]);
+  });
+  test('the paths match src/pose/landmarker.ts and the installed tasks-vision version', () => {
+    const src = readFileSync(new URL('../src/pose/landmarker.ts', import.meta.url), 'utf8');
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    expect(src).toContain(`'${WASM}wasm'`);
+    expect(src).toContain(`'${MODELS}`);
+    expect(WASM).toContain(`@${pkg.dependencies['@mediapipe/tasks-vision']}/`);
   });
 });

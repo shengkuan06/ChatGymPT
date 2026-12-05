@@ -38,6 +38,19 @@ export function sigOk(chatId: number, sig: unknown, key: string): boolean {
   return got.length === want.length && timingSafeEqual(got, want);
 }
 
+/** Best-effort sliding window per key, per function instance (SPEC §9.2: not shared between instances). */
+export function createRateLimiter(max: number, windowMs: number) {
+  let hits = new Map<string, number[]>();
+  return {
+    take(key: string, now: number): boolean {
+      const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
+      if (recent.length >= max) return false;
+      hits = new Map(hits).set(key, [...recent, now]);
+      return true;
+    },
+  };
+}
+
 export const telegramUrl = (token: string, method: string) => `https://api.telegram.org/bot${token}/${method}`;
 
 /** POST to the Bot API. Throws on network or non-OK; callers turn that into 502 without echoing the body. */

@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { handleLink } from './link';
+import { createLinkState, handleLink } from './link';
 import { sanitizeName } from '../_shared';
 
 // T-33 / SPEC §9.1 / CONTRACT §8.2. Mocked Bot API; written before the implementation.
@@ -16,8 +16,8 @@ function bot(getUpdatesBody: unknown, sendStatus = 200) {
     ? new Response(JSON.stringify(getUpdatesBody), { status: 200 })
     : new Response('{"ok":true}', { status: sendStatus })));
 }
-async function call(r: Request, f = bot(updates([])), env: Record<string, string | undefined> = { TELEGRAM_BOT_TOKEN: BOT }) {
-  const res = await handleLink(r, env, f as unknown as typeof fetch);
+async function call(r: Request, f = bot(updates([])), env: Record<string, string | undefined> = { TELEGRAM_BOT_TOKEN: BOT }, state = createLinkState()) {
+  const res = await handleLink(r, env, f as unknown as typeof fetch, state);
   const text = await res.text();
   return { status: res.status, json: JSON.parse(text), text, f };
 }
@@ -120,5 +120,40 @@ describe('getUpdates offset (T-58)', () => {
     await call(req({ token: TOKEN, name: 'A' }), f);
     const [, init] = f.mock.calls.find(([u]) => String(u).endsWith('/getUpdates'))!;
     expect(JSON.parse(String(init!.body))).toEqual({ offset: -100 });
+  });
+});
+
+describe('S-2: per-token limits', () => {
+  const sends = (f: ReturnType<typeof bot>) => f.mock.calls.filter(([u]) => String(u).endsWith('/sendMessage')).length;
+  const gets = (f: ReturnType<typeof bot>) => f.mock.calls.filter(([u]) => String(u).endsWith('/getUpdates')).length;
+  const ENV = { TELEGRAM_BOT_TOKEN: BOT };
+  test('"Connected" is sent once per token; repeats get the same { chatId, linkSig } with no Telegram call', async () => {
+    const state = createLinkState();
+    const f = bot(updates([[`/start ${TOKEN}`, 777]]));
+    const first = await call(req({ token: TOKEN, name: 'A' }), f, ENV, state);
+    for (let i = 0; i < 5; i++) {
+      const again = await call(req({ token: TOKEN, name: 'A' }), f, ENV, state);
+      expect(again.status).toBe(200);
+      expect(again.json).toEqual(first.json);
+    }
+    expect(sends(f)).toBe(1);
+    expect(gets(f)).toBe(1);
+  });
+  test('a failed "Connected" send is not cached: the next poll tries again', async () => {
+    const state = createLinkState();
+    expect((await call(req({ token: TOKEN, name: 'A' }), bot(updates([[`/start ${TOKEN}`, 9]]), 500), ENV, state)).status).toBe(502);
+    const f = bot(updates([[`/start ${TOKEN}`, 9]]));
+    expect((await call(req({ token: TOKEN, name: 'A' }), f, ENV, state)).status).toBe(200);
+    expect(sends(f)).toBe(1);
+  });
+  test('per-token request cap: 60 polls in 10 min are fine (the app needs 40), the 61st is 429 with no Telegram call', async () => {
+    const state = createLinkState();
+    const f = bot(updates([]));
+    for (let i = 0; i < 60; i++) expect((await call(req({ token: TOKEN, name: 'A' }), f, ENV, state)).status).toBe(200);
+    const n = f.mock.calls.length;
+    expect((await call(req({ token: TOKEN, name: 'A' }), f, ENV, state)).status).toBe(429);
+    expect(f.mock.calls.length).toBe(n);
+    const other = '4f2b8c1e-9d4a-4c6b-8e2f-1a2b3c4d5e6f';
+    expect((await call(req({ token: other, name: 'A' }), f, ENV, state)).status).toBe(200);
   });
 });

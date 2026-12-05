@@ -1,4 +1,6 @@
-import { fail, isObj, json, sanitizeName, sigOk, telegram, type Env } from './_shared';
+import { createRateLimiter, fail, isObj, json, sanitizeName, sigOk, telegram, type Env } from './_shared';
+
+export { createRateLimiter };
 
 // [SAFETY] T-34 / CONTRACT §8.3 / SPEC §9.2: fixed server templates only; no client free text reaches Telegram.
 type NotifyType = 'session_done' | 'help' | 'fall_possible' | 'fall_ok' | 'fall_no_response' | 'test';
@@ -28,18 +30,6 @@ export function renderTemplate(type: NotifyType, lang: Lang, name: string, data?
   return TEMPLATES[lang][type].replace(/{(name|exercises|minutes)}/g, (_, k: string) => vals[k]);
 }
 
-/** Best-effort sliding window per chatId, per function instance (SPEC §9.2: not shared between instances). */
-export function createRateLimiter(max: number, windowMs: number) {
-  let hits = new Map<string, number[]>();
-  return {
-    take(key: string, now: number): boolean {
-      const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
-      if (recent.length >= max) return false;
-      hits = new Map(hits).set(key, [...recent, now]);
-      return true;
-    },
-  };
-}
 const defaultLimiter = createRateLimiter(10, 60 * 60 * 1000);
 
 const smallInt = (x: unknown, max: number) => typeof x === 'number' && Number.isInteger(x) && x >= 0 && x <= max;
