@@ -109,6 +109,8 @@
   "ob.plan.item": "{exercise}: {reps} times",
   "ob.plan.item_timed": "{exercise}: 1 minute",
   "ob.plan.go_home": "Go to home",
+  "session.summary": "Exercises done: {n} · About {m} min",
+  "session.family_told": "{contact} has been told you finished.",
   "home.today": "Today's exercise",
   "home.status_done": "Done",
   "home.status_not_yet": "Not yet",

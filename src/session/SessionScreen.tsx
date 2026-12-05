@@ -6,6 +6,9 @@ import Controls from './Controls';
 import ExerciseStep from './ExerciseStep';
 import FallCheck from './FallCheck';
 import PoseView from './PoseView';
+import { Icon } from '../ui/Icons';
+import { Ring } from '../ui/Ring';
+import { WeekRow } from '../ui/WeekRow';
 import { createFallDetector } from '../fall/detector';
 import { buildLog, endedByFor, resumeIndex, sessionSummary, telHref } from './runner';
 import { telegramLink } from '../onboarding/profile';
@@ -13,10 +16,10 @@ import { sendNotify } from '../notify/telegram';
 import { speakKey, stopSpeech } from './voice';
 
 /** onSave adds the log, or replaces the one with the same startedAt. */
-interface Props { profile: Profile; routine: Routine; onSave: (log: SessionLog) => void; onExit: () => void }
+interface Props { profile: Profile; routine: Routine; sessions?: SessionLog[]; onSave: (log: SessionLog) => void; onExit: () => void }
 
 /** Plays the routine in order with one camera for the whole session; saves a 'completed' log at the end. */
-export default function SessionScreen({ profile, routine, onSave, onExit }: Props) {
+export default function SessionScreen({ profile, routine, sessions = [], onSave, onExit }: Props) {
   const lang = profile.language;
   const steps = routine.items.flatMap((it) => {
     const def = getExercise(it.exerciseId);
@@ -27,6 +30,7 @@ export default function SessionScreen({ profile, routine, onSave, onExit }: Prop
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [ended, setEnded] = useState<'stopped_pain' | 'help' | null>(null);
   const [helpSent, setHelpSent] = useState<boolean | null>(null); // null = sending
+  const [familyTold, setFamilyTold] = useState(false); // true only after the session_done send resolved true
   const startedAt = useRef(new Date());
   const saved = useRef(false);
   const poseSink = useRef<(pose: Pose, tMs: number) => void>(() => {});
@@ -44,7 +48,7 @@ export default function SessionScreen({ profile, routine, onSave, onExit }: Prop
     speakKey('session.well_done', lang);
     const link = telegramLink(profile);
     if (link && endedBy === 'completed') {
-      void sendNotify({ ...link, type: 'session_done', lang, name: profile.name, data: sessionSummary(results, startedAt.current, end) });
+      void sendNotify({ ...link, type: 'session_done', lang, name: profile.name, data: sessionSummary(results, startedAt.current, end) }).then(setFamilyTold);
     }
   }, [finished, results, onSave, lang, profile]);
 
@@ -96,9 +100,11 @@ export default function SessionScreen({ profile, routine, onSave, onExit }: Prop
 
   if (ended === 'stopped_pain') {
     return (
-      <main className="app">
-        <h1>{t('session.rest', lang)}</h1>
-        <button className="btn-start" onClick={onExit}>{t('session.go_home', lang)}</button>
+      <main className="result-screen">
+        <article className="card result-card">
+          <h1>{t('session.rest', lang)}</h1>
+          <button className="btn-glow" onClick={onExit}>{t('session.go_home', lang)}</button>
+        </article>
       </main>
     );
   }
@@ -119,23 +125,30 @@ export default function SessionScreen({ profile, routine, onSave, onExit }: Prop
   }
 
   if (finished) {
+    const summary = sessionSummary(results, startedAt.current, new Date());
     return (
-      <main className="app">
-        <h1 className="ok">{t('session.well_done', lang)}</h1>
-        <button className="btn-start" onClick={onExit}>{t('session.go_home', lang)}</button>
+      <main className="complete-screen">
+        <Ring id="ring-done" size={220} stroke={14} progress={1} track="#32302D">
+          <span className="done-bolt"><Icon name="bolt" size={84} /></span>
+        </Ring>
+        <h1>{t('session.well_done', lang)}</h1>
+        <p className="lead">{t('session.summary', lang, { n: summary.exercises, m: summary.minutes })}</p>
+        <WeekRow sessions={sessions} lang={lang} />
+        {familyTold && <p className="lead" role="status">{t('session.family_told', lang, { contact: profile.emergencyContact.name })}</p>}
+        <button className="btn-glow complete-home" onClick={onExit}>{t('session.go_home', lang)}</button>
       </main>
     );
   }
 
   const step = steps[idx];
   return (
-    <main className="app session">
+    <main className="session-screen">
       <ExerciseStep key={idx} def={step.def} target={step.reps} lang={lang} poseSink={poseSink}
         onDone={(r) => setResults((rs) => [...rs, r])} onNext={() => setIdx((i) => i + 1)} />
       <div className="session-camera">
         <PoseView onPose={onPose} onError={(k) => setCameraError(k)} />
-        {cameraError && <p className="big warn" role="alert">{t(`camera.${cameraError}`, lang)}</p>}
-        <p>{t('session.progress', lang, { n: idx + 1, total: steps.length })}</p>
+        {cameraError && <p className="note note-error" role="alert">{t(`camera.${cameraError}`, lang)}</p>}
+        <p className="progress-pill">{t('session.progress', lang, { n: idx + 1, total: steps.length })}</p>
       </div>
       {import.meta.env.DEV && <button className="btn-dev" onClick={triggerFall}>Simulate fall (dev)</button>}
       <Controls lang={lang} onStopPain={() => endEarly('stopped_pain')} onHelp={() => endEarly('help')} />

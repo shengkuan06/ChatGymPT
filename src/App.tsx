@@ -39,7 +39,7 @@ export default function App() {
   }
   if (view === 'session') {
     return (
-      <SessionScreen profile={profile} routine={routine} onExit={() => setView('home')}
+      <SessionScreen profile={profile} routine={routine} sessions={state.sessions} onExit={() => setView('home')}
         onSave={(log) => save({ ...state, sessions: upsertLog(state.sessions, log) })} />
     );
   }
