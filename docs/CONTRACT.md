@@ -48,6 +48,7 @@ export interface Routine {
   items: RoutineItem[];
   message: string;                    // may contain '{name}', filled in on the device
   source: 'ai' | 'default';
+  focus?: Category[];                 // plan 3c: categories of this session; missing on routines saved before it (rebuilt on open)
   createdAt: string;
 }
 
@@ -72,7 +73,9 @@ export type Pose = Landmark[] | null;
 localStorage key `eec.v1`, one JSON object:
 
 ```ts
-export interface StoredState { profile?: Profile; routine?: Routine; sessions: SessionLog[] }
+export interface Progress { tier: Level; since: string; snoozedUntil?: string; dropped?: boolean } // plan 3b
+export interface StoredState { profile?: Profile; routine?: Routine; sessions: SessionLog[]; progress?: Progress }
+// sessions older than 90 days are dropped on save (plan 3a); missing progress = the profile's start tier
 export function loadState(): StoredState;          // returns { sessions: [] } on missing or corrupt data
 export function saveState(next: StoredState): void; // whole-object write
 ```
@@ -344,6 +347,7 @@ interface PlanRequest {
   allowed: { id: ExerciseId; name: string; stresses: BodyArea[]; repsRange: [number, number]; secondsPerRep: number }[]; // 1–40 items
 }
 // The server forwards library data only, adding tier, category, tracking and timedSeconds (hold/guided) per item.
+// Optional (plan 3c): focus: Category[]; recent: { id; times 1–90; lastDaysAgo 0–90; avgPct 0–100; struggled: boolean }[] (≤ 40, known ids only).
 ```
 Response `200`:
 ```ts

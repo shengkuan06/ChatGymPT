@@ -21,19 +21,26 @@ function levelFor(p: Profile, screeningFlag: boolean): Level {
   return old ? 2 : 3;
 }
 
-/** Hardest tier she may do. shortcut: the profile level until Phase 3 adds unlocked tiers; a past fall caps at 2 until then. */
-export function tierCap(profile: Profile): Level {
-  const level = levelFor(profile, hasScreeningFlag(profile));
-  return profile.fellPast12m ? (Math.min(level, 2) as Level) : level;
+/** Plan 3b: the hardest tier the profile ever allows (never exceeded, whatever she unlocks). */
+export function ceiling(p: Profile): Level {
+  if (p.mobility !== 'independent' || hasScreeningFlag(p)) return 1;
+  return p.fellPast12m ? 2 : 3;
 }
 
-export function filterExercises(profile: Profile): SafetyResult {
+/** Tier she starts on: the onboarding level, under the ceiling. */
+export const startTier = (p: Profile): Level => Math.min(levelFor(p, hasScreeningFlag(p)), ceiling(p)) as Level;
+
+/** Hardest tier offered now: the tier she has accepted (plan 3b), under the ceiling. */
+export const tierCap = (p: Profile, accepted?: Level): Level => Math.min(accepted ?? startTier(p), ceiling(p)) as Level;
+
+/** `accepted`: the tier from plan 3b progression; missing = startTier. */
+export function filterExercises(profile: Profile, accepted?: Level): SafetyResult {
   const screeningFlag = hasScreeningFlag(profile);
   const seatedOnly = profile.mobility !== 'independent' || profile.fellPast12m || screeningFlag;
   const pain = new Set(profile.painAreas);
 
   const level = levelFor(profile, screeningFlag);
-  const maxTier = tierCap(profile);
+  const maxTier = tierCap(profile, accepted);
   const owned = new Set<string>(['none', 'wall', ...(profile.equipment ?? [])]); // ?? : profiles saved before the field
   const allowed = LIBRARY.filter((e) => e.id === 'breathing' || (
     (!seatedOnly || e.position === 'seated')

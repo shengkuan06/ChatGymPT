@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { t } from '../i18n';
-import type { Lang, Profile } from '../types';
+import type { Lang, Level, Profile } from '../types';
 import { LIBRARY, type Category, type ExerciseDef } from '../exercises/library';
-import { filterExercises, tierCap } from '../safety/filter';
+import { ceiling, filterExercises, tierCap } from '../safety/filter';
 import { ExerciseIcon, Icon, type IconName } from '../ui/Icons';
 import ExerciseAvatar from '../avatar3d/ExerciseAvatar';
 
@@ -17,9 +17,10 @@ const STEPS = [1, 2, 3, 4] as const;
 
 /** Why an exercise is or is not in her plans. Order matters: a locked level says more than the other reasons. */
 export type Status = 'ok' | 'locked' | 'equipment' | 'unsuited';
-export function statusOf(e: ExerciseDef, profile: Profile, allowed: ReadonlySet<string>): Status {
+export function statusOf(e: ExerciseDef, profile: Profile, allowed: ReadonlySet<string>, accepted?: Level): Status {
   if (allowed.has(e.id)) return 'ok';
-  if (e.tier > tierCap(profile)) return 'locked';
+  if (e.tier > ceiling(profile)) return 'unsuited'; // she can never unlock it, so not "locked"
+  if (e.tier > tierCap(profile, accepted)) return 'locked';
   if (e.equipment !== 'none' && e.equipment !== 'wall' && !(profile.equipment ?? []).includes(e.equipment)) return 'equipment';
   return 'unsuited';
 }
@@ -78,13 +79,14 @@ function Detail({ e, status, lang, onBack }: { e: ExerciseDef; status: Status; l
   );
 }
 
-export default function LibraryScreen({ profile }: { profile: Profile }) {
+/** `tier`: her accepted tier; `progress`: good sessions toward the next one (null at her ceiling). */
+export default function LibraryScreen({ profile, tier, progress }: { profile: Profile; tier?: Level; progress?: { good: number; needed: number } | null }) {
   const lang = profile.language;
   const [cat, setCat] = useState<Category | 'all'>('all');
   const [open, setOpen] = useState<ExerciseDef | null>(null);
-  const allowed = new Set<string>(filterExercises(profile).allowed.map((e) => e.id));
-  const cap = tierCap(profile);
-  const status = (e: ExerciseDef) => statusOf(e, profile, allowed);
+  const allowed = new Set<string>(filterExercises(profile, tier).allowed.map((e) => e.id));
+  const cap = tierCap(profile, tier);
+  const status = (e: ExerciseDef) => statusOf(e, profile, allowed, tier);
 
   if (open) return <Detail e={open} status={status(open)} lang={lang} onBack={() => { setOpen(null); window.scrollTo(0, 0); }} />;
   const shown = MOVES.filter((e) => cat === 'all' || e.category === cat);
@@ -102,7 +104,14 @@ export default function LibraryScreen({ profile }: { profile: Profile }) {
             </li>
           ))}
         </ol>
-        <p className="lead">{t('library.level_hint', lang)}</p>
+        {progress ? (
+          <div className="lib-progress">
+            <div className="lib-bar" role="progressbar" aria-valuemin={0} aria-valuemax={progress.needed} aria-valuenow={progress.good}>
+              <span style={{ width: `${(progress.good / progress.needed) * 100}%` }} />
+            </div>
+            <p className="lead">{t('library.to_next', lang, { n: progress.needed - progress.good, level: tierLabel(cap + 1, lang) })}</p>
+          </div>
+        ) : <p className="lead">{t(ceiling(profile) === 1 ? 'library.getting_stronger' : 'library.top', lang)}</p>}
       </article>
       <div className="lib-cats" role="group" aria-label={t('library.title', lang)}>
         {CATEGORIES.map((c) => (

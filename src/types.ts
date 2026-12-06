@@ -1,4 +1,5 @@
 // Copied verbatim from docs/CONTRACT.md §1 (SPEC §3). Do not redeclare these elsewhere.
+import type { Category } from './exercises/library.js';
 export type Lang = 'ms' | 'en' | 'zh' | 'ta';
 export type BodyArea = 'neck' | 'shoulder' | 'back' | 'hip' | 'knee' | 'ankle' | 'wrist';
 export type AgeBand = '60-69' | '70-79' | '80+';
@@ -37,6 +38,7 @@ export interface Routine {
   message: string;                    // may contain '{name}', filled in on the device
   source: 'ai' | 'default';
   createdAt: string;
+  focus?: Category[];                 // plan 3c: categories this session works on; missing on routines saved before it
 }
 
 export type EndedBy = 'completed' | 'stopped_pain' | 'stopped_user' | 'help' | 'fall_false_alarm' | 'fall_alert';

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { t } from '../i18n';
-import type { Lang, Mobility, Profile, Routine } from '../types';
+import type { Lang, Level, Mobility, Profile, Routine, SessionLog } from '../types';
 import { EQUIPMENT_OPTIONS, scheduleSummary, telegramLink, withLink, withoutNone } from './profile';
 import { TelegramLink } from './screens/TelegramLink';
 import { Schedule } from './screens/Schedule';
@@ -22,7 +22,7 @@ const mobilityLabel = (m: Mobility, lang: Lang) => t(m === 'independent' ? 'sett
 
 /** Stitch 11: one row per setting; each opens the onboarding screen for it and saves to the same profile.
  *  Mobility, session length, equipment and language change the plan (or its message), so they go through PlanReady and save a new routine too. */
-export default function Settings({ profile, onSave, onBack }: { profile: Profile; onSave: (p: Profile, routine?: Routine) => void; onBack: () => void }) {
+export default function Settings({ profile, planCtx, onSave, onBack }: { profile: Profile; planCtx?: { tier: Level; sessions: SessionLog[] }; onSave: (p: Profile, routine?: Routine) => void; onBack: () => void }) {
   const [open, setOpen] = useState<Row | null>(null);
   const [replan, setReplan] = useState<Profile | null>(null); // changed profile waiting for its new routine
   const lang = replan?.language ?? profile.language; // while a new plan loads, the whole screen uses its language
@@ -47,7 +47,7 @@ export default function Settings({ profile, onSave, onBack }: { profile: Profile
 
   let body: ReactNode;
   if (replan) {
-    body = <PlanReady profile={replan} onDone={(routine) => { onSave(replan, routine); close(); }} />;
+    body = <PlanReady profile={replan} ctx={planCtx} onDone={(routine) => { onSave(replan, routine); close(); }} />;
   } else if (open === 'profile') {
     body = (
       <form className="name-form settings-profile" onSubmit={(e) => { e.preventDefault(); if (name.trim()) save({ ...profile, name: name.trim() }); }}>

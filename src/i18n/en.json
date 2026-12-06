@@ -287,5 +287,15 @@
   "library.locked_note": "Unlocks at {level}. You can still watch how it is done.",
   "library.need_equipment": "This joins your plan once you tick {equipment} in Settings.",
   "library.unsuited": "Not in your plan, to keep you safe. You can still watch how it is done.",
-  "settings.equipment": "Equipment at home"
+  "settings.equipment": "Equipment at home",
+  "home.focus": "Today: {focus}",
+  "home.dropped": "We've made it gentler for now. Take your time.",
+  "home.levelup.title": "You're ready for {level} exercises!",
+  "home.levelup.body.2": "You have had 6 good sessions in the last 2 weeks. Medium adds standing moves with a chair nearby, tai chi and Baduanjin.",
+  "home.levelup.body.3": "You have had 6 good sessions in the last 2 weeks. Hard adds balance holds and longer flowing moves.",
+  "home.levelup.yes": "Yes, let me try",
+  "home.levelup.later": "Not now",
+  "library.to_next": "{n} more good sessions to unlock {level}.",
+  "library.getting_stronger": "Getting stronger: your plan adds reps as you keep going. Light dumbbells add seated strength moves.",
+  "library.top": "You have unlocked every level open to you."
 }

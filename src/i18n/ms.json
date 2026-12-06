@@ -287,5 +287,15 @@
   "library.locked_note": "Dibuka pada tahap {level}. Anda masih boleh lihat caranya.",
   "library.need_equipment": "Senaman ini masuk ke pelan anda selepas anda tanda {equipment} dalam Tetapan.",
   "library.unsuited": "Tiada dalam pelan anda, demi keselamatan anda. Anda masih boleh lihat caranya.",
-  "settings.equipment": "Peralatan di rumah"
+  "settings.equipment": "Peralatan di rumah",
+  "home.focus": "Hari ini: {focus}",
+  "home.dropped": "Kami jadikan senaman lebih ringan buat masa ini. Ambil masa anda.",
+  "home.levelup.title": "Anda sudah sedia untuk senaman {level}!",
+  "home.levelup.body.2": "Anda sudah buat 6 sesi yang baik dalam 2 minggu lepas. Sederhana menambah gerakan berdiri dengan kerusi di sebelah, tai chi dan Baduanjin.",
+  "home.levelup.body.3": "Anda sudah buat 6 sesi yang baik dalam 2 minggu lepas. Sukar menambah latihan imbangan dan gerakan mengalir yang lebih panjang.",
+  "home.levelup.yes": "Ya, saya mahu cuba",
+  "home.levelup.later": "Bukan sekarang",
+  "library.to_next": "{n} lagi sesi yang baik untuk membuka tahap {level}.",
+  "library.getting_stronger": "Semakin kuat: pelan anda menambah ulangan apabila anda terus bersenam. Dumbel ringan menambah senaman kekuatan sambil duduk.",
+  "library.top": "Anda sudah membuka semua tahap yang sesuai untuk anda."
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { t } from '../../i18n';
-import type { Profile, Routine } from '../../types';
+import type { Level, Profile, Routine, SessionLog } from '../../types';
 import { filterExercises } from '../../safety/filter';
 import { getExercise } from '../../exercises/library';
 import { defaultPlan } from '../../plan/defaultPlan';
@@ -11,21 +11,22 @@ import { Ring } from '../../ui/Ring';
 import { fillName, planMinutes } from '../profile';
 
 /** Stitch 3: dark celebration screen. Loading, then the routine from buildRoutine (AI → validate → default), {name} filled in on the device. */
-export function PlanReady({ profile, onDone }: { profile: Profile; onDone: (routine: Routine) => void }) {
+/** `ctx`: her accepted tier and past sessions (plan 3c); onboarding has neither. */
+export function PlanReady({ profile, ctx, onDone }: { profile: Profile; ctx?: { tier: Level; sessions: SessionLog[] }; onDone: (routine: Routine) => void }) {
   const lang = profile.language;
   const [routine, setRoutine] = useState<Routine | null>(null);
 
   useEffect(() => {
     let alive = true;
-    buildRoutine(profile)
+    buildRoutine(profile, ctx)
       .catch((err) => {
         // CONTRACT says buildRoutine never rejects; this keeps the screen from hanging if it ever does.
         console.error('buildRoutine rejected', err);
-        return defaultPlan(filterExercises(profile), profile.sessionMinutes, lang);
+        return defaultPlan(filterExercises(profile, ctx?.tier), profile.sessionMinutes, lang);
       })
       .then((r) => { if (alive) setRoutine(r); });
     return () => { alive = false; };
-  }, [profile, lang]);
+  }, [profile, lang]); // eslint-disable-line react-hooks/exhaustive-deps -- ctx is read once per new profile
 
   return (
     <div className="plan-screen">

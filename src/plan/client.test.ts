@@ -22,14 +22,14 @@ const okJson = (b: unknown) => async () => new Response(JSON.stringify(b), { sta
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe('request (privacy, SPEC §12)', () => {
-  test('POSTs /api/plan with ONLY the 9 §7.1 profile fields + allowed; no name/phone/contact anywhere', async () => {
+  test('POSTs /api/plan with ONLY the 9 §7.1 profile fields + allowed, focus, recent; no name/phone/contact anywhere', async () => {
     const f = stubFetch(okJson(GOOD));
     await buildRoutine(profile());
     const [url, init] = f.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('/api/plan');
     expect(init.method).toBe('POST');
     const body = JSON.parse(init.body as string);
-    expect(Object.keys(body).sort()).toEqual(['allowed', 'profile']);
+    expect(Object.keys(body).sort()).toEqual(['allowed', 'focus', 'profile', 'recent']);
     expect(Object.keys(body.profile).sort()).toEqual(
       ['activityLevel', 'ageBand', 'language', 'level', 'mobility', 'painAreas', 'sessionMinutes', 'usualDuration', 'usualExercise']);
     expect(body.profile.level).toBe(2);

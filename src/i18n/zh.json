@@ -287,5 +287,15 @@
   "library.locked_note": "到{level}级别解锁。您仍然可以先看怎么做。",
   "library.need_equipment": "在设置里勾选{equipment}后，这个运动才会加入您的计划。",
   "library.unsuited": "为了您的安全，这个运动不在您的计划里。您仍然可以看怎么做。",
-  "settings.equipment": "家里的器材"
+  "settings.equipment": "家里的器材",
+  "home.focus": "今天：{focus}",
+  "home.dropped": "我们暂时把运动调得轻松一点，慢慢来。",
+  "home.levelup.title": "您可以开始{level}运动了！",
+  "home.levelup.body.2": "过去两周您完成了 6 次很好的运动。中等级别加入扶着椅子的站立动作、太极和八段锦。",
+  "home.levelup.body.3": "过去两周您完成了 6 次很好的运动。较难级别加入平衡练习和更长的连贯动作。",
+  "home.levelup.yes": "好，我想试试",
+  "home.levelup.later": "下次再说",
+  "library.to_next": "再完成 {n} 次很好的运动，就能解锁{level}级别。",
+  "library.getting_stronger": "越来越强壮：继续运动，计划会慢慢增加次数。有轻哑铃的话，还会加入坐着的力量运动。",
+  "library.top": "适合您的级别已经全部解锁。"
 }
