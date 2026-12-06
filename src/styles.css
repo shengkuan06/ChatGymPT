@@ -111,6 +111,7 @@ body { background: var(--cream); color: var(--ink-2); font-family: var(--font-bo
 .pill-btn:focus-visible, .btn-glow:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
 .note { margin: 0; padding: 16px 24px; border-radius: 20px; background: var(--surface); font-size: 1.05rem; font-weight: 700; }
 .note-error { background: #FDECEC; color: #8E1B1B; }
+.note-link { border: 0; width: 100%; text-align: start; color: inherit; font-family: inherit; cursor: pointer; text-decoration: underline; }
 .status-pill { padding: 6px 20px; border-radius: 9999px; background: var(--surface); font-size: 1rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
 .status-done { background: #D8F3E0; color: #0E4020; }
 .btn-glow { width: 100%; min-height: 96px; border: 0; border-radius: 9999px; background: linear-gradient(90deg, var(--orange), var(--amber)); color: var(--ink); font-family: var(--font-body); font-size: 1.4rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer; box-shadow: 0 14px 40px rgba(255, 106, 0, 0.35); transition: transform 150ms ease-out; }

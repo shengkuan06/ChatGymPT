@@ -83,7 +83,7 @@ Synthetic example: `{ "name": "Ah Ma", "ageBand": "70-79", "mobility": "aid", "p
 
 ## 4. Onboarding
 
-One question per screen, large tap targets (≥ 64px), progress dots, back button. The family taps; the voice reads each question aloud.
+One topic per screen (v2, 7 Dec: some screens hold two related inputs), large tap targets (≥ 64px), progress dots, back button. Longest path: 15 screens; progress dots count the 13 that everyone sees. The family taps; the voice reads each question aloud.
 
 | # | Screen | Input | Field |
 |---|---|---|---|
@@ -94,20 +94,16 @@ One question per screen, large tap targets (≥ 64px), progress dots, back butto
 | 5 | Can you stand up without help? | Yes / With a walking aid / Seated only | `mobility` |
 | 6 | Where do you feel pain? | Tap a body picture (multi-select) + "No pain" | `painAreas` |
 | 7 | How many days a week do you exercise now? | 0 / 1–2 / 3+ | `activityLevel` |
-| 7b | What exercise do you usually do? (skipped if 7 = 0) | Picture chips, multi-select: walking, tai chi / qigong, dancing, stretching, gardening / housework, swimming, other | `usualExercise` |
-| 7c | How long each time? (skipped if 7 = 0) | None / under 10 min / 10–20 / 20–30 / 30+ | `usualDuration` |
+| 7b | What exercise do you usually do? + How long each time? (one screen, skipped if 7 = 0) | Picture chips, multi-select, **optional**: walking, tai chi / qigong, dancing, stretching, gardening / housework, swimming, other. Then None / under 10 min / 10–20 / 20–30 / 30+ (required) | `usualExercise`, `usualDuration` |
 | 8 | Have you fallen in the past 12 months? | Yes / No | `fellPast12m` |
 | 9 | Health check (4 yes/no questions, PAR-Q based) | Yes / No each | `screening` |
 | 9b | Shown only if any yes: "Please check with a doctor first." [Doctor has approved light exercise] / [Not yet] | Button | `doctorCleared` |
-| 10 | When do you want to exercise? | Time picker + day chips | `schedule` |
-| 11 | How long? | 5 / 10 / 15 min, **suggested option pre-selected**, options above the safety cap hidden (§6.1) | `sessionMinutes` |
-| 12 | Emergency contact | Name, relationship, phone | `emergencyContact` |
-| 13 | Connect family Telegram | QR + "Open Telegram" button + waiting state (§9.1) | `telegramChatId` |
-| 14 | Camera consent: "The camera checks your movement. Nothing is recorded or sent." | Agree | `cameraConsent` |
-| 15 | Camera setup: place tablet ~2 m away at chest height, light in front, whole body including feet visible | Live preview with green check when all key points are visible | — |
-| 16 | "Your plan is ready" | Shows routine | — |
+| 10 | When do you want to exercise? + How long? (one screen) | Time picker + day chips, then 5 / 10 / 15 min, **suggested option pre-selected**, options above the safety cap hidden (§6.1) | `schedule`, `sessionMinutes` |
+| 11 | Emergency contact | Name, relationship, phone | `emergencyContact` |
+| 12 | Camera consent, then camera setup (one screen): "The camera checks your movement. Nothing is recorded or sent." [I agree] opens the live preview: place tablet ~2 m away at chest height, light in front, whole body including feet visible | Agree, then live preview with green check when all key points are visible | `cameraConsent` |
+| 13 | "Your plan is ready" | Shows routine | — |
 
-Telegram (13) may be skipped and connected later from Settings.
+Telegram is not part of onboarding (v2). The family connects it from Settings (QR + "Open Telegram" + waiting state, §9.1). Until it is linked, Home shows "Family alerts are off. Connect Telegram in Settings." and opens Settings on tap.
 
 ## 5. Exercise library (v1)
 

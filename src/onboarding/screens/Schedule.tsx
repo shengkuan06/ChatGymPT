@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Icon } from '../../ui/Icons';
 import { t } from '../../i18n';
 import type { Lang, Profile } from '../../types';
@@ -11,10 +11,11 @@ const DEFAULT: ScheduleValue = { time: '09:00', days: [0, 1, 2, 3, 4, 5, 6] };
 const STEP_MIN = 15;
 
 /** Stitch 2e: time stepper card with AM/PM, then round day buttons. Needs at least one day. */
-export function Schedule({ initial, lang, onDone }: { initial?: ScheduleValue; lang: Lang; onDone: (s: ScheduleValue) => void }) {
+export function Schedule({ initial, lang, onDone, onChange }: { initial?: ScheduleValue; lang: Lang; onDone?: (s: ScheduleValue) => void; onChange?: (s: ScheduleValue | undefined) => void }) {
   const [time, setTime] = useState(initial?.time ?? DEFAULT.time);
   const [days, setDays] = useState(initial?.days ?? DEFAULT.days);
   const toggle = (d: number) => setDays(days.includes(d) ? days.filter((x) => x !== d) : [...days, d].sort());
+  useEffect(() => onChange?.(days.length ? { time, days } : undefined), [time, days]);
   const { hh, mm, pm } = to12h(time);
   return (
     <>
@@ -38,7 +39,7 @@ export function Schedule({ initial, lang, onDone }: { initial?: ScheduleValue; l
           );
         })}
       </fieldset>
-      <NextButton lang={lang} disabled={days.length === 0} onClick={() => onDone({ time, days })} />
+      {onDone && <NextButton lang={lang} disabled={days.length === 0} onClick={() => onDone({ time, days })} />}
     </>
   );
 }

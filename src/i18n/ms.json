@@ -157,6 +157,7 @@
   "help.sent": "Kami sudah memaklumkan {contact}.",
   "help.not_sent": "Kami tidak dapat menghantar mesej. Sila telefon {contact} sekarang.",
   "reminder.off": "Peringatan dimatikan. Anda boleh hidupkan pemberitahuan dalam tetapan Android.",
+  "home.telegram_off": "Amaran keluarga dimatikan. Sambungkan Telegram dalam Tetapan.",
   "reminder.title": "Masa untuk bersenam",
   "reminder.body": "Beberapa minit senaman ringan hari ini. Tekan untuk mula.",
   "fall.title": "Anda tidak apa-apa?",
