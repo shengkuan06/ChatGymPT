@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Icon, type IconName } from '../ui/Icons';
 import ExerciseAvatar from '../avatar3d/ExerciseAvatar';
+import { isAdvanced } from '../avatar3d/advancedAnimations';
+import { getExercise } from '../exercises/library';
 
 // UI PREVIEW ONLY (docs/exercise-progression-plan.md, Phase 2/3). Mock data, English only, not wired to
 // the store, safety filter or planner. Route: #ui-preview[/home|/library|/<exercise id>].
@@ -66,9 +68,8 @@ const GOOD = 4, NEEDED = 6;
 const TIER_NAME: Record<Tier, string> = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
 const TIER_HINT: Record<Tier, string> = { 1: 'Seated, gentle', 2: 'Standing, chair nearby', 3: 'Balance and flowing moves' };
 
-// Exercises that already have a 3D animation in this branch; the rest show their icon.
-const ANIMATED = new Set(['arm_raise', 'side_raise', 'bicep_curl', 'seated_march', 'knee_extension', 'sit_to_stand',
-  'sit_to_stand_arms_crossed', 'tandem_stance', 'one_leg_stand', 'mini_squat', 'side_leg_raise', 'calf_raise', 'weight_shift', 'standing_march']);
+// Exercises with a 3D animation (basic library + every advanced move); others show their icon.
+const ANIMATED = (id: string) => isAdvanced(id) || getExercise(id) !== undefined;
 
 const STEPS: Record<string, string[]> = {
   mini_squat: ['Stand behind the chair and hold the back with both hands.', 'Bend your knees a little, as if starting to sit.', 'Keep your back straight and heels down.', 'Slowly stand up tall again.'],
@@ -193,7 +194,7 @@ function DetailScreen({ e }: { e: MockExercise }) {
         {e.chair && <li className="lib-tag"><Icon name="chair" size={20} />Hold a chair</li>}
       </ul>
       <article className="card lib-demo">
-        {ANIMATED.has(e.id)
+        {ANIMATED(e.id)
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           ? <div className="lib-avatar"><ExerciseAvatar exercise={e.id as any} /></div>
           : <div className="lib-avatar lib-avatar-empty"><Icon name={e.icon} size={96} /></div>}
