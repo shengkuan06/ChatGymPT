@@ -57,6 +57,33 @@ describe('alternating legs (seated_march): one counter per leg, reps = sum', () 
   });
 });
 
+describe('side_bend: baseline resting lean, one counter per side', () => {
+  const leanBy = (x: number) => makePose({ 11: { x: 0.4 + x }, 12: { x: 0.6 + x } });
+  test.each([0, 0.05])('resting offset %f: one way, then the other → 2 reps', (rest) => {
+    const t = createTracker(getExercise('side_bend')!);
+    const up = leanBy(rest);
+    expect(feed(t, Array.from({ length: BASELINE_FRAMES }, () => up))[0].status).toBe('baseline');
+    const out = feed(t, [up, leanBy(rest + 0.07), up, leanBy(rest - 0.07), up], BASELINE_FRAMES * STEP);
+    expect(out[0].status).toBe('counting');
+    expect(out.at(-1)!.reps).toBe(2);
+  });
+});
+
+describe('wall_push_up: one visible side is enough (side-on camera)', () => {
+  const farHidden = { 12: { visibility: 0.1 }, 14: { visibility: 0.1 }, 16: { visibility: 0.1 }, 24: { visibility: 0.1 } };
+  const straight = makePose({ ...farHidden, 13: { x: 0.4, y: 0.45 }, 15: { x: 0.4, y: 0.6 } });
+  const bent = makePose({ ...farHidden, 13: { x: 0.4, y: 0.45 }, 15: { x: 0.55, y: 0.45 } });
+  test('counts a rep with the far side hidden', () => {
+    const out = feed(createTracker(getExercise('wall_push_up')!), [straight, bent, straight]);
+    expect(out[0].status).toBe('counting');
+    expect(out[2].reps).toBe(1);
+  });
+  test('neither side fully visible → not_visible', () => {
+    const p = makePose({ 15: { visibility: 0.1 }, 24: { visibility: 0.1 } });
+    expect(feed(createTracker(getExercise('wall_push_up')!), [p])[0].status).toBe('not_visible');
+  });
+});
+
 describe('visibility gate', () => {
   test('hidden landmarks → not_visible, no counting, notVisibleMs grows, resets when seen', () => {
     const t = createTracker(getExercise('arm_raise')!);

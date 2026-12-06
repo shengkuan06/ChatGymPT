@@ -45,6 +45,13 @@ export function advanceClock(elapsedMs: number, lastTickMs: number, nowMs: numbe
   return hidden ? elapsedMs : elapsedMs + Math.min(Math.max(0, nowMs - lastTickMs), MAX_TICK_GAP_MS);
 }
 
+/** Standing moves the elder has to get into position for: the how-to is spoken at the start. */
+export const STANDING_HOW: readonly string[] = ['side_bend', 'wall_push_up'];
+export const SETUP_GRACE_MS = 20_000;
+/** The time the 2× "move on" rule sees: the standing moves get 20 s to get into position first. */
+export const timeoutElapsedMs = (exerciseId: string, elapsedMs: number): number =>
+  STANDING_HOW.includes(exerciseId) ? Math.max(0, elapsedMs - SETUP_GRACE_MS) : elapsedMs;
+
 /** T-57b: 'completed' only if some exercise rep was done (breathing doesn't count); breathing-only routines complete. */
 export function endedByFor(results: SessionLog['results']): Extract<EndedBy, 'completed' | 'stopped_user'> {
   const moves = results.filter((r) => r.exerciseId !== 'breathing');

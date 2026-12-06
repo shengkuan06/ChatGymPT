@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { advanceClock, buildLog, endedByFor, frameStep, initialRun, leanFor, MAX_TICK_GAP_MS, sessionSummary, resumeIndex, telHref, upsertLog } from './runner';
+import { advanceClock, buildLog, endedByFor, frameStep, initialRun, leanFor, MAX_TICK_GAP_MS, sessionSummary, resumeIndex, SETUP_GRACE_MS, telHref, timeoutElapsedMs, upsertLog } from './runner';
 import type { Landmark } from '../types';
 import { getExercise } from '../exercises/library';
 import type { TrackerOutput } from '../exercises/tracker';
@@ -116,4 +116,13 @@ describe('leanFor (T-57c: lean only when the torso is visible)', () => {
 describe('resumeIndex (R-1)', () => {
   test('keeps the step when it is not done yet', () => expect(resumeIndex(2, 2)).toBe(2));
   test('moves past a step whose result was already recorded before the fall', () => expect(resumeIndex(2, 3)).toBe(3));
+});
+
+describe('setup grace for the standing moves', () => {
+  test.each(['side_bend', 'wall_push_up'])('%s: the move-on clock starts after 20 s', (id) => {
+    expect(SETUP_GRACE_MS).toBe(20_000);
+    expect(timeoutElapsedMs(id, 5_000)).toBe(0);
+    expect(timeoutElapsedMs(id, 50_000)).toBe(30_000);
+  });
+  test('other exercises are unchanged', () => expect(timeoutElapsedMs('arm_raise', 5_000)).toBe(5_000));
 });

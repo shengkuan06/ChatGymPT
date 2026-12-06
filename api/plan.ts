@@ -1,4 +1,4 @@
-import { getExercise } from '../src/exercises/library.js';
+import { getExercise, LIBRARY } from '../src/exercises/library.js';
 import { envValue } from './_shared.js';
 
 // T-29 / CONTRACT §8.1 / SPEC §7.1. Never forwards name, phone or free text; errors never echo secrets or upstream bodies.
@@ -54,7 +54,7 @@ function parseBody(b: unknown) {
   if (!isObj(profile) || !sameKeys(profile, PROFILE_KEYS)) return null; // rejects name, phone, any extra key
   for (const [k, values] of Object.entries(ENUMS)) if (!(values as readonly unknown[]).includes(profile[k])) return null;
   if (!listOf(profile.painAreas, BODY_AREAS) || !listOf(profile.usualExercise, USUAL_EXERCISE)) return null;
-  if (!Array.isArray(allowed) || allowed.length === 0 || allowed.length > 7) return null;
+  if (!Array.isArray(allowed) || allowed.length === 0 || allowed.length > LIBRARY.length) return null;
   const exercises = [];
   for (const a of allowed) {
     if (!isObj(a) || !Object.keys(a).every((k) => ALLOWED_KEYS.includes(k))) return null;

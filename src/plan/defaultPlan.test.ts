@@ -54,6 +54,27 @@ describe('fits sessionMinutes ±1 min (as far as allowed exercises reach)', () =
   });
 });
 
+describe('at most 6 exercises; the newer ones are dropped first', () => {
+  const NEWER = ['side_bend', 'wall_push_up'];
+  const ORIGINAL = LIBRARY.filter((e) => !NEWER.includes(e.id));
+  test.each([1, 2, 3] as Level[])('level %i: whole library gives the same plan as the original seven', (level) => {
+    for (const m of [5, 10, 15] as SessionMinutes[]) {
+      const items = defaultPlan(safety({ level }), m, 'en').items;
+      expect(items.length).toBeLessThanOrEqual(8);
+      expect(items).toEqual(defaultPlan(safety({ level, allowed: ORIGINAL }), m, 'en').items);
+    }
+  });
+  test('15 min, level 1: all six original exercises, sit_to_stand included', () => {
+    const ids = defaultPlan(safety({ level: 1 }), 15, 'en').items.map((i) => i.exerciseId);
+    expect(ids.slice(1, -1)).toEqual(['arm_raise', 'side_raise', 'bicep_curl', 'seated_march', 'knee_extension', 'sit_to_stand']);
+  });
+  test('the newer exercises appear when there is room', () => {
+    const allowed = ['breathing', 'side_bend', 'wall_push_up'].map((id) => getExercise(id)!);
+    expect(defaultPlan(safety({ allowed }), 10, 'en').items.map((i) => i.exerciseId))
+      .toEqual(['breathing', 'side_bend', 'wall_push_up', 'breathing']);
+  });
+});
+
 describe('only allowed exercises (safety)', () => {
   const NO = { heartCondition: false, chestPain: false, dizziness: false, recentSurgery: false };
   const prof = (o: Partial<Profile>): Profile => ({

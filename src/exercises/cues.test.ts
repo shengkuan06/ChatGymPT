@@ -39,6 +39,20 @@ describe('priority', () => {
   test('no event and nothing wrong → no cue', () => expect(nextCue(initialCueState, input(0)).cue).toBeUndefined());
 });
 
+describe('new standing exercises', () => {
+  const BEND = getExercise('side_bend')!;
+  const WALL = getExercise('wall_push_up')!;
+  const shallow = { peak: 12, durationMs: 2000 };
+  test('own range cues, and no sit_up while leaning', () => {
+    expect(nextCue(initialCueState, input(0, { def: BEND, leanDeg: 30, event: shallow })).cue).toBe('range_side_bend');
+    expect(nextCue(initialCueState, input(0, { def: WALL, leanDeg: 30, event: { peak: 60, durationMs: 2000 } })).cue).toBe('range_wall_push_up');
+  });
+  test('visibility hint: legs for side_bend, arms for wall_push_up', () => {
+    expect(nextCue(initialCueState, input(0, { def: BEND, notVisibleMs: 2000 })).cue).toBe('cant_see_legs');
+    expect(nextCue(initialCueState, input(0, { def: WALL, notVisibleMs: 2000 })).cue).toBe('cant_see_arms');
+  });
+});
+
 describe('praise every 3rd good rep, cycling praise_1..3', () => {
   test('good reps 3, 6, 9 → praise_1, praise_2, praise_3', () => {
     const inputs = Array.from({ length: 9 }, (_, i) => input(i * 6000, { event: good }));

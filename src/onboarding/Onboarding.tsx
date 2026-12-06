@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../ui/Icons';
 import { t } from '../i18n';
 import { speakKey, stopSpeech } from '../session/voice';
@@ -27,7 +27,15 @@ const NAME_MAX = 30;
 const YES_NO = ['yes', 'no'] as const;
 const yesNo = (b?: boolean) => (b === undefined ? undefined : b ? 'yes' : 'no');
 
-export default function Onboarding({ onFinish }: { onFinish: (profile: Profile, routine: Routine) => void }) {
+interface Props {
+  onFinish: (profile: Profile, routine: Routine) => void;
+  onStarted?: () => void;   // the first answer or Next
+  focusHeading?: boolean;   // opened from another page: move focus here
+}
+
+export default function Onboarding({ onFinish, onStarted, focusHeading }: Props) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (focusHeading) heading.current?.focus(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [draft, setDraft] = useState<Draft>({ language: 'en', painAreas: [], usualExercise: [] });
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
@@ -44,6 +52,7 @@ export default function Onboarding({ onFinish }: { onFinish: (profile: Profile, 
   }, [id, lang]);
 
   function next(patch: Draft = {}) {
+    onStarted?.();
     const d = { ...draft, ...patch };
     if (d.activityLevel === 'none') Object.assign(d, { usualExercise: [], usualDuration: 'none' });
     if (d.screening && !anyScreening(d.screening)) d.doctorCleared = false;
@@ -62,7 +71,7 @@ export default function Onboarding({ onFinish }: { onFinish: (profile: Profile, 
         </ol>
       </nav>
 
-      <h1>{id === 'welcome' ? t('ob.welcome.title', lang) : t(QUESTION_KEY[id], lang)}</h1>
+      <h1 ref={heading} tabIndex={-1}>{id === 'welcome' ? t('ob.welcome.title', lang) : t(QUESTION_KEY[id], lang)}</h1>
 
       {id === 'welcome' && (
         <>

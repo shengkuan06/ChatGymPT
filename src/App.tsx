@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { shouldShowLanding, withSetup } from './landing/route';
 import Onboarding from './onboarding/Onboarding';
 import Home from './onboarding/Home';
 import SessionScreen from './session/SessionScreen';
@@ -8,11 +10,44 @@ import { scheduleReminders } from './onboarding/reminders';
 import type { Profile } from './types';
 import { loadState, saveState, type StoredState } from './onboarding/store';
 
+interface LandingProps { onStart: () => void; onUnavailable: () => void }
+
+/** Stands in when the landing chunk cannot be loaded (offline, or replaced by a new deploy). */
+function LandingUnavailable({ onUnavailable }: LandingProps) {
+  useEffect(() => onUnavailable(), [onUnavailable]);
+  return null;
+}
+
+// Lazy: the Android app and set-up users never download the landing page.
+const Landing = lazy<ComponentType<LandingProps>>(() => import('./landing/Landing').catch((err) => {
+  console.error('landing page failed to load, showing setup instead', err);
+  return { default: LandingUnavailable };
+}));
+
 export default function App() {
   const [state, setState] = useState<StoredState>(loadState);
   const [saveFailed, setSaveFailed] = useState(false);
   const [remindersOff, setRemindersOff] = useState(false);
   const [view, setView] = useState<'home' | 'session' | 'settings'>('home');
+
+  const [search, setSearch] = useState(() => window.location.search);
+  const [started, setStarted] = useState(false);            // setup answers entered: Back must not throw them away
+  const [fromLanding, setFromLanding] = useState(false);
+  const [landingFailed, setLandingFailed] = useState(false);
+  const onLandingUnavailable = useCallback(() => setLandingFailed(true), []);
+
+  // Back / forward between the landing page and onboarding (?setup).
+  useEffect(() => {
+    const sync = () => setSearch(window.location.search);
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, []);
+
+  function go(method: 'pushState' | 'replaceState', url: string) {
+    window.history[method](null, '', url);
+    setSearch(window.location.search);
+    window.scrollTo(0, 0);
+  }
 
   function applyReminders(p: Profile) {
     void scheduleReminders(p).then((r) => setRemindersOff(r === 'denied'));
@@ -34,8 +69,20 @@ export default function App() {
   }
 
   const { profile, routine } = state;
+  if (!started && !landingFailed && shouldShowLanding({ hasProfile: !!profile, isNative: Capacitor.isNativePlatform(), search })) {
+    const startSetup = () => {
+      setFromLanding(true);
+      go('pushState', withSetup(window.location.pathname, window.location.search, true));
+    };
+    return <Suspense fallback={null}><Landing onStart={startSetup} onUnavailable={onLandingUnavailable} /></Suspense>;
+  }
   if (!profile || !routine) {
-    return <Onboarding onFinish={(p, r) => save({ ...state, profile: p, routine: r })} />;
+    return (
+      <Onboarding focusHeading={fromLanding} onStarted={() => setStarted(true)} onFinish={(p, r) => {
+        save({ ...state, profile: p, routine: r });
+        go('replaceState', withSetup('/', window.location.search, false));
+      }} />
+    );
   }
   if (view === 'session') {
     return (

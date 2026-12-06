@@ -33,7 +33,8 @@ export function createTracker(def: ExerciseDef): Tracker {
   return {
     push(pose, tMs) {
       startMs ??= tMs;
-      if (!pose || !visible(pose, def.requiredLandmarks)) {
+      if (!pose || !visible(pose, def.requiredLandmarks)
+        || (def.anySideLandmarks && !def.anySideLandmarks.some((group) => visible(pose, group)))) {
         hiddenSince ??= tMs;
         return { status: 'not_visible', reps: reps(), metric: null, notVisibleMs: tMs - hiddenSince };
       }
