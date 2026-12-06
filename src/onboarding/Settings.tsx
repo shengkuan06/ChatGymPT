@@ -36,7 +36,7 @@ export default function Settings({ profile, onSave, onBack }: { profile: Profile
     { id: 'profile', icon: 'person', label: t('settings.profile', lang), value: `${profile.name} · ${mobilityLabel(profile.mobility, lang)}` },
     { id: 'schedule', icon: 'calendar', label: t('settings.schedule', lang), value: scheduleSummary(profile.schedule, lang) },
     { id: 'minutes', icon: 'timer', label: t('settings.minutes', lang), value: t('ob.minutes.option', lang, { m: profile.sessionMinutes }) },
-    { id: 'equipment', icon: 'dumbbell', label: t('ob.equipment.q', lang),
+    { id: 'equipment', icon: 'dumbbell', label: t('settings.equipment', lang),
       value: (equipment.length ? equipment : ['none']).map((e) => t(`ob.equipment.${e}`, lang)).join(', ') },
     { id: 'contact', icon: 'contact', label: t('ob.contact.q', lang), value: profile.emergencyContact.name },
     { id: 'telegram', icon: 'send', label: 'Telegram', value: t(linked ? 'settings.connected' : 'settings.not_connected', lang) },

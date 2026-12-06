@@ -5,10 +5,12 @@ import SessionScreen from './session/SessionScreen';
 import Settings from './onboarding/Settings';
 import Streak from './onboarding/Streak';
 import AvatarDemo from './avatar3d/AvatarDemo';
-import LibraryPreview from './library/LibraryPreview';
+import LibraryScreen from './library/LibraryScreen';
+import { t } from './i18n';
+import { Icon } from './ui/Icons';
 import { upsertLog } from './session/runner';
 import { scheduleReminders } from './onboarding/reminders';
-import type { Profile } from './types';
+import type { Lang, Profile } from './types';
 import { loadState, saveState, type StoredState } from './onboarding/store';
 
 export default function App() {
@@ -17,13 +19,9 @@ export default function App() {
   if (typeof window !== 'undefined' && window.location.hash.startsWith('#avatar-demo')) {
     return <AvatarDemo />;
   }
-  // UI preview route: #ui-preview[/home|/library|/<exercise id>] (exercise library + level-up mock-ups).
-  if (typeof window !== 'undefined' && window.location.hash.startsWith('#ui-preview')) {
-    return <LibraryPreview />;
-  }
   const [saveFailed, setSaveFailed] = useState(false);
   const [remindersOff, setRemindersOff] = useState(false);
-  const [view, setView] = useState<'home' | 'session' | 'settings' | 'streak'>('home');
+  const [view, setView] = useState<View>('home');
 
   function applyReminders(p: Profile) {
     void scheduleReminders(p).then((r) => setRemindersOff(r === 'denied'));
@@ -57,11 +55,40 @@ export default function App() {
   if (view === 'streak') {
     return <Streak sessions={state.sessions} lang={profile.language} onBack={() => setView('home')} />;
   }
-  if (view === 'settings') {
-    return <Settings profile={profile} onBack={() => setView('home')} onSave={(p, r) => save({ ...state, profile: p, routine: r ?? routine })} />;
-  }
   return (
-    <Home state={{ ...state, profile, routine }} saveFailed={saveFailed} remindersOff={remindersOff}
-      onStart={() => setView('session')} onSettings={() => setView('settings')} onStreak={() => setView('streak')} />
+    <>
+      <div className="tab-island-page">
+        {view === 'settings' ? (
+          <Settings profile={profile} onBack={() => setView('home')} onSave={(p, r) => save({ ...state, profile: p, routine: r ?? routine })} />
+        ) : view === 'library' ? (
+          <LibraryScreen profile={profile} />
+        ) : (
+          <Home state={{ ...state, profile, routine }} saveFailed={saveFailed} remindersOff={remindersOff}
+            onStart={() => setView('session')} onStreak={() => setView('streak')} />
+        )}
+      </div>
+      <TabBar active={view} lang={profile.language} onPick={setView} />
+    </>
+  );
+}
+
+type View = 'home' | 'session' | 'settings' | 'streak' | 'library';
+const TABS = [
+  { id: 'home', key: 'tab.home', icon: 'home' },
+  { id: 'library', key: 'library.title', icon: 'figure' },
+  { id: 'settings', key: 'settings.title', icon: 'gear' },
+] as const;
+
+/** Plan Phase 2: floating bottom "island" with Home · Exercises · Settings; not shown in a session or the streak. */
+function TabBar({ active, lang, onPick }: { active: View; lang: Lang; onPick: (v: View) => void }) {
+  return (
+    <nav className="tab-island" aria-label={t('tab.nav', lang)}>
+      {TABS.map((tab) => (
+        <button key={tab.id} className="tab-island-btn" aria-current={active === tab.id ? 'page' : undefined}
+          onClick={() => { onPick(tab.id); window.scrollTo(0, 0); }}>
+          <Icon name={tab.icon} size={24} /><span>{t(tab.key, lang)}</span>
+        </button>
+      ))}
+    </nav>
   );
 }
