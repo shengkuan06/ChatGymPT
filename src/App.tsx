@@ -5,10 +5,11 @@ import Onboarding from './onboarding/Onboarding';
 import Home from './onboarding/Home';
 import SessionScreen from './session/SessionScreen';
 import Settings from './onboarding/Settings';
+import Streak from './onboarding/Streak';
 import { upsertLog } from './session/runner';
 import { scheduleReminders } from './onboarding/reminders';
 import type { Profile } from './types';
-import { loadState, saveState, type StoredState } from './onboarding/store';
+import type { StoredState } from './onboarding/store';
 
 interface LandingProps { onStart: () => void; onUnavailable: () => void }
 
@@ -24,11 +25,15 @@ const Landing = lazy<ComponentType<LandingProps>>(() => import('./landing/Landin
   return { default: LandingUnavailable };
 }));
 
-export default function App() {
-  const [state, setState] = useState<StoredState>(loadState);
+export interface PinControl { set: boolean; change: (pin: string | null) => Promise<void> }
+
+/** One person's app. AccountsRoot owns storage (eec.v2) and passes this person's state in (D3). */
+export default function App({ initial, persist, onSwitch, onCancelSetup, pin }:
+  { initial: StoredState; persist: (s: StoredState) => void; onSwitch: () => void; onCancelSetup?: () => void; pin: PinControl }) {
+  const [state, setState] = useState<StoredState>(initial);
   const [saveFailed, setSaveFailed] = useState(false);
   const [remindersOff, setRemindersOff] = useState(false);
-  const [view, setView] = useState<'home' | 'session' | 'settings'>('home');
+  const [view, setView] = useState<'home' | 'session' | 'settings' | 'streak'>('home');
 
   const [search, setSearch] = useState(() => window.location.search);
   const [started, setStarted] = useState(false);            // setup answers entered: Back must not throw them away
@@ -60,7 +65,7 @@ export default function App() {
     if (next.profile && next.profile !== state.profile) applyReminders(next.profile);
     setState(next);
     try {
-      saveState(next);
+      persist(next);
       setSaveFailed(false);
     } catch (err) {
       console.error('saveState failed', err);
@@ -69,7 +74,9 @@ export default function App() {
   }
 
   const { profile, routine } = state;
-  if (!started && !landingFailed && shouldShowLanding({ hasProfile: !!profile, isNative: Capacitor.isNativePlatform(), search })) {
+  // Only the first person on this device sees the landing page; "Add person" (onCancelSetup set) goes straight to setup.
+  const firstVisit = !profile && !onCancelSetup;
+  if (firstVisit && !started && !landingFailed && shouldShowLanding({ hasProfile: false, isNative: Capacitor.isNativePlatform(), search })) {
     const startSetup = () => {
       setFromLanding(true);
       go('pushState', withSetup(window.location.pathname, window.location.search, true));
@@ -78,7 +85,7 @@ export default function App() {
   }
   if (!profile || !routine) {
     return (
-      <Onboarding focusHeading={fromLanding} onStarted={() => setStarted(true)} onFinish={(p, r) => {
+      <Onboarding onCancel={onCancelSetup} focusHeading={fromLanding} onStarted={() => setStarted(true)} onFinish={(p, r) => {
         save({ ...state, profile: p, routine: r });
         go('replaceState', withSetup('/', window.location.search, false));
       }} />
@@ -90,11 +97,14 @@ export default function App() {
         onSave={(log) => save({ ...state, sessions: upsertLog(state.sessions, log) })} />
     );
   }
+  if (view === 'streak') {
+    return <Streak sessions={state.sessions} lang={profile.language} onBack={() => setView('home')} />;
+  }
   if (view === 'settings') {
-    return <Settings profile={profile} onBack={() => setView('home')} onSave={(p) => save({ ...state, profile: p })} />;
+    return <Settings profile={profile} pin={pin} onBack={() => setView('home')} onSave={(p, r) => save({ ...state, profile: p, routine: r ?? routine })} />;
   }
   return (
     <Home state={{ ...state, profile, routine }} saveFailed={saveFailed} remindersOff={remindersOff}
-      onStart={() => setView('session')} onSettings={() => setView('settings')} />
+      onStart={() => setView('session')} onSettings={() => setView('settings')} onStreak={() => setView('streak')} onSwitch={onSwitch} />
   );
 }

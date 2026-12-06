@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { buildProfile, doneToday, fillName, localDate, planExercises, planMinutes, telegramLink, withLink } from './profile';
+import { buildProfile, doneToday, fillName, localDate, planExercises, planMinutes, telegramLink, withLink, scheduleSummary } from './profile';
 import type { SessionLog } from '../types';
 import type { Draft } from './flow';
 
@@ -54,7 +54,7 @@ test('plan summary counts exercises without breathing, minutes from estimateSeco
   const r = { items: [{ exerciseId: 'breathing', reps: 1 }, { exerciseId: 'arm_raise', reps: 8 }, { exerciseId: 'breathing', reps: 1 }],
     message: '', source: 'default' as const, createdAt: '' };
   expect(planExercises(r)).toBe(1);
-  expect(planMinutes(r)).toBe(3); // 60 + (8×4 + 20) + 60 = 172 s
+  expect(planMinutes(r)).toBe(5); // 60 + 8×4 + 60 + 2×60 rest = 272 s
 });
 
 test('withLink returns a new profile with chatId and linkSig set, original untouched', () => {
@@ -73,4 +73,16 @@ test('telegramLink needs both chatId and a non-empty sig', () => {
   expect(telegramLink(withContact({ telegramChatId: 5, telegramLinkSig: '' }))).toBeUndefined();
   expect(telegramLink(withContact({ telegramLinkSig: 'x' }))).toBeUndefined();
   expect(telegramLink(withContact({ telegramChatId: 5, telegramLinkSig: 'x' }))).toEqual({ chatId: 5, sig: 'x' });
+});
+
+describe('scheduleSummary (R2-4 settings row)', () => {
+  test('lists chosen days Mon-first with the time', () => {
+    expect(scheduleSummary({ time: '08:30', days: [5, 1, 3] }, 'en')).toBe('Mon Wed Fri · 08:30');
+  });
+  test('all 7 days reads as every day', () => {
+    expect(scheduleSummary({ time: '18:00', days: [0, 1, 2, 3, 4, 5, 6] }, 'ms')).toBe('Setiap hari · 18:00');
+  });
+  test('Sunday sorts last and uses the language day names', () => {
+    expect(scheduleSummary({ time: '07:00', days: [0, 1] }, 'zh')).toBe('一 日 · 07:00');
+  });
 });

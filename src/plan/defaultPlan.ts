@@ -5,10 +5,25 @@ import { estimateSeconds } from './duration';
 
 // CONTRACT §4.2 / SPEC §7.3: breathing → upper → lower → breathing, level reps, trimmed to sessionMinutes + 1 min
 // and to at most 6 exercises; side_bend / wall_push_up are dropped before any other.
-// shortcut: v1 is English only, so every language uses the en template; add ms/zh/ta here for F13.
-const TEMPLATES: Record<'normal' | 'gentle', string> = {
+type Tone = 'normal' | 'gentle';
+const EN: Record<Tone, string> = {
   normal: "Hello {name}! Here is today's gentle exercise. Go slowly and stop if anything hurts.",
   gentle: "Hello {name}! We've kept today very gentle.",
+};
+const TEMPLATES: Record<Lang, Record<Tone, string>> = {
+  en: EN,
+  ms: {
+    normal: 'Helo {name}! Ini senaman ringan anda hari ini. Buat perlahan-lahan dan berhenti jika ada yang sakit.',
+    gentle: 'Helo {name}! Senaman hari ini kami jadikan sangat ringan.',
+  },
+  zh: {
+    normal: '{name}，您好！这是您今天的轻松运动。慢慢做，如果哪里痛就停下来。',
+    gentle: '{name}，您好！今天的运动我们安排得特别轻松。',
+  },
+  ta: {
+    normal: 'வணக்கம் {name}! இதோ இன்றைய மென்மையான உடற்பயிற்சி. மெதுவாகச் செய்யுங்கள், வலித்தால் நிறுத்துங்கள்.',
+    gentle: 'வணக்கம் {name}! இன்றைய பயிற்சியை மிக மென்மையாக வைத்துள்ளோம்.',
+  },
 };
 
 const BREATH: RoutineItem = { exerciseId: 'breathing', reps: 1 };
@@ -36,7 +51,7 @@ function raiseReps(items: RoutineItem[], limit: number): RoutineItem[] {
   return out;
 }
 
-export function defaultPlan(safety: SafetyResult, sessionMinutes: SessionMinutes, _lang: Lang): Routine {
+export function defaultPlan(safety: SafetyResult, sessionMinutes: SessionMinutes, lang: Lang): Routine {
   let upper = safety.allowed.filter((e) => e.body === 'upper');
   let lower = safety.allowed.filter((e) => e.body === 'lower');
   const limit = sessionMinutes * 60 + TOLERANCE_SECONDS;
@@ -49,7 +64,7 @@ export function defaultPlan(safety: SafetyResult, sessionMinutes: SessionMinutes
   }
   return {
     items: raiseReps(build(upper, lower, safety.level), limit),
-    message: TEMPLATES[safety.gentle ? 'gentle' : 'normal'],
+    message: TEMPLATES[lang][safety.gentle ? 'gentle' : 'normal'],
     source: 'default',
     createdAt: new Date().toISOString(),
   };

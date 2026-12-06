@@ -35,8 +35,37 @@ describe('fixed templates, every type (SPEC §9.2 + CONTRACT §8.3 test)', () =>
     expect((f.mock.calls[0] as [string])[0]).toBe(`https://api.telegram.org/bot${BOT}/sendMessage`);
     expect(sent).toEqual({ chat_id: 777, text });
   });
-  test.each(['ms', 'zh', 'ta'])('lang %s uses the en template in v1', (lang) => {
-    expect(renderTemplate('help', lang as 'en', 'Ah Ma')).toBe(renderTemplate('help', 'en', 'Ah Ma'));
+  test.each(['ms', 'zh'] as const)('lang %s has its own template for every type, with all placeholders filled', (lang) => {
+    for (const type of ['session_done', 'help', 'fall_possible', 'fall_ok', 'fall_no_response', 'test'] as const) {
+      const out = renderTemplate(type, lang, 'Ah Ma', { exercises: 4, minutes: 12 });
+      expect(out).not.toBe(renderTemplate(type, 'en', 'Ah Ma', { exercises: 4, minutes: 12 }));
+      expect(out).toContain('Ah Ma');
+      expect(out).not.toMatch(/[{}]/);
+      if (type === 'session_done') { expect(out).toContain('4'); expect(out).toContain('12'); }
+    }
+  });
+  // Quoted labels must match ui's ms.json / zh.json button text.
+  test.each([
+    ['ms', 'help', "'Saya perlukan bantuan'"], ['ms', 'fall_ok', "'Saya OK'"],
+    ['zh', 'help', '“我需要帮助”'], ['zh', 'fall_ok', '“我没事”'],
+  ] as const)('%s %s quotes the button label %s', (lang, type, label) => {
+    expect(renderTemplate(type, lang, 'Ah Ma')).toContain(label);
+  });
+  test('zh uses the name, never 他们', () => {
+    const out = renderTemplate('help', 'zh', 'Ah Ma');
+    expect(out).toBe('🆘 Ah Ma 在运动时按了“我需要帮助”。请马上打电话给Ah Ma。');
+    expect(out).not.toContain('他们');
+  });
+  test('ms session_done exact text', () => {
+    expect(renderTemplate('session_done', 'ms', 'Ah Ma', { exercises: 4, minutes: 12 }))
+      .toBe('✅ Ah Ma telah selesai bersenam hari ini: 4 senaman, 12 minit. Berikan kata-kata semangat kepada beliau!');
+  });
+  test('ta has its own text; quoted button label matches the app', async () => {
+    const { t } = await import('../src/i18n');
+    const out = renderTemplate('help', 'ta', 'Ah Ma');
+    expect(out).not.toBe(renderTemplate('help', 'en', 'Ah Ma'));
+    expect(out).toContain(`'${t('session.help', 'ta')}'`);
+    expect(renderTemplate('fall_ok', 'ta', 'Ah Ma')).toContain(`'${t('fall.ok', 'ta')}'`);
   });
 });
 

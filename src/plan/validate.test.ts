@@ -11,6 +11,13 @@ const v = (ai: unknown, allowed = ALL, m: 5 | 10 | 15 = 10) => validatePlan(ai, 
 const withRoutine = (routine: unknown[]) => ({ ...ok, routine });
 
 describe('accepts a good plan', () => {
+  // QA R2-3 L1: Gemini writes the message in the profile language; ms/zh must pass unchanged.
+  test.each([
+    ['ms', 'Helo {name}! Senaman ringan hari ini.'],
+    ['zh', '{name}，您好！今天做些轻松的运动吧。'],
+  ])('%s message is accepted as-is', (_lang, message) => {
+    expect(v({ ...ok, message })?.message).toBe(message);
+  });
   test('returns a Routine with source ai, items mapped, ISO createdAt', () => {
     const r = v(ok)!;
     expect(r.source).toBe('ai');

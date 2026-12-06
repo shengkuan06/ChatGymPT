@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import en from './en.json';
-import { t } from './index';
+import ms from './ms.json';
+import zh from './zh.json';
+import ta from './ta.json';
+import { LANGS, t } from './index';
+import type { Lang } from '../types';
 
 // Mock of CONTRACT §6.3 CueId until logic's cues.ts lands (T-12).
 const CUE_IDS = [
@@ -45,7 +49,12 @@ describe('t()', () => {
   });
 
   test('missing language falls back to en', () => {
-    expect(t('cue.sit_up', 'ms')).toBe(t('cue.sit_up', 'en'));
+    expect(t('cue.sit_up', 'xx' as Lang)).toBe(t('cue.sit_up', 'en'));
+  });
+
+  test('every language in types.ts has a dictionary (D1)', () => {
+    expect([...LANGS].sort()).toEqual(['en', 'ms', 'ta', 'zh']);
+    expect(t('session.well_done', 'ta')).not.toBe(t('session.well_done', 'en'));
   });
 
   test('unknown key returns the key and logs an error', () => {
@@ -53,4 +62,35 @@ describe('t()', () => {
     expect(t('nope.missing')).toBe('nope.missing');
     expect(err).toHaveBeenCalled();
   });
+});
+
+describe.each([['ms', ms], ['zh', zh], ['ta', ta]] as const)('%s.json (R2-3, D1)', (_name, dict) => {
+  const d = dict as Record<string, string>;
+  // The web landing page is English only (Landing.tsx calls t() without a language), so landing.* lives in en.json alone.
+  const appKeys = Object.keys(en).filter((k) => !k.startsWith('landing.'));
+  test('has exactly the keys of en.json (except the English-only landing.*)', () => {
+    expect(Object.keys(d).sort()).toEqual(appKeys.sort());
+  });
+  test('every value is non-empty and keeps the same {placeholders} as en', () => {
+    const vars = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
+    for (const [k, v] of Object.entries(en as Record<string, string>).filter(([k]) => !k.startsWith('landing.'))) {
+      expect(d[k], k).toBeTruthy();
+      expect(vars(d[k]), k).toEqual(vars(v));
+    }
+  });
+});
+
+test('button labels quoted by the Telegram texts match exactly (logic R2-1)', () => {
+  expect([t('session.help', 'ms'), t('fall.ok', 'ms')]).toEqual(['Saya perlukan bantuan', 'Saya OK']);
+  expect([t('session.help', 'zh'), t('fall.ok', 'zh')]).toEqual(['我需要帮助', '我没事']);
+});
+
+test('every library exercise has a translated name; en matches library.ts', async () => {
+  const { LIBRARY } = await import('../exercises/library');
+  for (const def of LIBRARY) {
+    expect(t(`exercise.${def.id}`, 'en')).toBe(def.name);
+    expect(t(`exercise.${def.id}`, 'ms')).not.toBe(def.name);
+    expect(t(`exercise.${def.id}`, 'zh')).not.toBe(def.name);
+    expect(t(`exercise.${def.id}`, 'ta')).not.toBe(def.name);
+  }
 });

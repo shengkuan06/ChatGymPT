@@ -1,0 +1,2461 @@
+{
+ "360x800": [
+  {
+   "name": "ob-00-Welcome_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Welcome!",
+   "buttons": [
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-01-Which_language_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Which language?",
+   "buttons": [
+    "Back",
+    "English",
+    "Bahasa Melayu",
+    "中文"
+   ]
+  },
+  {
+   "name": "ob-02-What_should_we_call_you_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [
+    "What should we call you?"
+   ],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "What should we call you?",
+   "buttons": [
+    "Back",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-03-How_old_are_you_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "How old are you?",
+   "buttons": [
+    "Back",
+    "60 to 69",
+    "70 to 79",
+    "80 or older"
+   ]
+  },
+  {
+   "name": "ob-04-Can_you_stand_up_without_help_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Can you stand up without help?",
+   "buttons": [
+    "Back",
+    "Yes",
+    "With a walking aid",
+    "Seated only"
+   ]
+  },
+  {
+   "name": "ob-05-Where_do_you_feel_pain_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [
+    "Hip <> Next"
+   ],
+   "h1": "Where do you feel pain?",
+   "buttons": [
+    "Back",
+    "No pain",
+    "Neck",
+    "Shoulder",
+    "Back",
+    "Hip",
+    "Knee",
+    "Ankle",
+    "Wrist",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-06-How_many_days_a_week_do_you_ex",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "How many days a week do you exercise now?",
+   "buttons": [
+    "Back",
+    "0 days",
+    "1 to 2 days",
+    "3 or more days"
+   ]
+  },
+  {
+   "name": "ob-07-Have_you_fallen_in_the_past_12",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Have you fallen in the past 12 months?",
+   "buttons": [
+    "Back",
+    "Yes",
+    "No"
+   ]
+  },
+  {
+   "name": "ob-08-A_few_health_questions",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [
+    "No <> Next"
+   ],
+   "h1": "A few health questions",
+   "buttons": [
+    "Back",
+    "Yes",
+    "No",
+    "Yes",
+    "No",
+    "Yes",
+    "No",
+    "Yes",
+    "No",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-09-When_do_you_want_to_exercise_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "When do you want to exercise?",
+   "buttons": [
+    "Back",
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat",
+    "Sun",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-10-How_long_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "How long?",
+   "buttons": [
+    "Back",
+    "5 minutes (suggested)",
+    "10 minutes",
+    "15 minutes"
+   ]
+  },
+  {
+   "name": "ob-11-Emergency_contact",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Emergency contact",
+   "buttons": [
+    "Back",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-12-Connect_family_Telegram",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Connect family Telegram",
+   "buttons": [
+    "Back",
+    "Skip for now"
+   ]
+  },
+  {
+   "name": "ob-13-The_camera_checks_your_movemen",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "The camera checks your movement. Nothing is recorded or sent",
+   "buttons": [
+    "Back",
+    "I agree"
+   ]
+  },
+  {
+   "name": "ob-14-Place_the_tablet_about_2_metre",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Place the tablet about 2 metres away at chest height, with l",
+   "buttons": [
+    "Back",
+    "Start camera",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-16-Your_plan_is_ready",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [
+    "Ah Ma's plan: 5 exercises, 11 minutes <> Go to home",
+    "Deep breathing (warm-up / cool-down): 1  <> Go to home"
+   ],
+   "h1": "Your plan is ready",
+   "buttons": [
+    "Back",
+    "Go to home"
+   ]
+  },
+  {
+   "name": "home",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [
+    "Settings"
+   ],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Hello, Ah Ma!",
+   "buttons": [
+    "Settings",
+    "Start",
+    "This week"
+   ]
+  },
+  {
+   "name": "streak",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "This week",
+   "buttons": [
+    "Back"
+   ]
+  },
+  {
+   "name": "settings",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [
+    "Back"
+   ],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Settings",
+   "buttons": [
+    "Back",
+    "Profile Ah Ma · With a walking aid",
+    "Schedule and reminders Mon Wed Fri · 09:",
+    "Session length 10 minutes",
+    "Emergency contact Mei Ling",
+    "Telegram Not connected",
+    "Camera check",
+    "Language English"
+   ]
+  },
+  {
+   "name": "session-live",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 126x48"
+   ],
+   "clipped": [],
+   "offscreen": [
+    "… fps",
+    "⬇ Download landmarks (dev)"
+   ],
+   "overlaps": [
+    "Exercise 1 of 2 <> Simulate fall (dev)"
+   ],
+   "h1": "Overhead arm raise",
+   "buttons": [
+    "I'm ready",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "fall-check",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Are you okay?",
+   "buttons": [
+    "I'm OK"
+   ]
+  },
+  {
+   "name": "session-2-session-screen",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 281x48"
+   ],
+   "clipped": [
+    "0 of 8"
+   ],
+   "offscreen": [],
+   "overlaps": [
+    "Overhead arm raise <> Simulate fall (dev)",
+    "+1 I did it <> ⬇ Download landmarks (dev)"
+   ],
+   "h1": "Overhead arm raise",
+   "buttons": [
+    "+1 I did it",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "session-3-session-screen",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 126x48"
+   ],
+   "clipped": [],
+   "offscreen": [
+    "14 fps",
+    "⬇ Download landmarks (dev)"
+   ],
+   "overlaps": [
+    "⬇ Download landmarks (dev) <> Stop / I feel pain"
+   ],
+   "h1": "Rest a moment",
+   "buttons": [
+    "Skip rest",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "session-4-session-screen",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 126x48"
+   ],
+   "clipped": [],
+   "offscreen": [
+    "14 fps",
+    "⬇ Download landmarks (dev)"
+   ],
+   "overlaps": [
+    "Exercise 2 of 2 <> Simulate fall (dev)"
+   ],
+   "h1": "Seated marching",
+   "buttons": [
+    "I'm ready",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "app-error",
+   "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /\\+1|i did it/i }).first()\u001b[22m\n\u001b[2m    - locator resolved to <button class=\"btn-glow did-it\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    - waiting for element to be visi"
+  }
+ ],
+ "412x915": [
+  {
+   "name": "ob-00-Welcome_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Welcome!",
+   "buttons": [
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-01-Which_language_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Which language?",
+   "buttons": [
+    "Back",
+    "English",
+    "Bahasa Melayu",
+    "中文"
+   ]
+  },
+  {
+   "name": "ob-02-What_should_we_call_you_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [
+    "What should we call you?"
+   ],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "What should we call you?",
+   "buttons": [
+    "Back",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-03-How_old_are_you_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "How old are you?",
+   "buttons": [
+    "Back",
+    "60 to 69",
+    "70 to 79",
+    "80 or older"
+   ]
+  },
+  {
+   "name": "ob-04-Can_you_stand_up_without_help_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Can you stand up without help?",
+   "buttons": [
+    "Back",
+    "Yes",
+    "With a walking aid",
+    "Seated only"
+   ]
+  },
+  {
+   "name": "ob-05-Where_do_you_feel_pain_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [
+    "Knee <> Next"
+   ],
+   "h1": "Where do you feel pain?",
+   "buttons": [
+    "Back",
+    "No pain",
+    "Neck",
+    "Shoulder",
+    "Back",
+    "Hip",
+    "Knee",
+    "Ankle",
+    "Wrist",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-06-How_many_days_a_week_do_you_ex",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "How many days a week do you exercise now?",
+   "buttons": [
+    "Back",
+    "0 days",
+    "1 to 2 days",
+    "3 or more days"
+   ]
+  },
+  {
+   "name": "ob-07-Have_you_fallen_in_the_past_12",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Have you fallen in the past 12 months?",
+   "buttons": [
+    "Back",
+    "Yes",
+    "No"
+   ]
+  },
+  {
+   "name": "ob-08-A_few_health_questions",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [
+    "Yes <> Next",
+    "No <> Next"
+   ],
+   "h1": "A few health questions",
+   "buttons": [
+    "Back",
+    "Yes",
+    "No",
+    "Yes",
+    "No",
+    "Yes",
+    "No",
+    "Yes",
+    "No",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-09-When_do_you_want_to_exercise_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "When do you want to exercise?",
+   "buttons": [
+    "Back",
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat",
+    "Sun",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-10-How_long_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "How long?",
+   "buttons": [
+    "Back",
+    "5 minutes (suggested)",
+    "10 minutes",
+    "15 minutes"
+   ]
+  },
+  {
+   "name": "ob-11-Emergency_contact",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Emergency contact",
+   "buttons": [
+    "Back",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-12-Connect_family_Telegram",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Connect family Telegram",
+   "buttons": [
+    "Back",
+    "Skip for now"
+   ]
+  },
+  {
+   "name": "ob-13-The_camera_checks_your_movemen",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "The camera checks your movement. Nothing is recorded or sent",
+   "buttons": [
+    "Back",
+    "I agree"
+   ]
+  },
+  {
+   "name": "ob-14-Place_the_tablet_about_2_metre",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Place the tablet about 2 metres away at chest height, with l",
+   "buttons": [
+    "Back",
+    "Start camera",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-16-Your_plan_is_ready",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [
+    "Overhead arm raise: 10 times <> Go to home",
+    "Side arm raise: 10 times <> Go to home"
+   ],
+   "h1": "Your plan is ready",
+   "buttons": [
+    "Back",
+    "Go to home"
+   ]
+  },
+  {
+   "name": "home",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [
+    "Settings"
+   ],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Hello, Ah Ma!",
+   "buttons": [
+    "Settings",
+    "Start",
+    "This week"
+   ]
+  },
+  {
+   "name": "streak",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "This week",
+   "buttons": [
+    "Back"
+   ]
+  },
+  {
+   "name": "settings",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [
+    "Back"
+   ],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Settings",
+   "buttons": [
+    "Back",
+    "Profile Ah Ma · With a walking aid",
+    "Schedule and reminders Mon Wed Fri · 09:",
+    "Session length 10 minutes",
+    "Emergency contact Mei Ling",
+    "Telegram Not connected",
+    "Camera check",
+    "Language English"
+   ]
+  },
+  {
+   "name": "session-live",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 126x48"
+   ],
+   "clipped": [],
+   "offscreen": [
+    "14 fps",
+    "⬇ Download landmarks (dev)"
+   ],
+   "overlaps": [
+    "Exercise 1 of 2 <> Simulate fall (dev)"
+   ],
+   "h1": "Overhead arm raise",
+   "buttons": [
+    "I'm ready",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "fall-check",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Are you okay?",
+   "buttons": [
+    "I'm OK"
+   ]
+  },
+  {
+   "name": "session-2-session-screen",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 281x48"
+   ],
+   "clipped": [
+    "0 of 8"
+   ],
+   "offscreen": [],
+   "overlaps": [
+    "Overhead arm raise <> Simulate fall (dev)",
+    "+1 I did it <> ⬇ Download landmarks (dev)"
+   ],
+   "h1": "Overhead arm raise",
+   "buttons": [
+    "+1 I did it",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "session-3-session-screen",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 126x48"
+   ],
+   "clipped": [],
+   "offscreen": [
+    "14 fps",
+    "⬇ Download landmarks (dev)"
+   ],
+   "overlaps": [],
+   "h1": "Rest a moment",
+   "buttons": [
+    "Skip rest",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "session-4-session-screen",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 126x48"
+   ],
+   "clipped": [],
+   "offscreen": [
+    "14 fps",
+    "⬇ Download landmarks (dev)"
+   ],
+   "overlaps": [
+    "Exercise 2 of 2 <> Simulate fall (dev)"
+   ],
+   "h1": "Seated marching",
+   "buttons": [
+    "I'm ready",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "complete",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Well done!",
+   "buttons": [
+    "Back to home"
+   ]
+  },
+  {
+   "name": "help",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Please call Mei Ling now",
+   "buttons": [
+    "Back to home"
+   ]
+  }
+ ],
+ "800x1280": [
+  {
+   "name": "ob-00-Welcome_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Welcome!",
+   "buttons": [
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-01-Which_language_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Which language?",
+   "buttons": [
+    "Back",
+    "English",
+    "Bahasa Melayu",
+    "中文"
+   ]
+  },
+  {
+   "name": "ob-02-What_should_we_call_you_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [
+    "What should we call you?"
+   ],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "What should we call you?",
+   "buttons": [
+    "Back",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-03-How_old_are_you_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "How old are you?",
+   "buttons": [
+    "Back",
+    "60 to 69",
+    "70 to 79",
+    "80 or older"
+   ]
+  },
+  {
+   "name": "ob-04-Can_you_stand_up_without_help_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Can you stand up without help?",
+   "buttons": [
+    "Back",
+    "Yes",
+    "With a walking aid",
+    "Seated only"
+   ]
+  },
+  {
+   "name": "ob-05-Where_do_you_feel_pain_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Where do you feel pain?",
+   "buttons": [
+    "Back",
+    "No pain",
+    "Neck",
+    "Shoulder",
+    "Back",
+    "Hip",
+    "Knee",
+    "Ankle",
+    "Wrist",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-06-How_many_days_a_week_do_you_ex",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "How many days a week do you exercise now?",
+   "buttons": [
+    "Back",
+    "0 days",
+    "1 to 2 days",
+    "3 or more days"
+   ]
+  },
+  {
+   "name": "ob-07-Have_you_fallen_in_the_past_12",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Have you fallen in the past 12 months?",
+   "buttons": [
+    "Back",
+    "Yes",
+    "No"
+   ]
+  },
+  {
+   "name": "ob-08-A_few_health_questions",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "A few health questions",
+   "buttons": [
+    "Back",
+    "Yes",
+    "No",
+    "Yes",
+    "No",
+    "Yes",
+    "No",
+    "Yes",
+    "No",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-09-When_do_you_want_to_exercise_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "When do you want to exercise?",
+   "buttons": [
+    "Back",
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat",
+    "Sun",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-10-How_long_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "How long?",
+   "buttons": [
+    "Back",
+    "5 minutes (suggested)",
+    "10 minutes",
+    "15 minutes"
+   ]
+  },
+  {
+   "name": "ob-11-Emergency_contact",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Emergency contact",
+   "buttons": [
+    "Back",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-12-Connect_family_Telegram",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Connect family Telegram",
+   "buttons": [
+    "Back",
+    "Skip for now"
+   ]
+  },
+  {
+   "name": "ob-13-The_camera_checks_your_movemen",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "The camera checks your movement. Nothing is recorded or sent",
+   "buttons": [
+    "Back",
+    "I agree"
+   ]
+  },
+  {
+   "name": "ob-14-Place_the_tablet_about_2_metre",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Place the tablet about 2 metres away at chest height, with l",
+   "buttons": [
+    "Back",
+    "Start camera",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-16-Your_plan_is_ready",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Your plan is ready",
+   "buttons": [
+    "Back",
+    "Go to home"
+   ]
+  },
+  {
+   "name": "home",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Hello, Ah Ma!",
+   "buttons": [
+    "Settings",
+    "Start",
+    "This week"
+   ]
+  },
+  {
+   "name": "streak",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "This week",
+   "buttons": [
+    "Back"
+   ]
+  },
+  {
+   "name": "settings",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Settings",
+   "buttons": [
+    "Back",
+    "Profile Ah Ma · With a walking aid",
+    "Schedule and reminders Mon Wed Fri · 09:",
+    "Session length 10 minutes",
+    "Emergency contact Mei Ling",
+    "Telegram Not connected",
+    "Camera check Check your whole body is in",
+    "Language English"
+   ]
+  },
+  {
+   "name": "session-live",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 281x48"
+   ],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Overhead arm raise",
+   "buttons": [
+    "I'm ready",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "fall-check",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Are you okay?",
+   "buttons": [
+    "I'm OK"
+   ]
+  },
+  {
+   "name": "session-2-session-screen",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 281x48"
+   ],
+   "clipped": [
+    "0 of 8"
+   ],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Overhead arm raise",
+   "buttons": [
+    "+1 I did it",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "session-3-session-screen",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 281x48"
+   ],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Rest a moment",
+   "buttons": [
+    "Skip rest",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "session-4-session-screen",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 281x48"
+   ],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Seated marching",
+   "buttons": [
+    "I'm ready",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "complete",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Well done!",
+   "buttons": [
+    "Back to home"
+   ]
+  },
+  {
+   "name": "help",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Please call Mei Ling now",
+   "buttons": [
+    "Back to home"
+   ]
+  }
+ ],
+ "1280x800": [
+  {
+   "name": "ob-00-Welcome_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Welcome!",
+   "buttons": [
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-01-Which_language_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Which language?",
+   "buttons": [
+    "Back",
+    "English",
+    "Bahasa Melayu",
+    "中文"
+   ]
+  },
+  {
+   "name": "ob-02-What_should_we_call_you_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [
+    "What should we call you?"
+   ],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "What should we call you?",
+   "buttons": [
+    "Back",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-03-How_old_are_you_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "How old are you?",
+   "buttons": [
+    "Back",
+    "60 to 69",
+    "70 to 79",
+    "80 or older"
+   ]
+  },
+  {
+   "name": "ob-04-Can_you_stand_up_without_help_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Can you stand up without help?",
+   "buttons": [
+    "Back",
+    "Yes",
+    "With a walking aid",
+    "Seated only"
+   ]
+  },
+  {
+   "name": "ob-05-Where_do_you_feel_pain_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Where do you feel pain?",
+   "buttons": [
+    "Back",
+    "No pain",
+    "Neck",
+    "Shoulder",
+    "Back",
+    "Hip",
+    "Knee",
+    "Ankle",
+    "Wrist",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-06-How_many_days_a_week_do_you_ex",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "How many days a week do you exercise now?",
+   "buttons": [
+    "Back",
+    "0 days",
+    "1 to 2 days",
+    "3 or more days"
+   ]
+  },
+  {
+   "name": "ob-07-Have_you_fallen_in_the_past_12",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Have you fallen in the past 12 months?",
+   "buttons": [
+    "Back",
+    "Yes",
+    "No"
+   ]
+  },
+  {
+   "name": "ob-08-A_few_health_questions",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [
+    "Yes <> Next",
+    "No <> Next"
+   ],
+   "h1": "A few health questions",
+   "buttons": [
+    "Back",
+    "Yes",
+    "No",
+    "Yes",
+    "No",
+    "Yes",
+    "No",
+    "Yes",
+    "No",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-09-When_do_you_want_to_exercise_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "When do you want to exercise?",
+   "buttons": [
+    "Back",
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat",
+    "Sun",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-10-How_long_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "How long?",
+   "buttons": [
+    "Back",
+    "5 minutes (suggested)",
+    "10 minutes",
+    "15 minutes"
+   ]
+  },
+  {
+   "name": "ob-11-Emergency_contact",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Emergency contact",
+   "buttons": [
+    "Back",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-12-Connect_family_Telegram",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Connect family Telegram",
+   "buttons": [
+    "Back",
+    "Skip for now"
+   ]
+  },
+  {
+   "name": "ob-13-The_camera_checks_your_movemen",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "The camera checks your movement. Nothing is recorded or sent",
+   "buttons": [
+    "Back",
+    "I agree"
+   ]
+  },
+  {
+   "name": "ob-14-Place_the_tablet_about_2_metre",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Place the tablet about 2 metres away at chest height, with l",
+   "buttons": [
+    "Back",
+    "Start camera",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-16-Your_plan_is_ready",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [
+    "Deep breathing (warm-up / cool-down): 1  <> Go to home"
+   ],
+   "h1": "Your plan is ready",
+   "buttons": [
+    "Back",
+    "Go to home"
+   ]
+  },
+  {
+   "name": "home",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Hello, Ah Ma!",
+   "buttons": [
+    "Settings",
+    "Start",
+    "This week"
+   ]
+  },
+  {
+   "name": "streak",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "This week",
+   "buttons": [
+    "Back"
+   ]
+  },
+  {
+   "name": "settings",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Settings",
+   "buttons": [
+    "Back",
+    "Profile Ah Ma · With a walking aid",
+    "Schedule and reminders Mon Wed Fri · 09:",
+    "Session length 10 minutes",
+    "Emergency contact Mei Ling",
+    "Telegram Not connected",
+    "Camera check Check your whole body is in",
+    "Language English"
+   ]
+  },
+  {
+   "name": "session-live",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 281x48"
+   ],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Overhead arm raise",
+   "buttons": [
+    "I'm ready",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "fall-check",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Are you okay?",
+   "buttons": [
+    "I'm OK"
+   ]
+  },
+  {
+   "name": "session-2-session-screen",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 281x48"
+   ],
+   "clipped": [
+    "0 of 8"
+   ],
+   "offscreen": [],
+   "overlaps": [
+    "Overhead arm raise <> Simulate fall (dev)"
+   ],
+   "h1": "Overhead arm raise",
+   "buttons": [
+    "+1 I did it",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "session-3-session-screen",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 281x48"
+   ],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Rest a moment",
+   "buttons": [
+    "Skip rest",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "session-4-session-screen",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 281x48"
+   ],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Seated marching",
+   "buttons": [
+    "I'm ready",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "complete",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Well done!",
+   "buttons": [
+    "Back to home"
+   ]
+  },
+  {
+   "name": "help",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Please call Mei Ling now",
+   "buttons": [
+    "Back to home"
+   ]
+  }
+ ],
+ "1366x768": [
+  {
+   "name": "ob-00-Welcome_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Welcome!",
+   "buttons": [
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-01-Which_language_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Which language?",
+   "buttons": [
+    "Back",
+    "English",
+    "Bahasa Melayu",
+    "中文"
+   ]
+  },
+  {
+   "name": "ob-02-What_should_we_call_you_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [
+    "What should we call you?"
+   ],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "What should we call you?",
+   "buttons": [
+    "Back",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-03-How_old_are_you_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "How old are you?",
+   "buttons": [
+    "Back",
+    "60 to 69",
+    "70 to 79",
+    "80 or older"
+   ]
+  },
+  {
+   "name": "ob-04-Can_you_stand_up_without_help_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Can you stand up without help?",
+   "buttons": [
+    "Back",
+    "Yes",
+    "With a walking aid",
+    "Seated only"
+   ]
+  },
+  {
+   "name": "ob-05-Where_do_you_feel_pain_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Where do you feel pain?",
+   "buttons": [
+    "Back",
+    "No pain",
+    "Neck",
+    "Shoulder",
+    "Back",
+    "Hip",
+    "Knee",
+    "Ankle",
+    "Wrist",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-06-How_many_days_a_week_do_you_ex",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "How many days a week do you exercise now?",
+   "buttons": [
+    "Back",
+    "0 days",
+    "1 to 2 days",
+    "3 or more days"
+   ]
+  },
+  {
+   "name": "ob-07-Have_you_fallen_in_the_past_12",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Have you fallen in the past 12 months?",
+   "buttons": [
+    "Back",
+    "Yes",
+    "No"
+   ]
+  },
+  {
+   "name": "ob-08-A_few_health_questions",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [
+    "Yes <> Next",
+    "No <> Next"
+   ],
+   "h1": "A few health questions",
+   "buttons": [
+    "Back",
+    "Yes",
+    "No",
+    "Yes",
+    "No",
+    "Yes",
+    "No",
+    "Yes",
+    "No",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-09-When_do_you_want_to_exercise_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "When do you want to exercise?",
+   "buttons": [
+    "Back",
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat",
+    "Sun",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-10-How_long_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "How long?",
+   "buttons": [
+    "Back",
+    "5 minutes (suggested)",
+    "10 minutes",
+    "15 minutes"
+   ]
+  },
+  {
+   "name": "ob-11-Emergency_contact",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Emergency contact",
+   "buttons": [
+    "Back",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-12-Connect_family_Telegram",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Connect family Telegram",
+   "buttons": [
+    "Back",
+    "Skip for now"
+   ]
+  },
+  {
+   "name": "ob-13-The_camera_checks_your_movemen",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "The camera checks your movement. Nothing is recorded or sent",
+   "buttons": [
+    "Back",
+    "I agree"
+   ]
+  },
+  {
+   "name": "ob-14-Place_the_tablet_about_2_metre",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Place the tablet about 2 metres away at chest height, with l",
+   "buttons": [
+    "Back",
+    "Start camera",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-16-Your_plan_is_ready",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [
+    "Deep breathing (warm-up / cool-down): 1  <> Go to home"
+   ],
+   "h1": "Your plan is ready",
+   "buttons": [
+    "Back",
+    "Go to home"
+   ]
+  },
+  {
+   "name": "home",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Hello, Ah Ma!",
+   "buttons": [
+    "Settings",
+    "Start",
+    "This week"
+   ]
+  },
+  {
+   "name": "streak",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "This week",
+   "buttons": [
+    "Back"
+   ]
+  },
+  {
+   "name": "settings",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Settings",
+   "buttons": [
+    "Back",
+    "Profile Ah Ma · With a walking aid",
+    "Schedule and reminders Mon Wed Fri · 09:",
+    "Session length 10 minutes",
+    "Emergency contact Mei Ling",
+    "Telegram Not connected",
+    "Camera check Check your whole body is in",
+    "Language English"
+   ]
+  },
+  {
+   "name": "session-live",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 281x48"
+   ],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Overhead arm raise",
+   "buttons": [
+    "I'm ready",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "fall-check",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Are you okay?",
+   "buttons": [
+    "I'm OK"
+   ]
+  },
+  {
+   "name": "session-2-session-screen",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 281x48"
+   ],
+   "clipped": [
+    "0 of 8"
+   ],
+   "offscreen": [],
+   "overlaps": [
+    "Overhead arm raise <> Simulate fall (dev)"
+   ],
+   "h1": "Overhead arm raise",
+   "buttons": [
+    "+1 I did it",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "session-3-session-screen",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 281x48"
+   ],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Rest a moment",
+   "buttons": [
+    "Skip rest",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "session-4-session-screen",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 281x48"
+   ],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Seated marching",
+   "buttons": [
+    "I'm ready",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "complete",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Well done!",
+   "buttons": [
+    "Back to home"
+   ]
+  },
+  {
+   "name": "help",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Please call Mei Ling now",
+   "buttons": [
+    "Back to home"
+   ]
+  }
+ ],
+ "1920x1080": [
+  {
+   "name": "ob-00-Welcome_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Welcome!",
+   "buttons": [
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-01-Which_language_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Which language?",
+   "buttons": [
+    "Back",
+    "English",
+    "Bahasa Melayu",
+    "中文"
+   ]
+  },
+  {
+   "name": "ob-02-What_should_we_call_you_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [
+    "What should we call you?"
+   ],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "What should we call you?",
+   "buttons": [
+    "Back",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-03-How_old_are_you_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "How old are you?",
+   "buttons": [
+    "Back",
+    "60 to 69",
+    "70 to 79",
+    "80 or older"
+   ]
+  },
+  {
+   "name": "ob-04-Can_you_stand_up_without_help_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Can you stand up without help?",
+   "buttons": [
+    "Back",
+    "Yes",
+    "With a walking aid",
+    "Seated only"
+   ]
+  },
+  {
+   "name": "ob-05-Where_do_you_feel_pain_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Where do you feel pain?",
+   "buttons": [
+    "Back",
+    "No pain",
+    "Neck",
+    "Shoulder",
+    "Back",
+    "Hip",
+    "Knee",
+    "Ankle",
+    "Wrist",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-06-How_many_days_a_week_do_you_ex",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "How many days a week do you exercise now?",
+   "buttons": [
+    "Back",
+    "0 days",
+    "1 to 2 days",
+    "3 or more days"
+   ]
+  },
+  {
+   "name": "ob-07-Have_you_fallen_in_the_past_12",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Have you fallen in the past 12 months?",
+   "buttons": [
+    "Back",
+    "Yes",
+    "No"
+   ]
+  },
+  {
+   "name": "ob-08-A_few_health_questions",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "A few health questions",
+   "buttons": [
+    "Back",
+    "Yes",
+    "No",
+    "Yes",
+    "No",
+    "Yes",
+    "No",
+    "Yes",
+    "No",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-09-When_do_you_want_to_exercise_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "When do you want to exercise?",
+   "buttons": [
+    "Back",
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat",
+    "Sun",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-10-How_long_",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "How long?",
+   "buttons": [
+    "Back",
+    "5 minutes (suggested)",
+    "10 minutes",
+    "15 minutes"
+   ]
+  },
+  {
+   "name": "ob-11-Emergency_contact",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Emergency contact",
+   "buttons": [
+    "Back",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-12-Connect_family_Telegram",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Connect family Telegram",
+   "buttons": [
+    "Back",
+    "Skip for now"
+   ]
+  },
+  {
+   "name": "ob-13-The_camera_checks_your_movemen",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "The camera checks your movement. Nothing is recorded or sent",
+   "buttons": [
+    "Back",
+    "I agree"
+   ]
+  },
+  {
+   "name": "ob-14-Place_the_tablet_about_2_metre",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Place the tablet about 2 metres away at chest height, with l",
+   "buttons": [
+    "Back",
+    "Start camera",
+    "Next"
+   ]
+  },
+  {
+   "name": "ob-16-Your_plan_is_ready",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Your plan is ready",
+   "buttons": [
+    "Back",
+    "Go to home"
+   ]
+  },
+  {
+   "name": "home",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Hello, Ah Ma!",
+   "buttons": [
+    "Settings",
+    "Start",
+    "This week"
+   ]
+  },
+  {
+   "name": "streak",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "This week",
+   "buttons": [
+    "Back"
+   ]
+  },
+  {
+   "name": "settings",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Settings",
+   "buttons": [
+    "Back",
+    "Profile Ah Ma · With a walking aid",
+    "Schedule and reminders Mon Wed Fri · 09:",
+    "Session length 10 minutes",
+    "Emergency contact Mei Ling",
+    "Telegram Not connected",
+    "Camera check Check your whole body is in",
+    "Language English"
+   ]
+  },
+  {
+   "name": "session-live",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 281x48"
+   ],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Overhead arm raise",
+   "buttons": [
+    "I'm ready",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "fall-check",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Are you okay?",
+   "buttons": [
+    "I'm OK"
+   ]
+  },
+  {
+   "name": "session-2-session-screen",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 281x48"
+   ],
+   "clipped": [
+    "0 of 8"
+   ],
+   "offscreen": [],
+   "overlaps": [
+    "Overhead arm raise <> Simulate fall (dev)"
+   ],
+   "h1": "Overhead arm raise",
+   "buttons": [
+    "+1 I did it",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "session-3-session-screen",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 281x48"
+   ],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Rest a moment",
+   "buttons": [
+    "Skip rest",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "session-4-session-screen",
+   "hScroll": null,
+   "smallTaps": [
+    "⬇ Download landmarks (dev) 281x48"
+   ],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Seated marching",
+   "buttons": [
+    "I'm ready",
+    "⬇ Download landmarks (dev)",
+    "Simulate fall (dev)",
+    "Stop / I feel pain",
+    "I need help"
+   ]
+  },
+  {
+   "name": "complete",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Well done!",
+   "buttons": [
+    "Back to home"
+   ]
+  },
+  {
+   "name": "help",
+   "hScroll": null,
+   "smallTaps": [],
+   "clipped": [],
+   "offscreen": [],
+   "overlaps": [],
+   "h1": "Please call Mei Ling now",
+   "buttons": [
+    "Back to home"
+   ]
+  }
+ ]
+}

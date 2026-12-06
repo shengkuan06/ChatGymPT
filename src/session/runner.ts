@@ -3,6 +3,7 @@ import type { ExerciseDef } from '../exercises/library';
 import type { TrackerOutput, TrackerStatus } from '../exercises/tracker';
 import type { EndedBy, SessionLog } from '../types';
 import { localDate } from '../onboarding/profile';
+import { REST_SECONDS } from '../plan/duration';
 import { leanFromVerticalDeg, visible } from '../pose/geometry';
 import type { Pose } from '../types';
 
@@ -65,3 +66,14 @@ export const leanFor = (pose: Pose): number | null => (pose && visible(pose, TOR
 
 /** R-1: a fall can land after a step's result was recorded but before onNext; resuming must not replay that step. */
 export const resumeIndex = (idx: number, resultsCount: number): number => Math.max(idx, resultsCount);
+
+export type Phase = 'intro' | 'live' | 'rest';
+/** R2-2: intro → live → rest → next intro; the last exercise skips rest (idx === total means finished). */
+export function afterPhase(phase: Phase, idx: number, total: number): { phase: Phase; idx: number } {
+  if (phase === 'intro') return { phase: 'live', idx };
+  if (phase === 'rest') return { phase: 'intro', idx };
+  return idx + 1 >= total ? { phase: 'intro', idx: idx + 1 } : { phase: 'rest', idx: idx + 1 };
+}
+
+/** Whole seconds of rest left after elapsedMs of (visible-page) rest. */
+export const restLeft = (elapsedMs: number): number => Math.max(0, REST_SECONDS - Math.floor(elapsedMs / 1000));
