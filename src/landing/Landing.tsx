@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent } from 'react';
+import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
 import { t } from '../i18n';
 import { Icon } from '../ui/Icons';
 import PhotoStrip from './PhotoStrip';
@@ -33,6 +33,13 @@ export default function Landing({ onStart }: { onStart: () => void }) {
     target.scrollIntoView({ behavior: 'smooth' });
   }
 
+  // Cursor aura: written straight to CSS variables so moving the mouse never re-renders the page.
+  function trackPointer(e: PointerEvent<HTMLDivElement>) {
+    const box = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--pointer-x', `${e.clientX - box.left}px`);
+    e.currentTarget.style.setProperty('--pointer-y', `${e.clientY - box.top}px`);
+  }
+
   function openHere(e: MouseEvent) {
     e.preventDefault();
     onStart();
@@ -41,7 +48,7 @@ export default function Landing({ onStart }: { onStart: () => void }) {
   const download = <><Icon name="tablet" size={32} /><span>{t('landing.cta.download')}</span></>;
 
   return (
-    <div className="lp" ref={root} onClick={smoothAnchor}>
+    <div className="lp" ref={root} onClick={smoothAnchor} onPointerMove={trackPointer}>
       <header className="lp-wrap lp-header">
         <a href="#top" className="lp-logo">
           <span className="lp-logo-mark"><Icon name="bolt" size={28} /></span>
