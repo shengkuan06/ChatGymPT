@@ -12,8 +12,8 @@ import { loadState, saveState, type StoredState } from './onboarding/store';
 
 export default function App() {
   const [state, setState] = useState<StoredState>(loadState);
-  // Dev/preview route: #avatar-demo shows all 7 exercises in the 3D style (hash keeps Vercel static routing intact).
-  if (typeof window !== 'undefined' && window.location.hash === '#avatar-demo') {
+  // Dev/preview route: #avatar-demo[/<exercise id>] shows every 3D exercise animation (hash keeps Vercel static routing intact).
+  if (typeof window !== 'undefined' && window.location.hash.startsWith('#avatar-demo')) {
     return <AvatarDemo />;
   }
   const [saveFailed, setSaveFailed] = useState(false);

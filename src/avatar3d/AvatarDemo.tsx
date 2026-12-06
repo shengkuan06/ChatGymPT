@@ -1,23 +1,42 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LIBRARY } from '../exercises/library';
 import { t } from '../i18n';
 import ExerciseAvatar from './ExerciseAvatar';
+import { ADVANCED, type AdvancedId } from './advancedAnimations';
 
-/** Dev-only preview of all 7 exercises in the 3D style; reachable at #avatar-demo. */
+type MoveId = (typeof LIBRARY)[number]['id'] | AdvancedId;
+const MOVES: { id: MoveId; name: string }[] = [
+  ...LIBRARY.map((e) => ({ id: e.id as MoveId, name: t(`exercise.${e.id}`) })),
+  ...(Object.keys(ADVANCED) as AdvancedId[]).map((id) => ({ id: id as MoveId, name: ADVANCED[id].name })),
+];
+const fromHash = (): MoveId =>
+  MOVES.find((m) => window.location.hash === `#avatar-demo/${m.id}`)?.id ?? 'arm_raise';
+
+/** Dev-only preview of every 3D exercise animation; #avatar-demo/<id> opens one directly. */
 export default function AvatarDemo() {
-  const [id, setId] = useState('arm_raise' as string);
-  const current = LIBRARY.find((e) => e.id === id) ?? LIBRARY[1];
+  const [id, setId] = useState<MoveId>(fromHash);
+  useEffect(() => {
+    // Typing or clicking another #avatar-demo/<id> link in the same tab only changes the hash.
+    const onHash = () => setId(fromHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  const current = MOVES.find((m) => m.id === id) ?? MOVES[1];
+  const pick = (next: MoveId) => {
+    setId(next);
+    window.history.replaceState(null, '', `#avatar-demo/${next}`);
+  };
   return (
     <main className="avatar-demo-screen">
-      <h1>{t(`exercise.${current.id}`)}</h1>
+      <h1>{current.name}</h1>
       <div className="avatar-demo-canvas">
         <ExerciseAvatar key={current.id} exercise={current.id} />
       </div>
       <div className="avatar-demo-hint">{t('avatar.orbit_hint')}</div>
       <div className="avatar-demo-tabs">
-        {LIBRARY.map((e) => (
-          <button key={e.id} className={`pill-btn ${e.id === id ? 'active' : ''}`}
-            onClick={() => setId(e.id)}>{t(`exercise.${e.id}`)}</button>
+        {MOVES.map((m) => (
+          <button key={m.id} className={`pill-btn ${m.id === id ? 'active' : ''}`}
+            onClick={() => pick(m.id)}>{m.name}</button>
         ))}
       </div>
     </main>

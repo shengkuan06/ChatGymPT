@@ -1,5 +1,5 @@
 import { getExercise, type ExerciseId } from '../exercises/library';
-import type { Rig } from './character';
+import { FEET_Z, SEATED_KNEE, type Rig } from './character';
 
 /**
  * Per-exercise pose drivers. Each takes elapsed seconds and sets the rig's
@@ -12,7 +12,7 @@ export type AnimationDriver = (rig: Rig, t: number) => void;
 const TAU = Math.PI * 2;
 
 /** 0 -> 1 -> 0 within one rep, eased (smooth raise and lower). */
-const repPhase = (t: number, secondsPerRep: number) => {
+export const repPhase = (t: number, secondsPerRep: number) => {
   const phase = (t % secondsPerRep) / secondsPerRep;
   return Math.sin(phase * Math.PI);
 };
@@ -68,15 +68,22 @@ const bicepCurl: AnimationDriver = (rig, t) => {
 
 const seatedMarch: AnimationDriver = (rig, t) => {
   const perLeg = getExercise('seated_march')!.secondsPerRep; // 2s per leg lift, alternating
-  const phaseL = repPhase(t, perLeg * 2);
-  const phaseR = repPhase((t + perLeg) % (perLeg * 2), perLeg * 2);
-  // Seated rest: hip.x = -PI/2 (thigh forward). Lift = knee toward chest.
-  rig.legL.hip.rotation.x = -Math.PI / 2 - phaseL * 0.75; // knee ~0.12+ x torso above baseline
-  rig.legR.hip.rotation.x = -Math.PI / 2 - phaseR * 0.75;
-  rig.legL.knee.rotation.x = phaseL * 0.2;
-  rig.legR.knee.rotation.x = phaseR * 0.2;
-  // Leaning slightly forward with each lift, like real marching.
-  rig.torso.rotation.x = (phaseL - phaseR) * 0.04;
+  const ph = (t % (perLeg * 2)) / (perLeg * 2) * TAU;
+  // Each knee rises in its own half-cycle while the other foot rests flat on the floor.
+  const liftL = Math.pow(Math.max(0, Math.sin(ph)), 1.3);
+  const liftR = Math.pow(Math.max(0, -Math.sin(ph)), 1.3);
+  for (const [leg, lift] of [[rig.legL, liftL], [rig.legR, liftR]] as const) {
+    // Seated rest: hip.x = -PI/2 (thigh forward). Lift = knee toward chest.
+    leg.hip.rotation.x = -Math.PI / 2 - lift * 0.75; // knee ~0.12+ x torso above baseline
+    leg.knee.rotation.x = SEATED_KNEE + lift * 0.6; // shin stays near vertical
+    leg.ankle.rotation.x = lift * 0.3; // toes point down as the foot leaves the floor
+  }
+  // Upper body: tall, slight sway toward the planted side, elbows bent and pumping opposite.
+  rig.torso.rotation.set(0.03, 0.05 * (liftL - liftR), 0.03 * (liftL - liftR));
+  for (const [arm, own, opp] of [[rig.armL, liftL, liftR], [rig.armR, liftR, liftL]] as const) {
+    arm.shoulder.rotation.set(-0.2 - 0.55 * opp + 0.25 * own, 0, 0.1 * (arm === rig.armL ? 1 : -1));
+    arm.elbow.rotation.x = -1.3;
+  }
   breathe(rig, t);
 };
 
@@ -85,8 +92,8 @@ const kneeExtension: AnimationDriver = (rig, t) => {
   const phaseL = repPhase(t, perLeg * 2);
   const phaseR = repPhase((t + perLeg) % (perLeg * 2), perLeg * 2);
   // Straighten the left leg when phaseL is high: shin swings from down to forward.
-  rig.legL.knee.rotation.x = -phaseL * Math.PI / 2;
-  rig.legR.knee.rotation.x = -phaseR * Math.PI / 2;
+  rig.legL.knee.rotation.x = SEATED_KNEE * (1 - phaseL);
+  rig.legR.knee.rotation.x = SEATED_KNEE * (1 - phaseR);
   rig.legL.hip.rotation.x = -Math.PI / 2 - phaseL * 0.12;
   rig.legR.hip.rotation.x = -Math.PI / 2 - phaseR * 0.12;
   breathe(rig, t);
@@ -99,14 +106,15 @@ const sitToStand: AnimationDriver = (rig, t) => {
   const lift = phase < 0.3 ? phase / 0.3 : phase < 0.6 ? 1 : (1 - phase) / 0.4;
   const eased = lift * lift * (3 - 2 * lift);
   rig.root.position.y = eased * 0.32; // hips rise ~0.5 x torso
+  rig.root.position.z = eased * FEET_Z; // hips travel forward over the planted feet
   // Torso tips forward to push off, then straightens when standing.
   rig.torso.rotation.x = eased < 1 ? (1 - eased) * 0.35 * Math.min(1, eased * 4) : 0;
   rig.head.rotation.x = 0.03 + rig.torso.rotation.x * 0.5;
   // Legs: seated fold (hip -PI/2, knees down) unfolds to standing.
   rig.legL.hip.rotation.x = -Math.PI / 2 + eased * Math.PI / 2;
   rig.legR.hip.rotation.x = -Math.PI / 2 + eased * Math.PI / 2;
-  rig.legL.knee.rotation.x = -eased * Math.PI / 2;
-  rig.legR.knee.rotation.x = -eased * Math.PI / 2;
+  rig.legL.knee.rotation.x = SEATED_KNEE * (1 - eased);
+  rig.legR.knee.rotation.x = SEATED_KNEE * (1 - eased);
   // Arms reach forward for balance while pushing up.
   for (const arm of [rig.armL, rig.armR]) {
     arm.shoulder.rotation.x = -0.25 - eased * 0.9;

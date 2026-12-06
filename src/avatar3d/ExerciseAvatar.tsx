@@ -2,11 +2,12 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { ExerciseId } from '../exercises/library';
-import { buildScene } from './character';
+import { buildScene, loadModel, type Rig } from './character';
 import { getAnimation } from './animations';
+import { ADVANCED, isAdvanced, type AdvancedId } from './advancedAnimations';
 
 interface Props {
-  exercise: ExerciseId;
+  exercise: ExerciseId | AdvancedId;
   /** Compact mode: tighter camera for the small in-session demo slot. */
   compact?: boolean;
 }
@@ -37,13 +38,20 @@ export default function ExerciseAvatar({ exercise, compact = false }: Props) {
     controls.maxDistance = 6;
     controls.maxPolarAngle = Math.PI * 0.55;
 
-    const { scene, rig } = buildScene(exercise);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xd8cfc0, 1.35));
-    const dir = new THREE.DirectionalLight(0xfff8ec, 0.55);
-    dir.position.set(2.5, 4, 3);
-    scene.add(dir);
+    // The scene appears once the shared GLB has loaded; until then the canvas stays blank.
+    let scene: THREE.Scene | null = null;
+    let rig: Rig | null = null;
+    let disposed = false;
+    loadModel().then((model) => {
+      if (disposed) return;
+      ({ scene, rig } = buildScene(model));
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xd8cfc0, 1.35));
+      const dir = new THREE.DirectionalLight(0xfff8ec, 0.55);
+      dir.position.set(2.5, 4, 3);
+      scene.add(dir);
+    }).catch((err) => console.error('3D avatar failed to load', err));
 
-    const driver = getAnimation(exercise);
+    const driver = isAdvanced(exercise) ? ADVANCED[exercise].driver : getAnimation(exercise);
     const clock = new THREE.Clock();
     let raf = 0;
 
@@ -62,6 +70,7 @@ export default function ExerciseAvatar({ exercise, compact = false }: Props) {
     // fast-forward the animation (matches advanceClock's behaviour in runner.ts).
     const render = () => {
       raf = requestAnimationFrame(render);
+      if (!scene || !rig) return;
       if (!document.hidden) driver(rig, clock.getElapsedTime());
       controls.update();
       renderer.render(scene, camera);
@@ -69,12 +78,13 @@ export default function ExerciseAvatar({ exercise, compact = false }: Props) {
     render();
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
       controls.dispose();
       renderer.dispose();
       renderer.domElement.remove();
-      scene.traverse((obj) => {
+      scene?.traverse((obj) => {
         if (obj instanceof THREE.Mesh) {
           obj.geometry.dispose();
           const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
