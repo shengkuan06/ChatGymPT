@@ -8,7 +8,7 @@ import { allKeyPointsVisible } from '../../session/skeleton';
 
 type Status = 'idle' | 'running' | CameraErrorKind | 'model_failed';
 
-/** Screen 15: live preview with a green check when the whole body (incl. feet) is visible. */
+/** Screen 15: live preview with a green check when the upper body (head and both arms) is visible. */
 export default function CameraSetup({ lang = 'en', onDone }: { lang?: Lang; onDone: () => void }) {
   const [status, setStatus] = useState<Status>('idle');
   const [seen, setSeen] = useState(false);
