@@ -157,6 +157,7 @@
   "help.sent": "We've let {contact} know.",
   "help.not_sent": "We couldn't send a message. Please call {contact} now.",
   "reminder.off": "Reminders are off. You can turn on notifications in Android settings.",
+  "home.telegram_off": "Family alerts are off. Connect Telegram in Settings.",
   "reminder.title": "Time for your exercise",
   "reminder.body": "A few gentle minutes today. Tap to start.",
   "fall.title": "Are you okay?",

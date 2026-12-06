@@ -2,11 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../ui/Icons';
 import { LANGS, t } from '../i18n';
 import { speakKey, stopSpeech } from '../session/voice';
-import type { ActivityLevel, AgeBand, BodyArea, Mobility, Profile, Routine, UsualDuration, UsualExercise } from '../types';
+import type { ActivityLevel, AgeBand, BodyArea, Lang, Mobility, Profile, Routine, SessionMinutes, UsualDuration, UsualExercise } from '../types';
 import { buildProfile } from './profile';
 import CameraSetup from './screens/CameraSetup';
 import { PlanReady } from './screens/PlanReady';
-import { TelegramLink } from './screens/TelegramLink';
 import { anyScreening, progress, QUESTION_KEY, screenOrder, type Draft } from './flow';
 import { Contact } from './screens/Contact';
 import { HealthCheck } from './screens/HealthCheck';
@@ -37,7 +36,7 @@ export default function Onboarding({ onFinish, onCancel }: { onFinish: (profile:
   const id = order[step];
   const { pos, total } = progress(order, step);
   const lang = draft.language ?? 'en';
-  // Memoised so screen 16 fetches the plan once, not on every render.
+  // Memoised so the plan screen fetches the plan once, not on every render.
   const profile = useMemo(() => (id === 'plan' ? buildProfile(draft) : null), [id, draft]);
 
   useEffect(() => {
@@ -55,7 +54,7 @@ export default function Onboarding({ onFinish, onCancel }: { onFinish: (profile:
 
   const welcome = id === 'welcome';
   const bare = welcome || id === 'plan'; // full-bleed Stitch screens without the back / dots bar
-  const ownTitle = bare || id === 'pain' || id === 'consent' || id === 'camera';
+  const ownTitle = bare || id === 'pain' || id === 'camera';
 
   return (
     <main className={`ob ob-${id}`}>
@@ -102,10 +101,7 @@ export default function Onboarding({ onFinish, onCancel }: { onFinish: (profile:
         )}
         {id === 'pain' && <PainMap options={BODY} initial={draft.painAreas ?? []} lang={lang} onDone={(painAreas) => next({ painAreas })} />}
         {id === 'activity' && <Choice confirm options={ACTIVITY} labelKey="ob.activity" value={draft.activityLevel} lang={lang} onPick={(activityLevel) => next({ activityLevel })} />}
-        {id === 'usual' && (
-          <MultiChoice options={USUAL} labelKey="ob.usual" initial={draft.usualExercise ?? []} lang={lang}
-            onDone={(usualExercise) => next({ usualExercise })} />
-        )}
+        {id === 'usual' && <UsualScreen draft={draft} lang={lang} onDone={next} />}
         {id === 'fall' && (
           <Choice confirm options={YES_NO} labelKey="common" value={yesNo(draft.fellPast12m)} lang={lang}
             onPick={(v) => next({ fellPast12m: v === 'yes' })} />
@@ -116,27 +112,49 @@ export default function Onboarding({ onFinish, onCancel }: { onFinish: (profile:
             value={draft.doctorCleared === undefined ? undefined : draft.doctorCleared ? 'cleared' : 'not_yet'}
             onPick={(v) => next({ doctorCleared: v === 'cleared' })} />
         )}
-        {id === 'schedule' && <Schedule initial={draft.schedule} lang={lang} onDone={(schedule) => next({ schedule })} />}
-        {id === 'minutes' && <Minutes draft={draft} lang={lang} onPick={(sessionMinutes) => next({ sessionMinutes })} />}
+        {id === 'schedule' && <WhenScreen draft={draft} lang={lang} onDone={next} />}
         {id === 'contact' && (
           <Contact initial={draft.emergencyContact} lang={lang} onDone={(emergencyContact) => next({ emergencyContact })} />
         )}
-        {id === 'telegram' && draft.emergencyContact && (
-          <TelegramLink name={draft.name ?? ''} lang={lang} onSkip={() => next()} onContinue={() => next()}
-            onLinked={({ chatId, linkSig }) => setDraft((d) => ({ ...d, emergencyContact: { ...d.emergencyContact!, telegramChatId: chatId, telegramLinkSig: linkSig } }))} />
-        )}
-        {id === 'consent' && (
+        {id === 'camera' && (draft.cameraConsent ? <CameraSetup lang={lang} onDone={() => next()} /> : (
+          // Consent first on the same screen: the camera can only start after "I agree".
           <div className="card consent-card">
             <span className="icon-circle"><Icon name="lock" size={40} /></span>
             <h1 className="ob-title">{t('ob.consent.title', lang)}</h1>
             <p className="lead">{t('ob.consent.q', lang)}</p>
-            <button type="button" className="btn-primary consent-agree" onClick={() => next({ cameraConsent: true })}><Icon name="check" size={30} /><span>{t('ob.consent.agree', lang)}</span></button>
+            <button type="button" className="btn-primary consent-agree" onClick={() => setDraft({ ...draft, cameraConsent: true })}><Icon name="check" size={30} /><span>{t('ob.consent.agree', lang)}</span></button>
           </div>
-        )}
-        {id === 'camera' && <CameraSetup lang={lang} onDone={() => next()} />}
+        ))}
         {id === 'plan' && profile && <PlanReady profile={profile} onDone={(routine) => onFinish(profile, routine)} />}
-        {id === 'duration' && <Choice confirm options={DURATION} labelKey="ob.duration" value={draft.usualDuration} lang={lang} onPick={(usualDuration) => next({ usualDuration })} />}
       </section>
     </main>
+  );
+}
+
+/** 7b: usual exercise (optional chips) + how long each time (required: sessionLength uses it). */
+function UsualScreen({ draft, lang, onDone }: { draft: Draft; lang: Lang; onDone: (d: Draft) => void }) {
+  const [usualExercise, setUsual] = useState<UsualExercise[]>(draft.usualExercise ?? []);
+  const [usualDuration, setDuration] = useState<UsualDuration | undefined>(draft.usualDuration);
+  return (
+    <>
+      <MultiChoice options={USUAL} labelKey="ob.usual" initial={usualExercise} lang={lang} onChange={setUsual} />
+      <h2 className="ob-title">{t('ob.duration.q', lang)}</h2>
+      <Choice options={DURATION} labelKey="ob.duration" value={usualDuration} lang={lang} onPick={setDuration} />
+      <NextButton lang={lang} disabled={!usualDuration} onClick={() => onDone({ usualExercise, usualDuration })} />
+    </>
+  );
+}
+
+/** 10: when (time + days) and how long (minutes, capped by the safety rules) on one screen. */
+function WhenScreen({ draft, lang, onDone }: { draft: Draft; lang: Lang; onDone: (d: Draft) => void }) {
+  const [schedule, setSchedule] = useState<Profile['schedule'] | undefined>(draft.schedule);
+  const [sessionMinutes, setMinutes] = useState<SessionMinutes | undefined>(draft.sessionMinutes);
+  return (
+    <>
+      <Schedule initial={draft.schedule} lang={lang} onChange={setSchedule} />
+      <h2 className="ob-title">{t('ob.minutes.q', lang)}</h2>
+      <Minutes draft={draft} lang={lang} onChange={setMinutes} />
+      <NextButton lang={lang} disabled={!schedule || !sessionMinutes} onClick={() => onDone({ schedule, sessionMinutes })} />
+    </>
   );
 }

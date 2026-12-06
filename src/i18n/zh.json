@@ -157,6 +157,7 @@
   "help.sent": "我们已经通知了{contact}。",
   "help.not_sent": "我们无法发出消息。请马上打电话给{contact}。",
   "reminder.off": "提醒已关闭。您可以在 Android 设置里打开通知。",
+  "home.telegram_off": "家人提醒已关闭。请在设置里连接 Telegram。",
   "reminder.title": "运动时间到了",
   "reminder.body": "今天做几分钟轻松运动吧。点一下开始。",
   "fall.title": "您还好吗？",

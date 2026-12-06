@@ -8,13 +8,18 @@ interface Props<T extends string> {
   labelKey: string;
   initial: T[];
   lang: Lang;
-  onDone: (values: T[]) => void;
+  onDone?: (values: T[]) => void;
+  onChange?: (values: T[]) => void; // with onChange and no onDone: no Next button, zero picks allowed (part of a merged screen)
 }
 
 /** Toggle pill chips + Next. Next needs at least one pick. */
-export function MultiChoice<T extends string>({ options, labelKey, initial, lang, onDone }: Props<T>) {
+export function MultiChoice<T extends string>({ options, labelKey, initial, lang, onDone, onChange }: Props<T>) {
   const [picked, setPicked] = useState<T[]>(initial);
-  const toggle = (o: T) => setPicked((p) => (p.includes(o) ? p.filter((x) => x !== o) : [...p, o]));
+  const toggle = (o: T) => {
+    const p = picked.includes(o) ? picked.filter((x) => x !== o) : [...picked, o];
+    setPicked(p);
+    onChange?.(p);
+  };
   return (
     <>
       <div className="pill-chips">
@@ -24,7 +29,7 @@ export function MultiChoice<T extends string>({ options, labelKey, initial, lang
           </button>
         ))}
       </div>
-      <NextButton lang={lang} disabled={picked.length === 0} onClick={() => onDone(picked)} />
+      {onDone && <NextButton lang={lang} disabled={picked.length === 0} onClick={() => onDone(picked)} />}
     </>
   );
 }

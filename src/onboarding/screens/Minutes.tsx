@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { t } from '../../i18n';
 import type { Lang, SessionMinutes } from '../../types';
 import { sessionLength } from '../../safety/sessionLength';
@@ -6,7 +6,7 @@ import type { Draft } from '../flow';
 import { NextButton } from './NextButton';
 
 /** Stitch 2f: one card per option ≤ the safety cap; the suggested one (min(suggested, cap)) is badged and pre-selected. */
-export function Minutes({ draft, lang, onPick }: { draft: Draft; lang: Lang; onPick: (m: SessionMinutes) => void }) {
+export function Minutes({ draft, lang, onPick, onChange }: { draft: Draft; lang: Lang; onPick?: (m: SessionMinutes) => void; onChange?: (m: SessionMinutes) => void }) {
   const { options, defaultMinutes } = sessionLength({
     usualDuration: draft.usualDuration ?? 'none',
     activityLevel: draft.activityLevel ?? 'none',
@@ -16,6 +16,7 @@ export function Minutes({ draft, lang, onPick }: { draft: Draft; lang: Lang; onP
     doctorCleared: draft.doctorCleared ?? false,
   }); // missing answers default to the most cautious value
   const [selected, setSelected] = useState(draft.sessionMinutes && options.includes(draft.sessionMinutes) ? draft.sessionMinutes : defaultMinutes);
+  useEffect(() => onChange?.(selected), [selected]);
   return (
     <>
       <div className={`choices choices-minutes choices-n${options.length}`}>
@@ -26,7 +27,7 @@ export function Minutes({ draft, lang, onPick }: { draft: Draft; lang: Lang; onP
           </button>
         ))}
       </div>
-      <NextButton lang={lang} onClick={() => onPick(selected)} />
+      {onPick && <NextButton lang={lang} onClick={() => onPick(selected)} />}
     </>
   );
 }

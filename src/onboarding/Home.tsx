@@ -1,6 +1,6 @@
 import { t } from '../i18n';
 import type { StoredState } from './store';
-import { doneToday, planExercises, planMinutes } from './profile';
+import { doneToday, planExercises, planMinutes, telegramLink } from './profile';
 import { getExercise } from '../exercises/library';
 import { ExerciseIcon, Icon } from '../ui/Icons';
 import { WeekRow } from '../ui/WeekRow';
@@ -21,6 +21,7 @@ export default function Home({ state, saveFailed, remindersOff = false, onStart,
       </header>
       {saveFailed && <p className="note note-error" role="alert">{t('error.save_failed', lang)}</p>}
       {remindersOff && <p className="note" role="status">{t('reminder.off', lang)}</p>}
+      {!telegramLink(profile) && <button type="button" className="note note-link" onClick={onSettings}>{t('home.telegram_off', lang)}</button>}
 
       <article className="card home-card">
         <div className="home-card-head">
