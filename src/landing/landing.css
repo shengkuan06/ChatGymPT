@@ -8,6 +8,11 @@
   min-height: 100vh; background: var(--lp-cream); color: var(--lp-ink-2); font-family: var(--lp-body);
   font-size: 22px; line-height: 32px; text-align: left; -webkit-font-smoothing: antialiased;
 }
+/* Cursor aura: a soft glow that follows the mouse (Landing.tsx sets --pointer-x/y). Mouse devices only. */
+.lp { position: relative; isolation: isolate; }
+.lp::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 350ms;
+  background: radial-gradient(520px circle at var(--pointer-x, 70%) var(--pointer-y, 300px), rgba(255, 181, 71, 0.30), rgba(255, 106, 0, 0.08) 34%, transparent 66%); }
+@media (hover: hover) and (pointer: fine) { .lp:hover::before { opacity: 1; } }
 .lp *, .lp *::before, .lp *::after { box-sizing: border-box; }
 /* Undo the app's global element styles. */
 .lp :where(h1, h2, h3, p, ul) { margin: 0; padding: 0; }
