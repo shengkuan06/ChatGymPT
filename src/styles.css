@@ -315,7 +315,7 @@ body { background: var(--cream); color: var(--ink-2); font-family: var(--font-bo
 .settings-row:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; }
 .settings-icon { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--surface); display: inline-flex; align-items: center; justify-content: center; }
 .settings-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.settings-text strong { font-size: 1.25rem; overflow-wrap: anywhere; } /* long Tamil words at elder font sizes */
+.settings-text strong { font-size: 1.25rem; }
 .settings-text span { font-size: 1.05rem; color: var(--ink-variant); overflow-wrap: anywhere; }
 .settings-profile { display: flex; flex-direction: column; gap: 16px; }
 .settings-profile label { font-size: 1.2rem; font-weight: 700; }
@@ -335,8 +335,6 @@ body { background: var(--cream); color: var(--ink-2); font-family: var(--font-bo
   .home-top { flex-wrap: nowrap; align-items: flex-start; }
   .home-top .pill-btn { flex: none; width: 64px; height: 64px; min-height: 64px; padding: 0; justify-content: center; }
   .home-top .pill-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .home-top h1 { min-width: 0; overflow-wrap: break-word; }
-  .home-actions { flex: none; flex-direction: column; gap: 8px; } /* D3: Switch + Settings icons stacked */
   .home-card { padding: 28px 24px; gap: 20px; }
   .home-card-head { flex-wrap: nowrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
   .home-card-head .status-pill { flex: none; }
@@ -432,7 +430,7 @@ body { background: var(--cream); color: var(--ink-2); font-family: var(--font-bo
 
 /* R2-5: Settings = 11._settings_phone (3 cards, dividers, compact rows, round back + title on one row) */
 .settings-top { justify-content: flex-start; }
-.settings-top h1 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.settings-top h1 { margin: 0; }
 .settings-rows li + li { border-top: 1px solid var(--outline-variant); }
 .settings-text .is-ok { color: #1B6B35; font-weight: 700; }
 @media (max-width: 600px) {
