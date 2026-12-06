@@ -6,7 +6,8 @@ import { useMotionAllowed, useReveal } from './useReveal';
 import { withSetup } from './route';
 import './landing.css';
 
-const APK_URL = String(import.meta.env.VITE_APK_URL ?? '').trim();
+// Defaults to the APK shipped in public/downloads; set VITE_APK_URL to host it elsewhere, or to empty for "coming soon".
+const APK_URL = String(import.meta.env.VITE_APK_URL ?? '/downloads/chatgympt.apk').trim();
 const STEPS = [['setup', 'family'], ['camera', 'lock'], ['updates', 'send']] as const;
 const LANGUAGES = ['ms', 'en', 'zh', 'ta'] as const;
 

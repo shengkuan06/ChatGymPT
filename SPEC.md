@@ -367,4 +367,4 @@ docs/           PRD.md, SPEC.md
 | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | Server | Gemini free tier via its OpenAI-compatible endpoint (swappable to another provider later) |
 | `TELEGRAM_BOT_TOKEN` | Server | From @BotFather |
 | `VITE_TELEGRAM_BOT_USERNAME` | Client | Bot username for the deep link (not secret) |
-| `VITE_APK_URL` | Client | Android app download link on the landing page. Unset = "coming soon" (not secret) |
+| `VITE_APK_URL` | Client | Android app download link on the landing page. Unset = `/downloads/chatgympt.apk` (bundled); empty = "coming soon" (not secret) |
