@@ -122,9 +122,41 @@ const sitToStand: AnimationDriver = (rig, t) => {
   }
 };
 
+/** Smooth, non-repeating-looking wobble in [-1, 1] (three detuned sines). */
+const wobble = (t: number, seed: number) =>
+  Math.sin(t * 1.3 + seed) * 0.6 + Math.sin(t * 2.9 + seed * 2.1) * 0.3 + Math.sin(t * 5.3 + seed * 3.7) * 0.1;
+
+/**
+ * Liveliness layer: after the driver poses the rig, adds an irregular body sway and small
+ * head movements so she looks like a real person keeping her balance. `amount` ~0.5 for
+ * seated moves, ~1 for standing balance work. The touched values are reset first so the
+ * offsets never accumulate across frames.
+ */
+export function withLife(driver: AnimationDriver, amount: number): AnimationDriver {
+  return (rig, t) => {
+    rig.torso.rotation.set(0, 0, 0);
+    rig.head.rotation.set(0, 0, 0);
+    rig.root.position.x = 0;
+    for (const [arm, side] of [[rig.armL, 1], [rig.armR, -1]] as const) {
+      arm.wrist.rotation.set(0, 0, 0);
+      arm.knuckles.rotation.set(0, 0, -0.25 * side); // relaxed, slightly curled fingers
+      arm.fingertips.rotation.set(0, 0, -0.2 * side);
+      arm.thumb.rotation.set(0, 0, 0);
+    }
+    driver(rig, t);
+    rig.torso.rotation.z += wobble(t, 1) * 0.022 * amount;
+    rig.torso.rotation.x += wobble(t, 4) * 0.014 * amount;
+    rig.head.rotation.y += wobble(t * 0.6, 7) * 0.07 * amount;
+    rig.head.rotation.x += wobble(t * 0.8, 9) * 0.025 * amount;
+    rig.root.position.x += wobble(t, 2) * 0.008 * amount;
+  };
+}
+
 const DRIVERS: Record<ExerciseId, AnimationDriver> = {
-  breathing, arm_raise: armRaise, side_raise: sideRaise, bicep_curl: bicepCurl,
-  seated_march: seatedMarch, knee_extension: kneeExtension, sit_to_stand: sitToStand,
+  breathing: withLife(breathing, 0.35), arm_raise: withLife(armRaise, 0.5),
+  side_raise: withLife(sideRaise, 0.5), bicep_curl: withLife(bicepCurl, 0.5),
+  seated_march: withLife(seatedMarch, 0.6), knee_extension: withLife(kneeExtension, 0.5),
+  sit_to_stand: withLife(sitToStand, 0.8),
 };
 
 export function getAnimation(id: ExerciseId): AnimationDriver {

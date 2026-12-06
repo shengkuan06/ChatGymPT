@@ -27,7 +27,11 @@ export interface Rig {
   legL: Leg; legR: Leg;
 }
 
-export interface Limb { shoulder: THREE.Group; elbow: THREE.Group }
+/** wrist turns the whole hand; knuckles/fingertips curl the four fingers toward the palm; thumb folds across. */
+export interface Limb {
+  shoulder: THREE.Group; elbow: THREE.Group; wrist: THREE.Group;
+  knuckles: THREE.Group; fingertips: THREE.Group; thumb: THREE.Group;
+}
 export interface Leg { hip: THREE.Group; knee: THREE.Group; ankle: THREE.Group }
 
 function makeChair(): THREE.Group {
@@ -150,7 +154,13 @@ function rigModel(root: THREE.Group, model: THREE.Object3D): Omit<Rig, 'root'> {
   const head = pivot(torso, bone('Neck'));
   const arm = (s: 'L' | 'R'): Limb => {
     const shoulder = pivot(torso, bone(`UpperArm${s}`));
-    return { shoulder, elbow: pivot(shoulder, bone(`LowerArm${s}`)) };
+    const elbow = pivot(shoulder, bone(`LowerArm${s}`));
+    const wrist = pivot(elbow, bone(`Hand${s}`));
+    const knuckles = pivot(wrist, bone(`Fingers1${s}`));
+    return {
+      shoulder, elbow, wrist, knuckles,
+      fingertips: pivot(knuckles, bone(`Fingers2${s}`)), thumb: pivot(wrist, bone(`Thumb${s}`)),
+    };
   };
   const leg = (s: 'L' | 'R'): Leg => {
     const hip = pivot(root, bone(`UpperLeg${s}`));
