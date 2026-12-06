@@ -5,6 +5,7 @@ import SessionScreen from './session/SessionScreen';
 import Settings from './onboarding/Settings';
 import Streak from './onboarding/Streak';
 import AvatarDemo from './avatar3d/AvatarDemo';
+import LibraryPreview from './library/LibraryPreview';
 import { upsertLog } from './session/runner';
 import { scheduleReminders } from './onboarding/reminders';
 import type { Profile } from './types';
@@ -15,6 +16,10 @@ export default function App() {
   // Dev/preview route: #avatar-demo[/<exercise id>] shows every 3D exercise animation (hash keeps Vercel static routing intact).
   if (typeof window !== 'undefined' && window.location.hash.startsWith('#avatar-demo')) {
     return <AvatarDemo />;
+  }
+  // UI preview route: #ui-preview[/home|/library|/<exercise id>] (exercise library + level-up mock-ups).
+  if (typeof window !== 'undefined' && window.location.hash.startsWith('#ui-preview')) {
+    return <LibraryPreview />;
   }
   const [saveFailed, setSaveFailed] = useState(false);
   const [remindersOff, setRemindersOff] = useState(false);
