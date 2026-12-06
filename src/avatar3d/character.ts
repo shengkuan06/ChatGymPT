@@ -6,6 +6,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 export const PALETTE = {
   wall: 0xf0e7d8, floor: 0xe6dccb, rugBase: 0xfdfaf3, rugStripeA: 0xb08968,
   rugStripeB: 0xd9c9ae, chair: 0xc49a6c, chairDark: 0xa87f56, pot: 0xc97b56, plant: 0x7fae6f,
+  iron: 0x4a4f57, plate: 0x5b8fb9, cuff: 0x8e6bb0, panel: 0xe9dcc6,
 } as const;
 
 // 3-step gradient map => flat, banded "illustration" shading instead of smooth 3D shading.
@@ -25,9 +26,15 @@ export interface Rig {
   head: THREE.Group;
   armL: Limb; armR: Limb;
   legL: Leg; legR: Leg;
+  /** Exercise equipment, hidden unless a driver shows it (withLife hides them every frame). */
+  props: { dumbbellL: THREE.Object3D; dumbbellR: THREE.Object3D; cuffL: THREE.Object3D; cuffR: THREE.Object3D; wall: THREE.Object3D };
 }
 
-export interface Limb { shoulder: THREE.Group; elbow: THREE.Group }
+/** wrist turns the whole hand; knuckles/fingertips curl the four fingers toward the palm; thumb folds across. */
+export interface Limb {
+  shoulder: THREE.Group; elbow: THREE.Group; wrist: THREE.Group;
+  knuckles: THREE.Group; fingertips: THREE.Group; thumb: THREE.Group;
+}
 export interface Leg { hip: THREE.Group; knee: THREE.Group; ankle: THREE.Group }
 
 function makeChair(): THREE.Group {
@@ -94,6 +101,28 @@ function makeShelf(): THREE.Group {
   return shelf;
 }
 
+/** Light hex dumbbell, handle along z (front-back across a gripping fist). */
+function makeDumbbell(): THREE.Group {
+  const g = new THREE.Group();
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.17, 10), flat(PALETTE.iron));
+  handle.rotation.x = Math.PI / 2;
+  g.add(handle);
+  for (const z of [-0.07, 0.07]) {
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.04, 6), flat(PALETTE.plate));
+    plate.rotation.x = Math.PI / 2;
+    plate.position.z = z;
+    g.add(plate);
+  }
+  return g;
+}
+
+/** Ankle cuff weight (Otago): a padded ring around the lower shin. */
+function makeCuff(): THREE.Mesh {
+  const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.022, 8, 18), flat(PALETTE.cuff));
+  cuff.rotation.x = Math.PI / 2;
+  return cuff;
+}
+
 /** Rigged Ahma model (Blender source: "Ahma 3d modal/ahma_rigged.blend"), fetched once per page. */
 const MODEL_URL = `${import.meta.env.BASE_URL}models/ahma.glb`;
 let modelPromise: Promise<THREE.Object3D> | null = null;
@@ -126,7 +155,7 @@ function pivot(parent: THREE.Object3D, bone: THREE.Object3D): THREE.Group {
   return g;
 }
 
-function rigModel(root: THREE.Group, model: THREE.Object3D): Omit<Rig, 'root'> {
+function rigModel(root: THREE.Group, model: THREE.Object3D): Omit<Rig, 'root' | 'props'> {
   root.add(model);
   root.updateMatrixWorld(true);
   const hipBone = model.getObjectByName('UpperLegL');
@@ -150,7 +179,13 @@ function rigModel(root: THREE.Group, model: THREE.Object3D): Omit<Rig, 'root'> {
   const head = pivot(torso, bone('Neck'));
   const arm = (s: 'L' | 'R'): Limb => {
     const shoulder = pivot(torso, bone(`UpperArm${s}`));
-    return { shoulder, elbow: pivot(shoulder, bone(`LowerArm${s}`)) };
+    const elbow = pivot(shoulder, bone(`LowerArm${s}`));
+    const wrist = pivot(elbow, bone(`Hand${s}`));
+    const knuckles = pivot(wrist, bone(`Fingers1${s}`));
+    return {
+      shoulder, elbow, wrist, knuckles,
+      fingertips: pivot(knuckles, bone(`Fingers2${s}`)), thumb: pivot(wrist, bone(`Thumb${s}`)),
+    };
   };
   const leg = (s: 'L' | 'R'): Leg => {
     const hip = pivot(root, bone(`UpperLeg${s}`));
@@ -187,7 +222,22 @@ export function buildScene(model: THREE.Object3D): { scene: THREE.Scene; rig: Ri
 
   const root = new THREE.Group();
   scene.add(root);
-  const rig = { root, ...rigModel(root, model) };
+  const joints = rigModel(root, model);
+  const props = {
+    dumbbellL: makeDumbbell(), dumbbellR: makeDumbbell(), cuffL: makeCuff(), cuffR: makeCuff(),
+    wall: new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.7, 1.0), flat(PALETTE.panel)),
+  };
+  for (const [arm, bell, side] of [[joints.armL, props.dumbbellL, 1], [joints.armR, props.dumbbellR, -1]] as const) {
+    bell.position.set(-0.012 * side, -0.075, 0); // inside the curled fist, below the wrist
+    arm.wrist.add(bell);
+  }
+  for (const [leg, cuff] of [[joints.legL, props.cuffL], [joints.legR, props.cuffR]] as const) {
+    cuff.position.copy(leg.ankle.position).multiplyScalar(0.8); // just above the ankle bone
+    leg.knee.add(cuff);
+  }
+  scene.add(props.wall);
+  for (const p of Object.values(props)) p.visible = false;
+  const rig = { root, ...joints, props };
   // Seated rest pose: thighs forward, shins down, hands resting.
   for (const leg of [rig.legL, rig.legR]) {
     leg.hip.rotation.x = -Math.PI / 2;
