@@ -137,6 +137,8 @@ export function withLife(driver: AnimationDriver, amount: number): AnimationDriv
     rig.torso.rotation.set(0, 0, 0);
     rig.head.rotation.set(0, 0, 0);
     rig.root.position.x = 0;
+    rig.root.rotation.set(0, 0, 0);
+    for (const p of Object.values(rig.props)) p.visible = false;
     for (const [arm, side] of [[rig.armL, 1], [rig.armR, -1]] as const) {
       arm.wrist.rotation.set(0, 0, 0);
       arm.knuckles.rotation.set(0, 0, -0.25 * side); // relaxed, slightly curled fingers

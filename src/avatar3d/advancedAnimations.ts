@@ -13,7 +13,9 @@ export type AdvancedId =
   | 'side_leg_raise' | 'calf_raise' | 'weight_shift' | 'standing_march'
   | 'baduanjin_sky' | 'baduanjin_bow' | 'baduanjin_heaven_earth' | 'baduanjin_look_back'
   | 'baduanjin_punch' | 'baduanjin_toe_bounce' | 'taichi_commence' | 'taichi_white_crane'
-  | 'square_dance' | 'chair_dance';
+  | 'square_dance' | 'chair_dance'
+  | 'weighted_sit_to_stand' | 'dumbbell_row' | 'seated_press' | 'hammer_curl' | 'farmer_carry'
+  | 'weighted_calf_raise' | 'ankle_hip_abduction' | 'wall_pushup';
 
 const TAU = Math.PI * 2;
 const LEG_LEN = 0.735; // hip joint to sole, metres (Ahma model)
@@ -523,6 +525,194 @@ const chairDance: AnimationDriver = (rig, t) => {
   rig.head.rotation.z = 0.05 * sway;
 };
 
+// ---------------------------------------------------------------------------------------
+// Light strength training (NSCA 2019 older-adult guidance): dumbbells, ankle weights, wall.
+// Slow tempo, ~2 s lift and ~3 s lower, hands gripping (fist) whenever they hold a weight.
+// ---------------------------------------------------------------------------------------
+
+/** Lift 0 -> 1 over `up` of the cycle, brief hold, lower over `down`, rest at the bottom. */
+const liftPhase = (t: number, period: number, up = 0.3, hold = 0.1, down = 0.45) => {
+  const p = (t % period) / period;
+  return smooth(p < up ? p / up : p < up + hold ? 1 : p < up + hold + down ? 1 - (p - up - hold) / down : 0);
+};
+
+function holdWeight(rig: Rig, left: boolean, right: boolean) {
+  rig.props.dumbbellL.visible = left;
+  rig.props.dumbbellR.visible = right;
+  if (left) fist(rig.armL, 1, 1);
+  if (right) fist(rig.armR, -1, 1);
+}
+
+/** Seated on the chair, feet flat, arms resting; resets every joint the seated drivers touch. */
+function seat(rig: Rig) {
+  rig.root.position.set(0, 0, 0);
+  rig.root.rotation.set(0, 0, 0);
+  rig.torso.rotation.set(0, 0, 0);
+  rig.head.rotation.set(0.03, 0, 0);
+  for (const leg of [rig.legL, rig.legR]) {
+    leg.hip.rotation.set(-Math.PI / 2, 0, 0);
+    leg.knee.rotation.set(SEATED_KNEE, 0, 0);
+    leg.ankle.rotation.set(0, 0, 0);
+  }
+  for (const arm of [rig.armL, rig.armR]) relaxArm(arm, arm === rig.armL ? 1 : -1);
+}
+
+/** Sit to stand with a dumbbell hanging in each hand: up in 2 s, down slowly in 3 s. */
+const weightedSitToStand: AnimationDriver = (rig, t) => {
+  sitToStandArmsCrossed(rig, t);
+  const lean = rig.torso.rotation.x;
+  for (const arm of [rig.armL, rig.armR]) {
+    const side = arm === rig.armL ? 1 : -1;
+    arm.shoulder.rotation.set(-lean, 0, 0.2 * side); // arms hang straight down beside the hips
+    arm.elbow.rotation.set(-0.05, 0, 0);
+  }
+  holdWeight(rig, true, true);
+};
+
+/**
+ * Hip hinge: pitches the whole upper body forward by `phi` about the hip joints while the
+ * legs keep their angles in the world (call after setting the legs and root position).
+ */
+function hipHinge(rig: Rig, phi: number) {
+  const hip = rig.legL.hip.position.clone().setX(0);
+  rig.root.rotation.x = phi;
+  rig.root.position.add(hip.clone().sub(hip.clone().applyEuler(rig.root.rotation)));
+  for (const leg of [rig.legL, rig.legR]) leg.hip.rotation.x -= phi;
+}
+
+/** One-arm row: hinge forward with the right hand on the chair, pull the dumbbell to the ribs. */
+const dumbbellRow: AnimationDriver = (rig, t) => {
+  standAt(rig, BESIDE.x, BESIDE.z);
+  const lean = 0.95, thigh = 0.22, knee = 0.45;
+  for (const leg of [rig.legL, rig.legR]) {
+    leg.hip.rotation.x = -thigh;
+    leg.knee.rotation.x = knee;
+    leg.ankle.rotation.x = -(knee - thigh);
+  }
+  rig.root.position.y = STAND_Y - legDrop(thigh, knee);
+  rig.root.position.z = BESIDE.z - (THIGH_LEN * Math.sin(thigh) - SHIN_LEN * Math.sin(knee - thigh));
+  hipHinge(rig, lean - 0.15); // flat back, hinged at the hips
+  rig.torso.rotation.x = 0.15;
+  rig.head.rotation.x = 0.03 - 0.6 * lean; // neck long, eyes to the floor ahead
+  rig.armR.shoulder.rotation.set(-(0.35 + lean), 0, -0.25); // braced on the chair back
+  rig.armR.elbow.rotation.set(-0.2, 0, 0);
+  const s = liftPhase(t, 4.5);
+  rig.armL.shoulder.rotation.set(-lean + 1.05 * s, 0, 0.08); // hangs straight down -> elbow drives up and back
+  rig.armL.elbow.rotation.set(-0.1 - 1.0 * s, 0, 0);
+  rig.torso.rotation.y = -0.06 * s; // no twisting, just a hint of shoulder blade squeeze
+  holdWeight(rig, true, false);
+};
+
+/** Seated neutral-grip shoulder press: dumbbells from the shoulders to straight overhead. */
+const seatedPress: AnimationDriver = (rig, t) => {
+  seat(rig);
+  const s = liftPhase(t, 4.5);
+  for (const arm of [rig.armL, rig.armR]) {
+    const side = arm === rig.armL ? 1 : -1;
+    arm.shoulder.rotation.set(-0.45 - 2.4 * s, 0, (0.38 - 0.25 * s) * side);
+    arm.elbow.rotation.set(-2.25 + 2.1 * s, 0, 0);
+  }
+  rig.head.rotation.x = 0.03 - 0.12 * s;
+  holdWeight(rig, true, true);
+};
+
+/** Standing hammer curl, palms facing in, arms take turns. */
+const hammerCurl: AnimationDriver = (rig, t) => {
+  standAt(rig, IN_FRONT.x, IN_FRONT.z);
+  const period = 3.5;
+  const leftTurn = Math.floor(t / period) % 2 === 0;
+  const s = liftPhase(t, period, 0.35, 0.1, 0.45);
+  for (const arm of [rig.armL, rig.armR]) {
+    const side = arm === rig.armL ? 1 : -1;
+    const c = (arm === rig.armL) === leftTurn ? s : 0;
+    arm.shoulder.rotation.set(-0.05 - 0.15 * c, 0, 0.12 * side); // elbow stays by the side
+    arm.elbow.rotation.set(-0.15 - 1.95 * c, 0, 0);
+  }
+  holdWeight(rig, true, true);
+};
+
+/** Farmer's carry: a slow, upright walk around the rug with a dumbbell in each hand. */
+const farmerCarry: AnimationDriver = (rig, t) => {
+  standAt(rig, 0, 0);
+  const loop = 8; // one lap of the circle; 8 steps of ~0.24 m
+  const theta = t * TAU / loop;
+  const [cx, cz, radius] = [0, 0.64, 0.3];
+  rig.root.position.x = cx + radius * Math.sin(theta);
+  rig.root.position.z = cz + radius * Math.cos(theta);
+  rig.root.rotation.y = theta + Math.PI / 2; // face along the path
+  const ph = t * TAU / 2; // one stride (left + right step) every 2 s
+  const swing = 0.24 * Math.sin(ph);
+  for (const [leg, dir] of [[rig.legL, -1], [rig.legR, 1]] as const) {
+    const hip = dir * swing;
+    const knee = 0.5 * Math.max(0, dir * -Math.cos(ph)) ** 1.5; // swing leg bends to clear the floor
+    leg.hip.rotation.x = hip;
+    leg.knee.rotation.x = knee;
+    leg.ankle.rotation.x = -0.8 * (hip + knee);
+  }
+  rig.root.position.y = STAND_Y - LEG_LEN * (1 - Math.cos(swing));
+  rig.torso.rotation.set(0.02, 0.05 * Math.sin(ph), 0.02 * Math.sin(ph)); // tall chest, little sway
+  for (const arm of [rig.armL, rig.armR]) {
+    const side = arm === rig.armL ? 1 : -1;
+    arm.shoulder.rotation.set(0.03 * side * Math.sin(ph), 0, 0.14 * side); // weights barely swing
+    arm.elbow.rotation.set(-0.05, 0, 0);
+  }
+  holdWeight(rig, true, true);
+};
+
+/** Calf raise holding the chair with a dumbbell in the free hand. */
+const weightedCalfRaise: AnimationDriver = (rig, t) => {
+  calfRaise(rig, t);
+  rig.armL.shoulder.rotation.set(-0.02, 0, 0.14);
+  rig.armL.elbow.rotation.set(-0.05, 0, 0);
+  holdWeight(rig, true, false);
+};
+
+/** Otago side hip raise with ankle cuff weights. */
+const ankleHipAbduction: AnimationDriver = (rig, t) => {
+  sideLegRaise(rig, t);
+  rig.props.cuffL.visible = rig.props.cuffR.visible = true;
+};
+
+const WALL = { x: 0.78, ankleZ: 0.62, handY: 1.18 }; // panel face (world x) and hand height
+const PUSH_ROOT_X = 0; // root x for the stance: feet ~0.78 m from the wall
+
+/**
+ * Wall push-up: side-on to the camera, feet back, body straight and pivoting at the ankles;
+ * the elbows bend so the chest comes toward the wall, then press away.
+ */
+const wallPushup: AnimationDriver = (rig, t) => {
+  standAt(rig, PUSH_ROOT_X, WALL.ankleZ);
+  rig.props.wall.visible = true;
+  rig.props.wall.position.set(WALL.x + 0.025, 0.85, WALL.ankleZ);
+  const s = liftPhase(t, 4.5, 0.45, 0.08, 0.3); // lower slowly toward the wall, press back faster
+  const phi = 0.24 + 0.24 * s; // body lean from vertical
+  // Rest-pose joint offsets (root frame) to pivot the straight body about the ankle.
+  const ankle = rig.legL.hip.position.clone().add(rig.legL.knee.position).add(rig.legL.ankle.position);
+  const shoulder = rig.torso.position.clone().add(rig.armL.shoulder.position).sub(ankle);
+  rig.root.rotation.order = 'YXZ';
+  rig.root.rotation.set(phi, Math.PI / 2, 0); // face +x (the wall), lean toward it
+  const swung = ankle.clone().applyEuler(rig.root.rotation);
+  rig.root.position.set(PUSH_ROOT_X + ankle.z - swung.x, STAND_Y + ankle.y - swung.y, WALL.ankleZ - swung.z);
+  for (const leg of [rig.legL, rig.legR]) leg.ankle.rotation.x = -phi; // heels stay down
+  // Two-link arm IK in her side plane (f = toward the wall, u = up), relative to the ankle.
+  const sf = shoulder.z * Math.cos(phi) + shoulder.y * Math.sin(phi);
+  const su = shoulder.y * Math.cos(phi) - shoulder.z * Math.sin(phi);
+  const vf = WALL.x - PUSH_ROOT_X - ankle.z - sf, vu = WALL.handY - (STAND_Y + ankle.y) - su;
+  const bf = vf * Math.cos(phi) - vu * Math.sin(phi), bu = vf * Math.sin(phi) + vu * Math.cos(phi); // torso frame
+  const upper = rig.armL.elbow.position.length(), fore = rig.armL.wrist.position.length() + 0.07;
+  const d = Math.min(upper + fore - 1e-3, Math.hypot(bf, bu));
+  const aim = Math.atan2(bf, -bu); // forward angle from the torso's down axis
+  const inner = Math.acos((upper * upper + d * d - fore * fore) / (2 * upper * d));
+  const bend = Math.PI - Math.acos((upper * upper + fore * fore - d * d) / (2 * upper * fore));
+  for (const arm of [rig.armL, rig.armR]) {
+    const side = arm === rig.armL ? 1 : -1;
+    arm.shoulder.rotation.set(-(aim - inner), 0, 0.1 * side);
+    arm.elbow.rotation.set(-bend, 0, 0);
+    setPalm(rig, arm, side, [0, Math.sin(phi), Math.cos(phi)], [-0.3 * side, Math.cos(phi), -Math.sin(phi)]);
+  }
+  rig.head.rotation.x = 0.03 - 0.6 * phi; // eyes on the wall
+};
+
 export const ADVANCED: Record<AdvancedId, { name: string; driver: AnimationDriver }> = {
   // withLife amount: how wobbly the move looks (tandem / one-leg already sway on their own).
   sit_to_stand_arms_crossed: { name: 'Sit to stand, arms crossed', driver: withLife(sitToStandArmsCrossed, 0.9) },
@@ -543,6 +733,14 @@ export const ADVANCED: Record<AdvancedId, { name: string; driver: AnimationDrive
   taichi_white_crane: { name: 'Tai chi: White crane spreads its wings (白鹤亮翅)', driver: withLife(taichiWhiteCrane, 0.6) },
   square_dance: { name: 'Square dance step-touch (广场舞)', driver: withLife(squareDance, 0.4) },
   chair_dance: { name: 'Seated chair dance', driver: withLife(chairDance, 0.4) },
+  weighted_sit_to_stand: { name: 'Dumbbells: Sit to stand', driver: withLife(weightedSitToStand, 0.8) },
+  dumbbell_row: { name: 'Dumbbells: One-arm row (holding chair)', driver: withLife(dumbbellRow, 0.4) },
+  seated_press: { name: 'Dumbbells: Seated shoulder press', driver: withLife(seatedPress, 0.5) },
+  hammer_curl: { name: 'Dumbbells: Hammer curl', driver: withLife(hammerCurl, 0.6) },
+  farmer_carry: { name: "Dumbbells: Farmer's carry walk", driver: withLife(farmerCarry, 0.5) },
+  weighted_calf_raise: { name: 'Dumbbell: Calf raise (holding chair)', driver: withLife(weightedCalfRaise, 1.1) },
+  ankle_hip_abduction: { name: 'Ankle weights: Side hip raise (holding chair)', driver: withLife(ankleHipAbduction, 1.0) },
+  wall_pushup: { name: 'Wall push-up', driver: withLife(wallPushup, 0.3) },
 };
 
 export const isAdvanced = (id: string): id is AdvancedId => id in ADVANCED;
