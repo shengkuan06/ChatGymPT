@@ -6,10 +6,20 @@ import ExerciseAvatar from '../avatar3d/ExerciseAvatar';
 // the store, safety filter or planner. Route: #ui-preview[/home|/library|/<exercise id>].
 
 type Tier = 1 | 2 | 3;
+type Category = 'gentle' | 'balance' | 'taichi' | 'strength';
 interface MockExercise {
   id: string; name: string; zh?: string; tier: Tier; standing: boolean; chair: boolean;
   benefit: 'Balance' | 'Strength' | 'Mobility' | 'Breathing'; icon: IconName;
+  cat?: Category; equip?: 'Dumbbells' | 'Ankle weights' | 'A wall';
 }
+
+const CATEGORIES: { id: Category | 'all'; label: string; icon: IconName }[] = [
+  { id: 'all', label: 'All', icon: 'check_circle' },
+  { id: 'gentle', label: 'Gentle', icon: 'chair' },
+  { id: 'balance', label: 'Balance', icon: 'stand' },
+  { id: 'taichi', label: 'Tai chi & 八段锦', icon: 'open_arms' },
+  { id: 'strength', label: 'Strength', icon: 'dumbbell' },
+];
 
 const EXERCISES: MockExercise[] = [
   { id: 'arm_raise', name: 'Overhead arm raise', tier: 1, standing: false, chair: false, benefit: 'Mobility', icon: 'arms' },
@@ -36,7 +46,19 @@ const EXERCISES: MockExercise[] = [
   { id: 'baduanjin_punch', name: 'Punching with fierce eyes', zh: '攒拳怒目增气力', tier: 3, standing: true, chair: false, benefit: 'Strength', icon: 'figure' },
   { id: 'baduanjin_toe_bounce', name: 'Bouncing on the toes', zh: '背后七颠百病消', tier: 3, standing: true, chair: false, benefit: 'Balance', icon: 'stand' },
   { id: 'taichi_white_crane', name: 'White crane spreads wings', zh: '白鹤亮翅', tier: 3, standing: true, chair: false, benefit: 'Balance', icon: 'figure' },
+  { id: 'seated_press', name: 'Seated shoulder press', tier: 1, standing: false, chair: false, benefit: 'Strength', icon: 'dumbbell', cat: 'strength', equip: 'Dumbbells' },
+  { id: 'wall_pushup', name: 'Wall push-up', tier: 2, standing: true, chair: false, benefit: 'Strength', icon: 'arms', cat: 'strength', equip: 'A wall' },
+  { id: 'hammer_curl', name: 'Hammer curl', tier: 2, standing: true, chair: false, benefit: 'Strength', icon: 'dumbbell', cat: 'strength', equip: 'Dumbbells' },
+  { id: 'dumbbell_row', name: 'One-arm row', tier: 2, standing: true, chair: true, benefit: 'Strength', icon: 'dumbbell', cat: 'strength', equip: 'Dumbbells' },
+  { id: 'weighted_calf_raise', name: 'Heel raise with dumbbell', tier: 2, standing: true, chair: true, benefit: 'Balance', icon: 'dumbbell', cat: 'strength', equip: 'Dumbbells' },
+  { id: 'ankle_hip_abduction', name: 'Side hip raise, ankle weights', tier: 2, standing: true, chair: true, benefit: 'Strength', icon: 'leg', cat: 'strength', equip: 'Ankle weights' },
+  { id: 'weighted_sit_to_stand', name: 'Sit to stand with dumbbells', tier: 3, standing: true, chair: false, benefit: 'Strength', icon: 'dumbbell', cat: 'strength', equip: 'Dumbbells' },
+  { id: 'farmer_carry', name: "Farmer's carry walk", tier: 3, standing: true, chair: false, benefit: 'Strength', icon: 'dumbbell', cat: 'strength', equip: 'Dumbbells' },
 ];
+
+/** Category of the rows above that don't set one: seated → Gentle, 八段锦/太极/dance → Tai chi, rest → Balance. */
+const categoryOf = (e: MockExercise): Category => e.cat
+  ?? (!e.standing ? 'gentle' : /^(baduanjin|taichi|square)/.test(e.id) ? 'taichi' : 'balance');
 
 // Mock progress: the elder is on Easy and has 4 of 6 good sessions toward Medium.
 const CURRENT_TIER: Tier = 1;
@@ -112,6 +134,7 @@ function ExerciseCard({ e }: { e: MockExercise }) {
         <span className="lib-name">{e.name}</span>
         {e.zh && <span className="lib-zh">{e.zh}</span>}
         <span className="lib-meta">{e.standing ? 'Standing' : 'Seated'} · {e.benefit}</span>
+        {e.equip && <span className="lib-equip"><Icon name={e.equip === 'A wall' ? 'stand' : 'dumbbell'} size={18} />{e.equip}</span>}
         {isLocked && <span className="lib-lock"><Icon name="lock" size={20} /><span className="sr-only">Locked</span></span>}
       </button>
     </li>
@@ -119,12 +142,23 @@ function ExerciseCard({ e }: { e: MockExercise }) {
 }
 
 function LibraryScreen() {
+  const [cat, setCat] = useState<Category | 'all'>('all');
+  const shown = EXERCISES.filter((e) => cat === 'all' || categoryOf(e) === cat);
   return (
     <main className="settings-screen lib-screen">
-      <h1>All exercises</h1>
+      <h1>Exercises</h1>
       <p className="lead">Start easy. New exercises unlock as you get stronger.</p>
       <LevelCard />
-      {([1, 2, 3] as Tier[]).map((t) => (
+      <div className="lib-cats" role="group" aria-label="Exercise type">
+        {CATEGORIES.map((c) => (
+          <button key={c.id} className="lib-cat" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
+            <Icon name={c.icon} size={22} /><span>{c.label}</span>
+            <span className="lib-cat-n">{c.id === 'all' ? EXERCISES.length : EXERCISES.filter((e) => categoryOf(e) === c.id).length}</span>
+          </button>
+        ))}
+      </div>
+      {cat === 'strength' && <p className="note lib-equip-note"><Icon name="dumbbell" size={26} />Strength moves use light dumbbells (0.5–2 kg) or water bottles. They join your plan once you tick dumbbells in Settings.</p>}
+      {([1, 2, 3] as Tier[]).filter((t) => shown.some((e) => e.tier === t)).map((t) => (
         <section key={t} className="lib-tier" aria-labelledby={`tier-${t}`}>
           <header className="lib-tier-head">
             <h2 id={`tier-${t}`}>{TIER_NAME[t]}</h2>
@@ -133,7 +167,7 @@ function LibraryScreen() {
               <Icon name={t <= CURRENT_TIER ? 'check' : 'lock'} size={20} />{t <= CURRENT_TIER ? 'Unlocked' : 'Locked'}
             </span>
           </header>
-          <ul className="lib-grid">{EXERCISES.filter((e) => e.tier === t).map((e) => <ExerciseCard key={e.id} e={e} />)}</ul>
+          <ul className="lib-grid">{shown.filter((e) => e.tier === t).map((e) => <ExerciseCard key={e.id} e={e} />)}</ul>
         </section>
       ))}
     </main>
@@ -145,13 +179,15 @@ function DetailScreen({ e }: { e: MockExercise }) {
   const steps = STEPS[e.id] ?? DEFAULT_STEPS;
   return (
     <main className="settings-screen lib-screen">
-      <BackBar to="library" label="All exercises" />
+      <BackBar to="library" label="Exercises" />
       <div>
         <h1>{e.name}</h1>
         {e.zh && <p className="lib-detail-zh">{e.zh}</p>}
       </div>
       <ul className="lib-tags">
         <li className={`lib-tag tier-${e.tier}`}>{TIER_NAME[e.tier]}</li>
+        <li className="lib-tag">{CATEGORIES.find((c) => c.id === categoryOf(e))?.label}</li>
+        {e.equip && <li className="lib-tag"><Icon name="dumbbell" size={20} />{e.equip}</li>}
         <li className="lib-tag">{e.standing ? 'Standing' : 'Seated'}</li>
         <li className="lib-tag">Good for {e.benefit.toLowerCase()}</li>
         {e.chair && <li className="lib-tag"><Icon name="chair" size={20} />Hold a chair</li>}
@@ -167,6 +203,7 @@ function DetailScreen({ e }: { e: MockExercise }) {
         <h2>How to do it</h2>
         <ol className="lib-steps">{steps.map((s, i) => <li key={i}><span className="lib-step-n">{i + 1}</span><span>{s}</span></li>)}</ol>
       </article>
+      {e.equip === 'Dumbbells' && <p className="note lib-safety"><Icon name="alert" size={26} />Use light dumbbells, 0.5–2 kg, or two water bottles. Never hold your breath while lifting.</p>}
       {e.chair && <p className="note lib-safety"><Icon name="alert" size={26} />Stand beside a sturdy chair and keep one hand on it.</p>}
       {isLocked
         ? <p className="note lib-locked-note"><Icon name="lock" size={26} />Unlocks at {TIER_NAME[e.tier]}: {NEEDED - GOOD} more good sessions. You can still watch how it is done.</p>

@@ -822,3 +822,14 @@ body { background: var(--cream); color: var(--ink-2); font-family: var(--font-bo
 .tab-island-btn:active { transform: scale(0.96); }
 .tab-island-btn:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; }
 .tab-island-btn[aria-current='page'] { background: linear-gradient(90deg, var(--orange), var(--amber)); color: var(--ink); box-shadow: 0 6px 18px rgba(255, 106, 0, 0.3); }
+
+/* Category chips (UI preview): wrap instead of sideways scroll (elders may not find hidden chips); selected chip is solid ink like .btn-primary. */
+.lib-cats { display: flex; flex-wrap: wrap; gap: 10px; padding: 4px 0 8px; }
+.lib-cat { flex: 0 0 auto; min-height: 56px; padding: 0 20px; border: 0; border-radius: 9999px; background: var(--white); box-shadow: var(--shadow-card); color: var(--ink-2); font-family: var(--font-body); font-size: 1rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: transform 150ms ease-out; }
+.lib-cat:active { transform: scale(0.97); }
+.lib-cat:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+.lib-cat[aria-pressed='true'] { background: var(--ink); color: #fff; box-shadow: none; }
+.lib-cat-n { min-width: 28px; height: 28px; padding: 0 6px; box-sizing: border-box; border-radius: 9999px; background: var(--surface); color: var(--ink-variant); font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.lib-cat[aria-pressed='true'] .lib-cat-n { background: rgba(255, 255, 255, 0.18); color: #fff; }
+.lib-equip { margin-top: 4px; padding: 4px 12px; border-radius: 9999px; background: #E8EEF8; color: #1F3A66; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+.lib-equip-note { display: flex; align-items: center; gap: 12px; text-align: left; background: #E8EEF8; color: #1F3A66; }
