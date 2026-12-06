@@ -123,8 +123,12 @@ All positions use MediaPipe landmark indices: nose 0, shoulders 11/12, elbows 13
 | `seated_march` | Seated marching | seated | hip | (baselineKneeY − kneeY) / torso, per leg, alternating | 0.05 | 0.12 | 0.2 | 10 / 14 / 20 |
 | `knee_extension` | Seated knee straighten | seated | knee | (baselineAnkleY − ankleY) / torso, per leg | 0.1 | 0.3 | 0.5 | 6 / 8 / 10 |
 | `sit_to_stand` | Sit to stand | standing | knee, hip, back | (baselineHipY − hipY) / torso | 0.15 | 0.5 | 0.7 | 4 / 6 / 8 |
+| `side_bend` | Standing side bend | standing | back, shoulder | signed lean of the mid-shoulder → mid-hip line minus the baseline lean (°), one counter per side | 4 | 10 | 15 | 6 / 8 / 10 |
+| `wall_push_up` | Wall push-up | standing | shoulder, wrist | 180 − angle shoulder–elbow–wrist (°), max over visible sides; camera side-on | 30 | 50 | 70 | 4 / 6 / 8 |
 
-- **Baseline** values (knee, ankle, hip Y) = median over the first 1.5s of the exercise while the elder rests ("sit still for a moment").
+- **No floor push-up, ever:** it is unsafe for ages 60–90 and would trigger the fall detector (§10). Only the wall version exists.
+- `wall_push_up` needs only one whole side (shoulder, elbow, wrist, hip) in view. `side_bend` and `wall_push_up` show and speak a short "how to stand" line, and get 20 s to get into position before the "Let's move on" clock starts (§8.2).
+- **Baseline** values (knee, ankle, hip Y; resting lean for `side_bend`) = median over the first 1.5s of the exercise while the elder rests ("sit still for a moment").
 - **Front-view limit:** `knee_extension` uses ankle height, not the knee angle, because a leg straightening toward the camera barely changes its 2D angle. This is the least reliable metric. Verify on day 1, and drop it if it can't reach 80% accuracy.
 - Each exercise has a **demo video** (`/public/videos/<id>.mp4`, 10–15s loop, mirrored, recorded by the team) and **cue audio** per language.
 
@@ -144,6 +148,7 @@ allowed = library
   .filter(e => !seatedOnly || e.position == 'seated')
   .filter(e => intersection(e.stresses, painAreas) is empty)
 if screeningFlag: allowed = allowed ∩ {breathing, arm_raise, side_raise, bicep_curl}
+if ageBand == '80+': remove side_bend
 breathing is always allowed
 ```
 
@@ -204,7 +209,7 @@ Accept the AI output only if:
 Otherwise, use the **default plan**.
 
 ### 7.3 Default plan (`src/plan/defaultPlan.ts`)
-`breathing → upper-body exercises → lower-body exercises → breathing`, from `allowed`, with reps = level reps, trimmed to fit `sessionMinutes`. The message comes from a fixed per-language template.
+`breathing → upper-body exercises → lower-body exercises → breathing`, from `allowed`, with reps = level reps, trimmed to fit `sessionMinutes` and to at most 6 exercises. While over either limit, `side_bend` and `wall_push_up` are dropped first, so plans made from the original seven exercises are unchanged. The message comes from a fixed per-language template.
 
 ## 8. Session engine
 
@@ -223,7 +228,7 @@ REST ──metric ≥ count──▶ ACTIVE (track peak, start time)
 ACTIVE ──metric ≤ rest──▶ REST, reps += 1, emit RepEvent{ peak, durationMs }
 ```
 - A rep counts at the **count** threshold (generous). **target** only drives cues.
-- Alternating exercises (`seated_march`, `knee_extension`) run one counter per leg. A rep = one lift on either leg.
+- Alternating exercises (`seated_march`, `knee_extension`) run one counter per leg. A rep = one lift on either leg. `side_bend` runs one counter per side the same way.
 - A big **"I did it"** button adds a manual rep (logged separately as `manualReps`).
 - The exercise ends when reps reach the plan, or after 2× the expected time with a gentle "Let's move on."
 
@@ -366,3 +371,4 @@ docs/           PRD.md, SPEC.md
 | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | Server | Gemini free tier via its OpenAI-compatible endpoint (swappable to another provider later) |
 | `TELEGRAM_BOT_TOKEN` | Server | From @BotFather |
 | `VITE_TELEGRAM_BOT_USERNAME` | Client | Bot username for the deep link (not secret) |
+| `VITE_APK_URL` | Client | Android app download link on the landing page. Unset = "coming soon" (not secret) |

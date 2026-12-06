@@ -198,7 +198,6 @@
   "settings.connected": "已连接 ✓",
   "settings.not_connected": "未连接",
   "settings.mobility.independent": "能自己站立",
-  "avatar.orbit_hint": "拖动图片可以转动。",
   "ob.welcome.tagline": "一点一点，越来越强。",
   "ob.language.sub": "华语语音与文字",
   "ob.pain.hint": "点一下身体上的部位，或在下面选择。我们会让那里的动作更轻柔。",
@@ -240,5 +239,12 @@
   "settings.pin_new": "请输入新的 4 位数密码",
   "settings.pin_confirm": "请再输入一次同样的密码",
   "settings.pin_mismatch": "两次输入的密码不一样，请重新开始。",
-  "settings.pin_note": "密码只是防止别人不小心打开这个计划，不会锁住平板。"
+  "settings.pin_note": "密码只是防止别人不小心打开这个计划，不会锁住平板。",
+  "exercise.side_bend": "站立侧弯",
+  "exercise.wall_push_up": "扶墙俯卧撑",
+  "cue.range_side_bend": "很好！再往旁边弯一点，慢慢来。",
+  "cue.range_wall_push_up": "很好！胸口再靠近墙一点。",
+  "session.stand_ready": "请舒服地站好，准备开始。",
+  "exercise.side_bend.how": "一只手叉腰，另一只手举高，慢慢向旁边弯。",
+  "exercise.wall_push_up.how": "侧身对着平板站好，双手扶墙，与肩同高。"
 }

@@ -198,7 +198,6 @@
   "settings.connected": "Sudah disambung ✓",
   "settings.not_connected": "Belum disambung",
   "settings.mobility.independent": "Boleh berdiri sendiri",
-  "avatar.orbit_hint": "Tarik gambar untuk memutarkannya.",
   "ob.welcome.tagline": "Lebih kuat, sedikit demi sedikit.",
   "ob.language.sub": "Suara & paparan",
   "ob.pain.hint": "Ketik mana-mana bahagian badan atau pilih di bawah. Kami akan pastikan senaman lembut di situ.",
@@ -240,5 +239,12 @@
   "settings.pin_new": "Masukkan PIN 4 digit yang baru",
   "settings.pin_confirm": "Masukkan PIN yang sama sekali lagi",
   "settings.pin_mismatch": "Kedua-dua PIN tidak sama. Sila mula semula.",
-  "settings.pin_note": "PIN menghalang orang lain membuka pelan ini secara tidak sengaja. Ia tidak mengunci tablet."
+  "settings.pin_note": "PIN menghalang orang lain membuka pelan ini secara tidak sengaja. Ia tidak mengunci tablet.",
+  "exercise.side_bend": "Bengkok badan ke sisi (berdiri)",
+  "exercise.wall_push_up": "Tekan tubi dinding",
+  "cue.range_side_bend": "Bagus! Condongkan badan sedikit lagi, perlahan-lahan.",
+  "cue.range_wall_push_up": "Bagus! Dekatkan dada anda ke dinding sedikit lagi.",
+  "session.stand_ready": "Berdiri dengan selesa dan bersedia.",
+  "exercise.side_bend.how": "Letakkan sebelah tangan di pinggang dan angkat tangan yang lain. Condongkan badan perlahan-lahan ke sisi.",
+  "exercise.wall_push_up.how": "Berdiri mengiring ke arah tablet, dengan tangan di dinding setinggi bahu."
 }

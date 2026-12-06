@@ -11,6 +11,7 @@ const CUE_IDS = [
   'cant_see_arms', 'cant_see_legs', 'sit_up', 'slow_down', 'move_on',
   'range_arm_raise', 'range_side_raise', 'range_bicep_curl',
   'range_seated_march', 'range_knee_extension', 'range_sit_to_stand',
+  'range_side_bend', 'range_wall_push_up',
   'praise_1', 'praise_2', 'praise_3',
 ];
 
@@ -25,6 +26,10 @@ describe('en.json', () => {
     for (const id of CUE_IDS.filter((c) => c.startsWith('range_') || c === 'slow_down')) {
       expect(t(`cue.${id}`)).toMatch(/^Good!/);
     }
+  });
+
+  test.each(['session.stand_ready', 'exercise.side_bend.how', 'exercise.wall_push_up.how'])('has %s', (key) => {
+    expect((en as Record<string, string>)[key]).toBeTruthy();
   });
 
   test('has the SPEC §12 disclaimer', () => {
@@ -61,12 +66,14 @@ describe('t()', () => {
 
 describe.each([['ms', ms], ['zh', zh], ['ta', ta]] as const)('%s.json (R2-3, D1)', (_name, dict) => {
   const d = dict as Record<string, string>;
-  test('has exactly the keys of en.json', () => {
-    expect(Object.keys(d).sort()).toEqual(Object.keys(en).sort());
+  // The web landing page is English only (Landing.tsx calls t() without a language), so landing.* lives in en.json alone.
+  const appKeys = Object.keys(en).filter((k) => !k.startsWith('landing.'));
+  test('has exactly the keys of en.json (except the English-only landing.*)', () => {
+    expect(Object.keys(d).sort()).toEqual(appKeys.sort());
   });
   test('every value is non-empty and keeps the same {placeholders} as en', () => {
     const vars = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
-    for (const [k, v] of Object.entries(en as Record<string, string>)) {
+    for (const [k, v] of Object.entries(en as Record<string, string>).filter(([k]) => !k.startsWith('landing.'))) {
       expect(d[k], k).toBeTruthy();
       expect(vars(d[k]), k).toEqual(vars(v));
     }

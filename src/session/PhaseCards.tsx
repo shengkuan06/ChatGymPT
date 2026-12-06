@@ -7,8 +7,6 @@ import { REST_SECONDS } from '../plan/duration';
 import { speakKey } from './voice';
 import { ExerciseIcon, Icon } from '../ui/Icons';
 import { Ring } from '../ui/Ring';
-import { useDemoAvatar } from '../avatar3d/useDemoAvatar';
-import ExerciseAvatar from '../avatar3d/ExerciseAvatar';
 
 interface Step { def: ExerciseDef; reps: number }
 const TICK_MS = 250;
@@ -16,11 +14,9 @@ const TICK_MS = 250;
 const amount = (s: Step, lang: Lang) =>
   s.def.timedSeconds !== undefined ? t('session.for_seconds', lang, { s: s.def.timedSeconds }) : t('session.times', lang, { n: s.reps });
 
-/** Demo picture for a step: the 3D avatar when available, else the demo video, else a large exercise icon. */
-function Demo({ step, compact = false }: { step: Step; compact?: boolean }) {
-  const avatar = useDemoAvatar(step.def);
+/** Demo picture for a step: the demo video, else a large exercise icon. */
+function Demo({ step }: { step: Step }) {
   const [videoFailed, setVideoFailed] = useState(false);
-  if (avatar) return <ExerciseAvatar exercise={step.def.id} compact={compact} />;
   if (step.def.timedSeconds === undefined && !videoFailed) {
     return <video className="demo" src={`/videos/${step.def.id}.mp4`} autoPlay loop muted playsInline onError={() => setVideoFailed(true)} />;
   }
@@ -85,7 +81,7 @@ export function RestStep({ next, n, total, lang, onDone }: { next: Step; n: numb
       </div>
       <div className="card up-next-card">
         <p className="up-next-label">{t('rest.up_next', lang, { n, total })}</p>
-        <div className="up-next-media"><Demo step={next} compact /></div>
+        <div className="up-next-media"><Demo step={next} /></div>
         <div className="up-next-foot"><h2>{t(`exercise.${next.def.id}`, lang)}</h2><span>{amount(next, lang)}</span></div>
       </div>
     </section>

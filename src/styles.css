@@ -447,25 +447,6 @@ body { background: var(--cream); color: var(--ink-2); font-family: var(--font-bo
   .settings-row-camera .settings-text span { display: none; }
 }
 
-/* 3D exercise avatar (illustrative style): the demo slot renders a 360-degree
-   orbitable Three.js scene instead of a video; .demo CSS stays for the fallback. */
-.avatar3d { width: 100%; height: 100%; touch-action: none; border-radius: 20px; overflow: hidden; }
-.avatar3d canvas { display: block; width: 100%; height: 100%; }
-.avatar3d-hint { font-size: 0.85rem; color: #6b5f52; text-align: center; margin-top: 4px; }
-
-/* Demo video slot sizing applies to the avatar too (portrait card / landscape overlay). */
-.intro-card .avatar3d { width: 100%; max-height: 30vh; min-height: 180px; }
-.live-card .avatar3d { max-height: 20vh; min-height: 130px; }
-
-.avatar-demo-screen { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 16px; }
-.avatar-demo-canvas { width: 100%; max-width: 640px; height: 60vh; min-height: 320px; }
-.avatar-demo-hint { color: #6b5f52; }
-.avatar-demo-tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 640px; }
-.avatar-demo-tabs .active { background: #4d9b94; color: #fff; }
-@media (max-width: 600px) {
-  .intro-card .avatar3d { max-height: 26vh; }
-  .live-card .avatar3d { max-height: 14vh; min-height: 100px; }
-}
 /* V1: must beat ".session-screen .exercise { gap: 10px }" above; 20px column gap clears the ring's 6px glow */
 @media (max-width: 600px) { .session-screen .live-card { column-gap: 20px; row-gap: 12px; } }
 /* V1: the pill may shrink and wrap inside its column; the ring drops the old absolute offsets (with position:relative, right:16px shifted it left) */

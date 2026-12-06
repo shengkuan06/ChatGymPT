@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../ui/Icons';
 import { LANGS, t } from '../i18n';
 import { speakKey, stopSpeech } from '../session/voice';
@@ -29,7 +29,16 @@ const NAME_MAX = 30;
 const YES_NO = ['yes', 'no'] as const;
 const yesNo = (b?: boolean) => (b === undefined ? undefined : b ? 'yes' : 'no');
 
-export default function Onboarding({ onFinish, onCancel }: { onFinish: (profile: Profile, routine: Routine) => void; onCancel?: () => void }) {
+interface Props {
+  onFinish: (profile: Profile, routine: Routine) => void;
+  onCancel?: () => void;
+  onStarted?: () => void;   // the first answer or Next
+  focusHeading?: boolean;   // opened from another page: move focus here
+}
+
+export default function Onboarding({ onFinish, onCancel, onStarted, focusHeading }: Props) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (focusHeading) heading.current?.focus(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [draft, setDraft] = useState<Draft>({ language: 'en', painAreas: [], usualExercise: [] });
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
@@ -46,6 +55,7 @@ export default function Onboarding({ onFinish, onCancel }: { onFinish: (profile:
   }, [id, lang]);
 
   function next(patch: Draft = {}) {
+    onStarted?.();
     const d = { ...draft, ...patch };
     if (d.activityLevel === 'none') Object.assign(d, { usualExercise: [], usualDuration: 'none' });
     if (d.screening && !anyScreening(d.screening)) d.doctorCleared = false;
@@ -75,7 +85,7 @@ export default function Onboarding({ onFinish, onCancel }: { onFinish: (profile:
         {welcome && (
           <div className="welcome-screen">
             <span className="welcome-mark"><Icon name="bolt" size={48} /></span>
-            <h1 className="welcome-brand">Gerak.</h1>
+            <h1 ref={heading} tabIndex={-1} className="welcome-brand">Gerak.</h1>
             <p className="welcome-tag">{t('ob.welcome.tagline', lang)}</p>
             <button type="button" className="btn-primary welcome-cta" onClick={() => next()}>
               <span>{t('ob.welcome.body', lang).replace(/[.。]$/, '')}</span><Icon name="arrow" size={30} />

@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import { handlePlan } from './plan';
+import { LIBRARY } from '../src/exercises/library';
 
 // T-29 / SPEC §7.1 / CONTRACT §8.1. Mocked fetch; written before the implementation.
 const ENV = { LLM_API_KEY: 'secret-key-123', LLM_MODEL: 'gemini-flash', LLM_BASE_URL: 'https://llm.example/v1' };
@@ -51,6 +52,19 @@ describe('happy path', () => {
     const sent = (f.mock.calls[0] as unknown as [string, RequestInit])[1].body as string;
     expect(sent).not.toContain('012-345');
     expect(sent).toContain('Overhead arm raise');
+  });
+});
+
+describe('allowed list size', () => {
+  const everything = LIBRARY.map(({ id, name, stresses, repsRange, secondsPerRep }) => ({ id, name, stresses, repsRange, secondsPerRep }));
+  test('the whole library (9 exercises) is accepted', async () => {
+    expect(everything).toHaveLength(9);
+    expect((await call(req(body({ allowed: everything })))).status).toBe(200);
+  });
+  test('longer than the library → 400, no upstream call', async () => {
+    const { status, f } = await call(req(body({ allowed: [...everything, ALLOWED[1]] })));
+    expect(status).toBe(400);
+    expect(f).not.toHaveBeenCalled();
   });
 });
 

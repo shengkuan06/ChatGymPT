@@ -6,6 +6,7 @@ export type CueId =
   | 'cant_see_arms' | 'cant_see_legs' | 'sit_up' | 'slow_down' | 'move_on'
   | 'range_arm_raise' | 'range_side_raise' | 'range_bicep_curl'
   | 'range_seated_march' | 'range_knee_extension' | 'range_sit_to_stand'
+  | 'range_side_bend' | 'range_wall_push_up'
   | 'praise_1' | 'praise_2' | 'praise_3';
 
 export interface CueState { lastSpokenMs: number; goodReps: number; praiseIdx: number }
@@ -36,7 +37,7 @@ export function nextCue(s: CueState, input: CueInput): { state: CueState; cue?: 
 
   let cue: CueId | undefined;
   if (notVisibleMs >= NOT_VISIBLE_MS) cue = def.visibilityHint === 'legs' ? 'cant_see_legs' : 'cant_see_arms';
-  // Standing exercises (sit_to_stand) lean forward naturally while rising, so no sit_up there (lead decision).
+  // Standing exercises lean naturally (rising in sit_to_stand, side_bend itself), so no sit_up there (lead decision).
   else if (def.position === 'seated' && leanDeg !== null && leanDeg > MAX_LEAN_DEG) cue = 'sit_up';
   else if (short) cue = `range_${def.id}` as CueId;
   else if (fast) cue = 'slow_down';
