@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { t } from '../i18n';
+import { LANGS, t } from '../i18n';
 import type { Lang, Mobility, Profile, Routine } from '../types';
 import { scheduleSummary, telegramLink, withLink } from './profile';
 import { TelegramLink } from './screens/TelegramLink';
@@ -11,7 +11,6 @@ import { PlanReady } from './screens/PlanReady';
 import CameraSetup from './screens/CameraSetup';
 import { Icon } from '../ui/Icons';
 
-const LANGS: readonly Lang[] = ['en', 'ms', 'zh'];
 const MOBILITY: readonly Mobility[] = ['independent', 'aid', 'seated_only'];
 const NAME_MAX = 30;
 const GROUPS = [[0, 3], [3, 5], [5, 7]] as const; // Stitch 11: plan · people · device

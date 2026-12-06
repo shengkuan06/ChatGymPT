@@ -2,7 +2,9 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import en from './en.json';
 import ms from './ms.json';
 import zh from './zh.json';
-import { t } from './index';
+import ta from './ta.json';
+import { LANGS, t } from './index';
+import type { Lang } from '../types';
 
 // Mock of CONTRACT §6.3 CueId until logic's cues.ts lands (T-12).
 const CUE_IDS = [
@@ -42,7 +44,12 @@ describe('t()', () => {
   });
 
   test('missing language falls back to en', () => {
-    expect(t('cue.sit_up', 'ta')).toBe(t('cue.sit_up', 'en'));
+    expect(t('cue.sit_up', 'xx' as Lang)).toBe(t('cue.sit_up', 'en'));
+  });
+
+  test('every language in types.ts has a dictionary (D1)', () => {
+    expect([...LANGS].sort()).toEqual(['en', 'ms', 'ta', 'zh']);
+    expect(t('session.well_done', 'ta')).not.toBe(t('session.well_done', 'en'));
   });
 
   test('unknown key returns the key and logs an error', () => {
@@ -52,7 +59,7 @@ describe('t()', () => {
   });
 });
 
-describe.each([['ms', ms], ['zh', zh]] as const)('%s.json (R2-3)', (_name, dict) => {
+describe.each([['ms', ms], ['zh', zh], ['ta', ta]] as const)('%s.json (R2-3, D1)', (_name, dict) => {
   const d = dict as Record<string, string>;
   test('has exactly the keys of en.json', () => {
     expect(Object.keys(d).sort()).toEqual(Object.keys(en).sort());
@@ -77,5 +84,6 @@ test('every library exercise has a translated name; en matches library.ts', asyn
     expect(t(`exercise.${def.id}`, 'en')).toBe(def.name);
     expect(t(`exercise.${def.id}`, 'ms')).not.toBe(def.name);
     expect(t(`exercise.${def.id}`, 'zh')).not.toBe(def.name);
+    expect(t(`exercise.${def.id}`, 'ta')).not.toBe(def.name);
   }
 });

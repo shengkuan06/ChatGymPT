@@ -9,7 +9,6 @@ const EN: Record<Tone, string> = {
   normal: "Hello {name}! Here is today's gentle exercise. Go slowly and stop if anything hurts.",
   gentle: "Hello {name}! We've kept today very gentle.",
 };
-// shortcut: Tamil card is hidden (redesign2 decision 1), so ta uses EN; add a TA table if it is shown.
 const TEMPLATES: Record<Lang, Record<Tone, string>> = {
   en: EN,
   ms: {
@@ -20,7 +19,10 @@ const TEMPLATES: Record<Lang, Record<Tone, string>> = {
     normal: '{name}，您好！这是您今天的轻松运动。慢慢做，如果哪里痛就停下来。',
     gentle: '{name}，您好！今天的运动我们安排得特别轻松。',
   },
-  ta: EN,
+  ta: {
+    normal: 'வணக்கம் {name}! இதோ இன்றைய மென்மையான உடற்பயிற்சி. மெதுவாகச் செய்யுங்கள், வலித்தால் நிறுத்துங்கள்.',
+    gentle: 'வணக்கம் {name}! இன்றைய பயிற்சியை மிக மென்மையாக வைத்துள்ளோம்.',
+  },
 };
 
 const BREATH: RoutineItem = { exerciseId: 'breathing', reps: 1 };

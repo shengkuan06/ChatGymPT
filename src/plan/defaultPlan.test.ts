@@ -110,8 +110,9 @@ describe('message', () => {
     expect(defaultPlan(safety(), 10, 'zh').message).toBe('{name}，您好！这是您今天的轻松运动。慢慢做，如果哪里痛就停下来。');
     expect(defaultPlan(safety({ gentle: true }), 10, 'zh').message).toBe('{name}，您好！今天的运动我们安排得特别轻松。');
   });
-  test('ta (hidden) falls back to the English message', () => {
-    expect(defaultPlan(safety(), 10, 'ta').message).toBe(defaultPlan(safety(), 10, 'en').message);
+  test('ta has its own message and keeps {name} (D1)', () => {
+    expect(defaultPlan(safety(), 10, 'ta').message).toMatch(/^வணக்கம் {name}!/);
+    expect(defaultPlan(safety({ gentle: true }), 10, 'ta').message).toMatch(/^வணக்கம் {name}!/);
   });
 });
 

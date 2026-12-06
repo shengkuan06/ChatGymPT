@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../ui/Icons';
-import { t } from '../i18n';
+import { LANGS, t } from '../i18n';
 import { speakKey, stopSpeech } from '../session/voice';
-import type { ActivityLevel, AgeBand, BodyArea, Lang, Mobility, Profile, Routine, UsualDuration, UsualExercise } from '../types';
+import type { ActivityLevel, AgeBand, BodyArea, Mobility, Profile, Routine, UsualDuration, UsualExercise } from '../types';
 import { buildProfile } from './profile';
 import CameraSetup from './screens/CameraSetup';
 import { PlanReady } from './screens/PlanReady';
@@ -18,7 +18,6 @@ import { PainMap } from './screens/PainMap';
 import { NextButton } from './screens/NextButton';
 import type { IconName } from '../ui/Icons';
 
-const LANGS: readonly Lang[] = ['en', 'ms', 'zh']; // redesign2: Tamil stays hidden
 const AGES: readonly AgeBand[] = ['60-69', '70-79', '80+'];
 const MOBILITY: readonly Mobility[] = ['independent', 'aid', 'seated_only'];
 const MOBILITY_ICON: Record<Mobility, IconName> = { independent: 'open_arms', aid: 'cane', seated_only: 'chair' };
