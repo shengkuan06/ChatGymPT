@@ -29,7 +29,7 @@ const NAME_MAX = 30;
 const YES_NO = ['yes', 'no'] as const;
 const yesNo = (b?: boolean) => (b === undefined ? undefined : b ? 'yes' : 'no');
 
-export default function Onboarding({ onFinish }: { onFinish: (profile: Profile, routine: Routine) => void }) {
+export default function Onboarding({ onFinish, onCancel }: { onFinish: (profile: Profile, routine: Routine) => void; onCancel?: () => void }) {
   const [draft, setDraft] = useState<Draft>({ language: 'en', painAreas: [], usualExercise: [] });
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
@@ -80,6 +80,7 @@ export default function Onboarding({ onFinish }: { onFinish: (profile: Profile, 
             <button type="button" className="btn-primary welcome-cta" onClick={() => next()}>
               <span>{t('ob.welcome.body', lang).replace(/[.。]$/, '')}</span><Icon name="arrow" size={30} />
             </button>
+            {onCancel && <button type="button" className="pill-btn" onClick={onCancel}>{t('people.back', lang)}</button>}
           </div>
         )}
         {id === 'language' && (

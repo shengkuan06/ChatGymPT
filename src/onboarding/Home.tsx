@@ -6,7 +6,7 @@ import { ExerciseIcon, Icon } from '../ui/Icons';
 import { WeekRow } from '../ui/WeekRow';
 
 /** Elder's home: one big Start button, today's status, footer disclaimer. */
-export default function Home({ state, saveFailed, remindersOff = false, onStart, onSettings, onStreak }: { state: Required<Omit<StoredState, 'sessions'>> & StoredState; saveFailed: boolean; remindersOff?: boolean; onStart: () => void; onSettings: () => void; onStreak?: () => void }) {
+export default function Home({ state, saveFailed, remindersOff = false, onStart, onSettings, onStreak, onSwitch }: { state: Required<Omit<StoredState, 'sessions'>> & StoredState; saveFailed: boolean; remindersOff?: boolean; onStart: () => void; onSettings: () => void; onStreak?: () => void; onSwitch?: () => void }) {
   const { profile, routine, sessions } = state;
   const lang = profile.language;
   const done = doneToday(sessions);
@@ -14,7 +14,10 @@ export default function Home({ state, saveFailed, remindersOff = false, onStart,
     <main className="home-screen">
       <header className="home-top">
         <h1>{t('home.hello', lang, { name: profile.name })}</h1>
-        <button className="pill-btn" onClick={onSettings}><Icon name="gear" /><span>{t('settings.title', lang)}</span></button>
+        <div className="home-actions">
+          {onSwitch && <button className="pill-btn" onClick={onSwitch}><Icon name="person" /><span>{t('people.switch', lang)}</span></button>}
+          <button className="pill-btn" onClick={onSettings}><Icon name="gear" /><span>{t('settings.title', lang)}</span></button>
+        </div>
       </header>
       {saveFailed && <p className="note note-error" role="alert">{t('error.save_failed', lang)}</p>}
       {remindersOff && <p className="note" role="status">{t('reminder.off', lang)}</p>}

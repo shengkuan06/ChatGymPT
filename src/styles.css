@@ -755,3 +755,25 @@ body { background: var(--cream); color: var(--ink-2); font-family: var(--font-bo
 @media (min-width: 601px) { .home-card .chips { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
 .home-screen .disclaimer { border: 0; background: none; padding: 0 16px; font-size: 0.85rem; }
 .intro-step, .rest-step { max-width: 1056px; margin: 0 auto; }
+
+/* D3 accounts: "Who is exercising?" picker, PIN pad, Home actions */
+.home-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.people-screen { min-height: 100vh; box-sizing: border-box; padding-top: 48px; }
+.people-screen h1 { font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 4.5vw, 2.5rem); color: var(--ink-2); }
+.people { width: 100%; max-width: 760px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+.person { position: relative; min-height: 200px; border: 0; border-radius: 36px; background: var(--white); box-shadow: var(--shadow-card); font-family: var(--font-body); font-size: 1.3rem; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
+.person small { font-size: 1rem; color: var(--ink-variant); }
+.person:focus-visible, .pin-key:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+.person .avatar { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; color: var(--white); font-size: 2rem; font-weight: 700; }
+.person-add { background: transparent; border: 3px dashed var(--ink-variant); box-shadow: none; }
+.person-add .avatar { background: var(--surface); color: var(--ink-2); }
+.person-lock { position: absolute; top: 18px; right: 22px; color: var(--ink-variant); }
+.pinpad { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.pin-dots { display: flex; gap: 18px; }
+.pin-dots span { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--ink); }
+.pin-dots span.on { background: var(--ink); }
+.pin-keys { display: grid; grid-template-columns: repeat(3, 96px); gap: 14px; }
+.pin-key { height: 96px; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink); font-family: var(--font-body); font-size: 2rem; font-weight: 700; cursor: pointer; }
+.pin-key:active { transform: scale(0.96); }
+.pin-clear { font-size: 1.05rem; grid-column: 1; }
+.settings-pin { display: flex; flex-direction: column; align-items: center; gap: 20px; }
