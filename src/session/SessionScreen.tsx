@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { t } from '../i18n';
 import { getExercise } from '../exercises/library';
+import { itemSeconds } from '../plan/duration';
 import type { EndedBy, Pose, Profile, Routine, SessionLog } from '../types';
 import Controls from './Controls';
 import ExerciseStep from './ExerciseStep';
@@ -22,10 +23,12 @@ interface Props { profile: Profile; routine: Routine; sessions?: SessionLog[]; o
 /** Plays the routine in order with one camera for the whole session; saves a 'completed' log at the end. */
 export default function SessionScreen({ profile, routine, sessions = [], onSave, onExit }: Props) {
   const lang = profile.language;
-  const steps = routine.items.flatMap((it) => {
+  // Memoised: ExerciseStep restarts when its def object changes. Timed items run itemSeconds (30 s warm-up, plan D1).
+  const steps = useMemo(() => routine.items.flatMap((it, i) => {
     const def = getExercise(it.exerciseId);
-    return def ? [{ def, reps: it.reps }] : []; // unknown ids are skipped, never crash a session
-  });
+    if (!def) return []; // unknown ids are skipped, never crash a session
+    return [{ def: def.timedSeconds === undefined ? def : { ...def, timedSeconds: itemSeconds(it, i) }, reps: it.reps }];
+  }), [routine.items]);
   const [{ phase, idx }, setPos] = useState<{ phase: Phase; idx: number }>({ phase: 'intro', idx: 0 });
   const advance = () => setPos((p) => afterPhase(p.phase, p.idx, steps.length));
   const [results, setResults] = useState<SessionLog['results']>([]);

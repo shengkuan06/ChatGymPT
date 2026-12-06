@@ -26,15 +26,21 @@ export function filterExercises(profile: Profile): SafetyResult {
   const seatedOnly = profile.mobility !== 'independent' || profile.fellPast12m || screeningFlag;
   const pain = new Set(profile.painAreas);
 
+  const level = levelFor(profile, screeningFlag);
+  // shortcut: the profile level is the tier cap until Phase 3 adds unlocked tiers; a past fall caps at 2 until then.
+  const maxTier = profile.fellPast12m ? Math.min(level, 2) : level;
+  const owned = new Set<string>(['none', 'wall', ...(profile.equipment ?? [])]); // ?? : profiles saved before the field
   const allowed = LIBRARY.filter((e) => e.id === 'breathing' || (
     (!seatedOnly || e.position === 'seated')
     && !e.stresses.some((a) => pain.has(a))
     && (!screeningFlag || SCREENING_ALLOWED.has(e.id))
+    && e.tier <= maxTier
+    && owned.has(e.equipment) // farmer_carry (walking) needs no own rule: seatedOnly already covers mobility aid
   ));
 
   return {
     allowed,
-    level: levelFor(profile, screeningFlag),
+    level,
     screeningFlag,
     seatedOnly,
     gentle: allowed.filter((e) => e.id !== 'breathing').length < 2,

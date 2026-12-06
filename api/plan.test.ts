@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import { handlePlan } from './plan';
+import { LIBRARY } from '../src/exercises/library';
 
 // T-29 / SPEC §7.1 / CONTRACT §8.1. Mocked fetch; written before the implementation.
 const ENV = { LLM_API_KEY: 'secret-key-123', LLM_MODEL: 'gemini-flash', LLM_BASE_URL: 'https://llm.example/v1' };
@@ -51,6 +52,18 @@ describe('happy path', () => {
     const sent = (f.mock.calls[0] as unknown as [string, RequestInit])[1].body as string;
     expect(sent).not.toContain('012-345');
     expect(sent).toContain('Overhead arm raise');
+  });
+});
+
+describe('plan Phase 1: the whole library can be offered', () => {
+  test('all 33 library ids are accepted (the old limit of 7 rejected them) and get tier/category/tracking', async () => {
+    const all = LIBRARY.map((e) => ({ id: e.id }));
+    const { status, f } = await call(req(body({ allowed: all })));
+    expect(status).toBe(200);
+    const user = JSON.parse(JSON.parse((f.mock.calls[0] as unknown as [string, RequestInit])[1].body as string).messages[1].content);
+    expect(user.allowed).toHaveLength(33);
+    expect(user.allowed.find((a: { id: string }) => a.id === 'baduanjin_sky'))
+      .toMatchObject({ tier: 2, category: 'taichi', tracking: 'guided', timedSeconds: 60 });
   });
 });
 

@@ -14,7 +14,7 @@ const NOW = new Date('2026-12-05T01:00:00.000Z');
 
 describe('buildProfile', () => {
   test('complete draft → Profile with createdAt', () => {
-    expect(buildProfile(full, NOW)).toEqual({ ...full, createdAt: '2026-12-05T01:00:00.000Z' });
+    expect(buildProfile(full, NOW)).toEqual({ equipment: [], ...full, createdAt: '2026-12-05T01:00:00.000Z' });
   });
   test.each(['name', 'ageBand', 'mobility', 'activityLevel', 'usualDuration', 'fellPast12m', 'screening',
     'schedule', 'sessionMinutes', 'emergencyContact'] as const)('missing %s → null', (k) => {
@@ -27,7 +27,7 @@ describe('buildProfile', () => {
   });
   test('optional lists default to empty, doctorCleared to false', () => {
     const { painAreas: _p, usualExercise: _u, doctorCleared: _d, ...rest } = full;
-    expect(buildProfile(rest, NOW)).toMatchObject({ painAreas: [], usualExercise: [], doctorCleared: false });
+    expect(buildProfile(rest, NOW)).toMatchObject({ painAreas: [], usualExercise: [], equipment: [], doctorCleared: false });
   });
 });
 
@@ -54,7 +54,7 @@ test('plan summary counts exercises without breathing, minutes from estimateSeco
   const r = { items: [{ exerciseId: 'breathing', reps: 1 }, { exerciseId: 'arm_raise', reps: 8 }, { exerciseId: 'breathing', reps: 1 }],
     message: '', source: 'default' as const, createdAt: '' };
   expect(planExercises(r)).toBe(1);
-  expect(planMinutes(r)).toBe(5); // 60 + 8×4 + 60 + 2×60 rest = 272 s
+  expect(planMinutes(r)).toBe(4); // 30 + 8×4 + 60 + 2×60 rest = 242 s
 });
 
 test('withLink returns a new profile with chatId and linkSig set, original untouched', () => {

@@ -1,4 +1,4 @@
-import type { Lang, Profile, Routine, SessionLog } from '../types';
+import type { Equipment, Lang, Profile, Routine, SessionLog } from '../types';
 import { t } from '../i18n';
 import { estimateSeconds } from '../plan/duration';
 import type { Draft } from './flow';
@@ -10,11 +10,15 @@ const REQUIRED = ['name', 'ageBand', 'mobility', 'activityLevel', 'usualDuration
 export function buildProfile(d: Draft, now = new Date()): Profile | null {
   if (REQUIRED.some((k) => d[k] === undefined) || d.cameraConsent !== true) return null;
   return {
-    language: 'en', painAreas: [], usualExercise: [], doctorCleared: false,
+    language: 'en', painAreas: [], usualExercise: [], equipment: [], doctorCleared: false,
     ...d,
     createdAt: now.toISOString(),
   } as Profile;
 }
+
+/** Plan D9 question. 'none' is a pick of its own so Next works; it is never stored. */
+export const EQUIPMENT_OPTIONS = ['dumbbells', 'ankle_weights', 'none'] as const;
+export const withoutNone = (v: readonly string[]) => v.filter((x): x is Equipment => x !== 'none');
 
 /** 'YYYY-MM-DD' in the device's local calendar (SessionLog.date). */
 export function localDate(d = new Date()): string {

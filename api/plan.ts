@@ -39,6 +39,7 @@ const BODY_AREAS = ['neck', 'shoulder', 'back', 'hip', 'knee', 'ankle', 'wrist']
 const USUAL_EXERCISE = ['walking', 'taichi', 'dance', 'stretching', 'gardening', 'swimming', 'other'];
 const PROFILE_KEYS = [...Object.keys(ENUMS), 'painAreas', 'usualExercise'].sort();
 const ALLOWED_KEYS = ['id', 'name', 'stresses', 'repsRange', 'secondsPerRep'];
+const MAX_ALLOWED = 40; // the whole library (33) fits; was 7, which rejected every request once the library grew
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -54,14 +55,15 @@ function parseBody(b: unknown) {
   if (!isObj(profile) || !sameKeys(profile, PROFILE_KEYS)) return null; // rejects name, phone, any extra key
   for (const [k, values] of Object.entries(ENUMS)) if (!(values as readonly unknown[]).includes(profile[k])) return null;
   if (!listOf(profile.painAreas, BODY_AREAS) || !listOf(profile.usualExercise, USUAL_EXERCISE)) return null;
-  if (!Array.isArray(allowed) || allowed.length === 0 || allowed.length > 7) return null;
+  if (!Array.isArray(allowed) || allowed.length === 0 || allowed.length > MAX_ALLOWED) return null;
   const exercises = [];
   for (const a of allowed) {
     if (!isObj(a) || !Object.keys(a).every((k) => ALLOWED_KEYS.includes(k))) return null;
     const def = typeof a.id === 'string' ? getExercise(a.id) : undefined;
     if (!def) return null;
     // Server library data only: client-sent name/stresses can never smuggle free text to the LLM.
-    exercises.push({ id: def.id, name: def.name, stresses: def.stresses, repsRange: def.repsRange, secondsPerRep: def.secondsPerRep });
+    exercises.push({ id: def.id, name: def.name, stresses: def.stresses, repsRange: def.repsRange, secondsPerRep: def.secondsPerRep,
+      tier: def.tier, category: def.category, tracking: def.tracking, ...(def.timedSeconds !== undefined && { timedSeconds: def.timedSeconds }) });
   }
   return { profile, allowed: exercises };
 }
@@ -79,8 +81,11 @@ const systemPrompt = (language: string) => [
   'You plan a gentle exercise routine for an older adult. Reply with JSON only:',
   '{"routine":[{"id":string,"reps":number}],"message":string}.',
   'Use only ids from "allowed". Start and end with "breathing" (reps 1). 3 to 7 items, no other repeats.',
-  'Each reps must be within that exercise repsRange. Fit within sessionMinutes: 60s per breathing,',
-  'reps x secondsPerRep per exercise, plus 60s rest between items (none after the last). Order to suit usualExercise.',
+  'Exercises with tracking "hold" or "guided" use reps 1 and take their timedSeconds; others: reps within repsRange.',
+  'Fit within sessionMinutes: first breathing 30s, last breathing 60s, reps x secondsPerRep per rep exercise,',
+  'plus 60s rest between items (none after the last).',
+  'Mix at least two categories when possible. Favour categories matching usualExercise',
+  '(taichi or dance -> category "taichi"). Order to suit usualExercise.',
   `message: one short friendly sentence in ${LANG_NAMES[language]}, max 200 chars, may use {name}, no links.`,
 ].join(' ');
 

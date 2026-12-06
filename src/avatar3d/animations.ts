@@ -1,5 +1,6 @@
 import { getExercise, type ExerciseId } from '../exercises/library';
 import { FEET_Z, SEATED_KNEE, type Rig } from './character';
+import type { AdvancedId } from './advancedAnimations';
 
 /**
  * Per-exercise pose drivers. Each takes elapsed seconds and sets the rig's
@@ -154,13 +155,15 @@ export function withLife(driver: AnimationDriver, amount: number): AnimationDriv
   };
 }
 
-const DRIVERS: Record<ExerciseId, AnimationDriver> = {
+// The other ids play ADVANCED drivers (advancedAnimations.ts).
+export type BasicId = Exclude<ExerciseId, AdvancedId>;
+const DRIVERS: Record<BasicId, AnimationDriver> = {
   breathing: withLife(breathing, 0.35), arm_raise: withLife(armRaise, 0.5),
   side_raise: withLife(sideRaise, 0.5), bicep_curl: withLife(bicepCurl, 0.5),
   seated_march: withLife(seatedMarch, 0.6), knee_extension: withLife(kneeExtension, 0.5),
   sit_to_stand: withLife(sitToStand, 0.8),
 };
 
-export function getAnimation(id: ExerciseId): AnimationDriver {
+export function getAnimation(id: BasicId): AnimationDriver {
   return DRIVERS[id];
 }

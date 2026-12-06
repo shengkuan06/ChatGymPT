@@ -5,10 +5,10 @@ import { t } from '../i18n';
 const NO = { heartCondition: false, chestPain: false, dizziness: false, recentSurgery: false };
 
 describe('screenOrder', () => {
-  test('full order (SPEC §4, screens 1–16)', () => {
+  test('full order (SPEC §4, screens 1–16 + plan D9 equipment)', () => {
     expect(screenOrder({ activityLevel: '1-2', screening: { ...NO, dizziness: true } })).toEqual([
       'welcome', 'language', 'name', 'age', 'mobility', 'pain', 'activity', 'usual', 'duration',
-      'fall', 'health', 'doctor', 'schedule', 'minutes', 'contact', 'telegram', 'consent', 'camera', 'plan',
+      'equipment', 'fall', 'health', 'doctor', 'schedule', 'minutes', 'contact', 'telegram', 'consent', 'camera', 'plan',
     ]);
   });
 
@@ -57,18 +57,19 @@ describe('progress (N-1)', () => {
     screenOrder({ activityLevel: '3+', screening: { ...NO, chestPain: true } }), // doctor shown too
   ];
   test('the total is the same number for every path through the flow', () => {
-    expect(new Set(orders.map((o) => progress(o, 0).total))).toEqual(new Set([16]));
+    expect(new Set(orders.map((o) => progress(o, 0).total))).toEqual(new Set([17]));
   });
   test('the total never changes while stepping through one flow', () => {
-    for (const o of orders) for (let i = 0; i < o.length; i++) expect(progress(o, i).total).toBe(16);
+    for (const o of orders) for (let i = 0; i < o.length; i++) expect(progress(o, i).total).toBe(17);
   });
   test('position counts main screens only and a conditional screen shares the previous position', () => {
     const o = screenOrder({ activityLevel: '1-2', screening: { ...NO, dizziness: true } });
     expect(progress(o, 0).pos).toBe(1);
     expect(progress(o, o.indexOf('activity')).pos).toBe(7);
     expect(progress(o, o.indexOf('usual')).pos).toBe(7);
-    expect(progress(o, o.indexOf('fall')).pos).toBe(8);
+    expect(progress(o, o.indexOf('equipment')).pos).toBe(8);
+    expect(progress(o, o.indexOf('fall')).pos).toBe(9);
     expect(progress(o, o.indexOf('doctor')).pos).toBe(progress(o, o.indexOf('health')).pos);
-    expect(progress(o, o.length - 1).pos).toBe(16);
+    expect(progress(o, o.length - 1).pos).toBe(17);
   });
 });

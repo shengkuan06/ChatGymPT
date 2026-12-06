@@ -4,6 +4,7 @@ import type { Profile, Routine } from '../../types';
 import { filterExercises } from '../../safety/filter';
 import { getExercise } from '../../exercises/library';
 import { defaultPlan } from '../../plan/defaultPlan';
+import { itemSeconds } from '../../plan/duration';
 import { buildRoutine } from '../../plan/client';
 import { ExerciseIcon, Icon } from '../../ui/Icons';
 import { Ring } from '../../ui/Ring';
@@ -51,7 +52,7 @@ export function PlanReady({ profile, onDone }: { profile: Profile; onDone: (rout
                 <li key={i}>
                   <span className="plan-icon"><ExerciseIcon id={it.exerciseId} size={30} /></span>
                   <span className="plan-name">{def ? t(`exercise.${def.id}`, lang) : it.exerciseId}</span>
-                  <span className="plan-reps">{def?.timedSeconds ? t('session.for_seconds', lang, { s: def.timedSeconds }) : t('session.times', lang, { n: it.reps })}</span>
+                  <span className="plan-reps">{def?.timedSeconds ? t('session.for_seconds', lang, { s: itemSeconds(it, i) }) : t('session.times', lang, { n: it.reps })}</span>
                 </li>
               );
             })}

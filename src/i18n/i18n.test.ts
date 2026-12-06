@@ -9,6 +9,7 @@ const CUE_IDS = [
   'cant_see_arms', 'cant_see_legs', 'sit_up', 'slow_down', 'move_on',
   'range_arm_raise', 'range_side_raise', 'range_bicep_curl',
   'range_seated_march', 'range_knee_extension', 'range_sit_to_stand',
+  'range_calf_raise', 'range_mini_squat', 'range_side_leg_raise',
   'praise_1', 'praise_2', 'praise_3',
 ];
 

@@ -1,12 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { t } from '../i18n';
 import type { Lang, Mobility, Profile, Routine } from '../types';
-import { scheduleSummary, telegramLink, withLink } from './profile';
+import { EQUIPMENT_OPTIONS, scheduleSummary, telegramLink, withLink, withoutNone } from './profile';
 import { TelegramLink } from './screens/TelegramLink';
 import { Schedule } from './screens/Schedule';
 import { Minutes } from './screens/Minutes';
 import { Contact } from './screens/Contact';
 import { Choice } from './screens/Choice';
+import { MultiChoice } from './screens/MultiChoice';
 import { PlanReady } from './screens/PlanReady';
 import CameraSetup from './screens/CameraSetup';
 import { Icon } from '../ui/Icons';
@@ -14,13 +15,13 @@ import { Icon } from '../ui/Icons';
 const LANGS: readonly Lang[] = ['en', 'ms', 'zh'];
 const MOBILITY: readonly Mobility[] = ['independent', 'aid', 'seated_only'];
 const NAME_MAX = 30;
-const GROUPS = [[0, 3], [3, 5], [5, 7]] as const; // Stitch 11: plan · people · device
-type Row = 'profile' | 'schedule' | 'minutes' | 'contact' | 'telegram' | 'camera' | 'language';
+const GROUPS = [[0, 4], [4, 6], [6, 8]] as const; // Stitch 11: plan · people · device
+type Row = 'profile' | 'schedule' | 'minutes' | 'equipment' | 'contact' | 'telegram' | 'camera' | 'language';
 
 const mobilityLabel = (m: Mobility, lang: Lang) => t(m === 'independent' ? 'settings.mobility.independent' : `ob.mobility.${m}`, lang);
 
 /** Stitch 11: one row per setting; each opens the onboarding screen for it and saves to the same profile.
- *  Mobility, session length and language change the plan (or its message), so they go through PlanReady and save a new routine too. */
+ *  Mobility, session length, equipment and language change the plan (or its message), so they go through PlanReady and save a new routine too. */
 export default function Settings({ profile, onSave, onBack }: { profile: Profile; onSave: (p: Profile, routine?: Routine) => void; onBack: () => void }) {
   const [open, setOpen] = useState<Row | null>(null);
   const [replan, setReplan] = useState<Profile | null>(null); // changed profile waiting for its new routine
@@ -28,12 +29,15 @@ export default function Settings({ profile, onSave, onBack }: { profile: Profile
   const [name, setName] = useState(profile.name);
   const linked = telegramLink(profile) !== undefined; // chatId without a sig = not linked (T-55)
   const close = () => { setOpen(null); setReplan(null); };
+  const equipment = profile.equipment ?? []; // profiles saved before plan D9 have none
   const save = (p: Profile) => { onSave(p); close(); };
 
   const rows: { id: Row; icon: Parameters<typeof Icon>[0]['name']; label: string; value: ReactNode }[] = [
     { id: 'profile', icon: 'person', label: t('settings.profile', lang), value: `${profile.name} · ${mobilityLabel(profile.mobility, lang)}` },
     { id: 'schedule', icon: 'calendar', label: t('settings.schedule', lang), value: scheduleSummary(profile.schedule, lang) },
     { id: 'minutes', icon: 'timer', label: t('settings.minutes', lang), value: t('ob.minutes.option', lang, { m: profile.sessionMinutes }) },
+    { id: 'equipment', icon: 'dumbbell', label: t('ob.equipment.q', lang),
+      value: (equipment.length ? equipment : ['none']).map((e) => t(`ob.equipment.${e}`, lang)).join(', ') },
     { id: 'contact', icon: 'contact', label: t('ob.contact.q', lang), value: profile.emergencyContact.name },
     { id: 'telegram', icon: 'send', label: 'Telegram', value: t(linked ? 'settings.connected' : 'settings.not_connected', lang) },
     { id: 'camera', icon: 'camera', label: t('settings.camera', lang), value: t('settings.camera_hint', lang) },
@@ -63,6 +67,12 @@ export default function Settings({ profile, onSave, onBack }: { profile: Profile
   } else if (open === 'minutes') {
     body = <Minutes draft={profile} lang={lang} onPick={(sessionMinutes) =>
       (sessionMinutes === profile.sessionMinutes ? close() : setReplan({ ...profile, sessionMinutes }))} />;
+  } else if (open === 'equipment') {
+    body = <MultiChoice options={EQUIPMENT_OPTIONS} labelKey="ob.equipment" initial={equipment.length ? equipment : ['none']} lang={lang}
+      onDone={(v) => {
+        const next = withoutNone(v);
+        if ([...next].sort().join() === [...equipment].sort().join()) close(); else setReplan({ ...profile, equipment: next });
+      }} />;
   } else if (open === 'contact') {
     body = <Contact initial={profile.emergencyContact} lang={lang}
       onDone={({ name: n, relationship, phone }) => save({ ...profile, emergencyContact: { ...profile.emergencyContact, name: n, relationship, phone } })} />;

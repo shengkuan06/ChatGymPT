@@ -3,7 +3,7 @@ import { Icon } from '../ui/Icons';
 import { t } from '../i18n';
 import { speakKey, stopSpeech } from '../session/voice';
 import type { ActivityLevel, AgeBand, BodyArea, Lang, Mobility, Profile, Routine, UsualDuration, UsualExercise } from '../types';
-import { buildProfile } from './profile';
+import { buildProfile, EQUIPMENT_OPTIONS, withoutNone } from './profile';
 import CameraSetup from './screens/CameraSetup';
 import { PlanReady } from './screens/PlanReady';
 import { TelegramLink } from './screens/TelegramLink';
@@ -31,7 +31,7 @@ const YES_NO = ['yes', 'no'] as const;
 const yesNo = (b?: boolean) => (b === undefined ? undefined : b ? 'yes' : 'no');
 
 export default function Onboarding({ onFinish }: { onFinish: (profile: Profile, routine: Routine) => void }) {
-  const [draft, setDraft] = useState<Draft>({ language: 'en', painAreas: [], usualExercise: [] });
+  const [draft, setDraft] = useState<Draft>({ language: 'en', painAreas: [], usualExercise: [], equipment: [] });
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   const order = screenOrder(draft);
@@ -105,6 +105,10 @@ export default function Onboarding({ onFinish }: { onFinish: (profile: Profile, 
         {id === 'usual' && (
           <MultiChoice options={USUAL} labelKey="ob.usual" initial={draft.usualExercise ?? []} lang={lang}
             onDone={(usualExercise) => next({ usualExercise })} />
+        )}
+        {id === 'equipment' && (
+          <MultiChoice options={EQUIPMENT_OPTIONS} labelKey="ob.equipment" initial={draft.equipment ?? []} lang={lang}
+            onDone={(v) => next({ equipment: withoutNone(v) })} />
         )}
         {id === 'fall' && (
           <Choice confirm options={YES_NO} labelKey="common" value={yesNo(draft.fellPast12m)} lang={lang}

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { ActivityLevel, AgeBand, BodyArea, Level, Profile } from '../types';
 import { filterExercises } from './filter';
+import { LIBRARY } from '../exercises/library';
 
 // [SAFETY] SPEC §6 / §14 table tests, §15 F2. Written before the implementation.
 const NO = { heartCondition: false, chestPain: false, dizziness: false, recentSurgery: false };
@@ -9,10 +10,12 @@ const profile = (o: Partial<Profile> = {}): Profile => ({
   activityLevel: '1-2', usualExercise: [], usualDuration: '10-20', fellPast12m: false,
   screening: NO, doctorCleared: false, schedule: { time: '09:00', days: [1, 3, 5] }, sessionMinutes: 10,
   emergencyContact: { name: 'Mei', relationship: 'daughter', phone: '0123456789' },
-  cameraConsent: true, createdAt: '2026-12-05T09:00:00+08:00', ...o,
+  cameraConsent: true, equipment: [], createdAt: '2026-12-05T09:00:00+08:00', ...o,
 });
-const ids = (p: Profile) => filterExercises(p).allowed.map((e) => e.id).sort();
 const ALL7 = ['arm_raise', 'bicep_curl', 'breathing', 'knee_extension', 'seated_march', 'side_raise', 'sit_to_stand'];
+const allIds = (p: Profile) => filterExercises(p).allowed.map((e) => e.id);
+// The SPEC §14 rules below are about the 7 v1 exercises; the plan Phase 1 rules have their own block.
+const ids = (p: Profile) => allIds(p).filter((id) => ALL7.includes(id)).sort();
 
 describe('SPEC §14 table', () => {
   test('healthy independent elder → all 7, not seated-only', () => {
@@ -111,12 +114,46 @@ describe('level table (SPEC §6 + §6.1)', () => {
 describe('output safety', () => {
   test('allowed is always a subset of the library and in library order', () => {
     const r = filterExercises(profile({ painAreas: ['knee'] }));
-    expect(r.allowed.map((e) => e.id)).toEqual(['breathing', 'arm_raise', 'side_raise', 'bicep_curl', 'seated_march']);
+    const idx = r.allowed.map((e) => LIBRARY.indexOf(e));
+    expect(idx.every((i) => i >= 0)).toBe(true);
+    expect(idx).toEqual([...idx].sort((x, y) => x - y));
   });
   test('does not mutate the profile', () => {
     const p = profile({ painAreas: ['knee'] });
     const copy = structuredClone(p);
     filterExercises(p);
     expect(p).toEqual(copy);
+  });
+});
+
+describe('plan Phase 1: tiers and equipment', () => {
+  const tierOf = (p: Profile) => Math.max(...filterExercises(p).allowed.map((e) => e.tier));
+  test('the profile level caps the tier', () => {
+    expect(tierOf(profile({ activityLevel: 'none' }))).toBe(1);
+    expect(tierOf(profile())).toBe(2); // level 2
+    expect(tierOf(profile({ activityLevel: '3+', ageBand: '60-69', usualDuration: '20-30' }))).toBe(3);
+  });
+  test('a fall in the past 12 months never gives tier 3', () => {
+    const p = profile({ activityLevel: '3+', ageBand: '60-69', usualDuration: '20-30', fellPast12m: true });
+    expect(tierOf(p)).toBeLessThanOrEqual(2);
+  });
+  test('level 2 standing profile gets new balance and tai chi moves', () => {
+    expect(allIds(profile())).toEqual(expect.arrayContaining(['calf_raise', 'weight_shift', 'baduanjin_sky', 'wall_pushup']));
+  });
+  test('weighted moves only with that equipment', () => {
+    const strong = { activityLevel: '3+', ageBand: '60-69', usualDuration: '20-30' } as const;
+    expect(allIds(profile(strong))).not.toContain('hammer_curl');
+    expect(allIds(profile({ ...strong, equipment: ['dumbbells'] }))).toEqual(expect.arrayContaining(['hammer_curl', 'farmer_carry']));
+    expect(allIds(profile({ ...strong, equipment: ['dumbbells'] }))).not.toContain('ankle_hip_abduction');
+    expect(allIds(profile({ ...strong, equipment: ['ankle_weights'] }))).toContain('ankle_hip_abduction');
+  });
+  test('seated-only users with dumbbells get the seated press only', () => {
+    const got = allIds(profile({ mobility: 'seated_only', equipment: ['dumbbells', 'ankle_weights'] }));
+    expect(got).toContain('seated_press');
+    expect(got.every((id) => LIBRARY.find((e) => e.id === id)!.position === 'seated')).toBe(true);
+  });
+  test('profiles saved before the equipment field still work', () => {
+    const { equipment: _, ...old } = profile();
+    expect(() => filterExercises(old as Profile)).not.toThrow();
   });
 });

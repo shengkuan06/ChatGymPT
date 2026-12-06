@@ -38,6 +38,7 @@ export interface Profile {
   sessionMinutes: SessionMinutes;
   emergencyContact: { name: string; relationship: string; phone: string; telegramChatId?: number; telegramLinkSig?: string /* T-55; a chatId without it counts as not linked */ };
   cameraConsent: boolean;
+  equipment: ('dumbbells' | 'ankle_weights')[];  // plan D9; [] = none. Profiles saved before it are read as []
   createdAt: string;                  // ISO 8601
 }
 
@@ -84,15 +85,21 @@ Nothing else writes `eec.v1`.
 
 ```ts
 export type ExerciseId = 'breathing' | 'arm_raise' | 'side_raise' | 'bicep_curl'
-  | 'seated_march' | 'knee_extension' | 'sit_to_stand';
+  | 'seated_march' | 'knee_extension' | 'sit_to_stand'
+  | /* 26 more: see docs/exercise-progression-plan.md, exercise table */ ...;
 
 export interface ExerciseDef {
   id: ExerciseId;
   name: string;                         // English name from SPEC §5
   position: 'seated' | 'standing';
   stresses: BodyArea[];
-  body: 'upper' | 'lower' | 'none';     // default-plan ordering (§7.3)
-  timedSeconds?: number;                // breathing only: 60
+  body: 'upper' | 'lower' | 'whole' | 'none';  // default-plan ordering (§7.3): upper → whole → lower
+  tier: 1 | 2 | 3;                      // difficulty; capped by the profile level (plan Phase 1)
+  category: 'gentle' | 'balance' | 'taichi' | 'strength';
+  equipment: 'none' | 'dumbbells' | 'ankle_weights' | 'wall';
+  tracking: 'rep' | 'hold' | 'guided';  // hold: timer pauses while out of view; guided: follow the avatar
+  needsSupport: boolean;                // hold a chair
+  timedSeconds?: number;                // set exactly when tracking is hold or guided (breathing included)
   rest: number; count: number; target: number;   // SPEC §5 thresholds (0 for breathing)
   reps: [number, number, number];       // L1 / L2 / L3
   repsRange: [number, number];          // [L1 reps, L3 reps], e.g. arm_raise [6, 10] (SPEC §7.1)
@@ -107,7 +114,7 @@ export const LIBRARY: readonly ExerciseDef[];
 export function getExercise(id: string): ExerciseDef | undefined;
 ```
 
-Breathing counts as `reps: 1` in a routine and lasts `timedSeconds`.
+Breathing, hold and guided items count as `reps: 1` in a routine. The first breathing (warm-up) lasts 30 s, any other 60 s; hold/guided last `timedSeconds`.
 
 `secondsPerRep` (lead decision, because SPEC gives only arm_raise = 4; tune after elder session #1):
 `arm_raise` 4 · `side_raise` 4 · `bicep_curl` 3 · `seated_march` 2 · `knee_extension` 4 · `sit_to_stand` 5 · `breathing` n/a (timed 60s).
@@ -151,9 +158,10 @@ Onboarding screen 11 shows only `options` with `defaultMinutes` pre-selected.
 ### 4.1 `src/plan/duration.ts`
 
 ```ts
-/** SPEC §6.1: 60s warm-up + Σ(reps × secondsPerRep + 20s rest) + 60s cool-down.
- *  Breathing items count as their timedSeconds and are the warm-up / cool-down. */
+/** Σ itemSeconds + 60s rest between consecutive items; a missing warm-up (30s) / cool-down (60s) is still added. */
 export function estimateSeconds(items: RoutineItem[]): number;
+/** Breathing first 30s (plan D1), other breathing 60s, hold/guided timedSeconds, else reps × secondsPerRep. */
+export function itemSeconds(item: RoutineItem, index: number): number;
 ```
 
 ### 4.2 `src/plan/defaultPlan.ts` (SPEC §7.3)
@@ -333,8 +341,9 @@ interface PlanRequest {
     activityLevel: ActivityLevel; usualExercise: UsualExercise[]; usualDuration: UsualDuration;
     level: Level; sessionMinutes: SessionMinutes; language: Lang;
   };
-  allowed: { id: ExerciseId; name: string; stresses: BodyArea[]; repsRange: [number, number]; secondsPerRep: number }[];
+  allowed: { id: ExerciseId; name: string; stresses: BodyArea[]; repsRange: [number, number]; secondsPerRep: number }[]; // 1–40 items
 }
+// The server forwards library data only, adding tier, category, tracking and timedSeconds (hold/guided) per item.
 ```
 Response `200`:
 ```ts

@@ -6,8 +6,11 @@ import { defaultPlan } from './defaultPlan';
 import { estimateSeconds } from './duration';
 
 // SPEC §7.3: breathing → upper → lower → breathing, from allowed, reps = level reps, fits sessionMinutes ±1 min.
+// The v1 seven keep the SPEC §7.3 tests below readable; plan Phase 1 tests pass the whole library.
+const V1_IDS = ['breathing', 'arm_raise', 'side_raise', 'bicep_curl', 'seated_march', 'knee_extension', 'sit_to_stand'];
+const V1 = LIBRARY.filter((e) => V1_IDS.includes(e.id));
 const safety = (o: Partial<SafetyResult> = {}): SafetyResult =>
-  ({ allowed: [...LIBRARY], level: 2, screeningFlag: false, seatedOnly: false, gentle: false, ...o });
+  ({ allowed: V1, level: 2, screeningFlag: false, seatedOnly: false, gentle: false, ...o });
 const body = (id: string) => getExercise(id)!.body;
 
 describe('shape', () => {
@@ -58,7 +61,7 @@ describe('fits sessionMinutes ±1 min (as far as allowed exercises reach)', () =
 describe('only allowed exercises (safety)', () => {
   const NO = { heartCondition: false, chestPain: false, dizziness: false, recentSurgery: false };
   const prof = (o: Partial<Profile>): Profile => ({
-    name: 'Ah Ma', language: 'en', ageBand: '70-79', mobility: 'independent', painAreas: [], activityLevel: '1-2',
+    name: 'Ah Ma', equipment: [], language: 'en', ageBand: '70-79', mobility: 'independent', painAreas: [], activityLevel: '1-2',
     usualExercise: [], usualDuration: '10-20', fellPast12m: false, screening: NO, doctorCleared: false,
     schedule: { time: '09:00', days: [1] }, sessionMinutes: 10,
     emergencyContact: { name: 'Mei', relationship: 'daughter', phone: '0123' }, cameraConsent: true,
@@ -148,5 +151,23 @@ describe('reps raised toward repsRange max to use the chosen time (lead decision
     for (const it of defaultPlan(safety({ level: 1 }), 15, 'en').items.filter((x) => x.exerciseId === 'breathing')) {
       expect(it.reps).toBe(1);
     }
+  });
+});
+
+describe('plan Phase 1: variety from the bigger library', () => {
+  const plan = (minutes: 5 | 10 | 15) => defaultPlan(safety({ allowed: [...LIBRARY], level: 3 }), minutes, 'en').items
+    .filter((i) => i.exerciseId !== 'breathing').map((i) => getExercise(i.exerciseId)!);
+  test('covers at least two categories and keeps the hardest tier', () => {
+    for (const m of [5, 10, 15] as const) {
+      expect(new Set(plan(m).map((e) => e.category)).size).toBeGreaterThanOrEqual(2);
+      expect(Math.max(...plan(m).map((e) => e.tier))).toBe(3);
+    }
+  });
+  test('order is upper, whole, lower; timed moves keep reps 1', () => {
+    const order = ['upper', 'whole', 'lower'];
+    const groups = plan(15).map((e) => order.indexOf(e.body));
+    expect(groups).toEqual([...groups].sort());
+    const items = defaultPlan(safety({ allowed: [...LIBRARY], level: 3 }), 15, 'en').items;
+    for (const it of items) if (getExercise(it.exerciseId)!.timedSeconds !== undefined) expect(it.reps).toBe(1);
   });
 });

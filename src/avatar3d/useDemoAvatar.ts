@@ -18,10 +18,10 @@ function probeWebGL(): boolean {
 
 /**
  * Decides whether an exercise step shows the 3D avatar instead of the demo video:
- * flag on, exercise not timed-only (breathing has no video either), and WebGL works.
+ * flag on, not breathing (it has no animation worth showing), and WebGL works.
  */
 export function useDemoAvatar(def: ExerciseDef): boolean {
   const [ok, setOk] = useState(probeWebGL);
   useEffect(() => setOk(probeWebGL()), []); // re-probe on mount in case the earlier probe raced unmount
-  return AVATAR_DEMO_ENABLED && ok && def.timedSeconds === undefined;
+  return AVATAR_DEMO_ENABLED && ok && def.id !== 'breathing';
 }

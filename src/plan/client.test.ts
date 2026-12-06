@@ -9,7 +9,7 @@ const profile = (o: Partial<Profile> = {}): Profile => ({
   usualExercise: ['walking'], usualDuration: '10-20', fellPast12m: false, screening: NO, doctorCleared: false,
   schedule: { time: '09:00', days: [1] }, sessionMinutes: 10,
   emergencyContact: { name: 'Mei Ling', relationship: 'daughter', phone: '0123456789', telegramChatId: 42 },
-  cameraConsent: true, createdAt: '2026-12-05T09:00:00+08:00', ...o,
+  cameraConsent: true, equipment: [], createdAt: '2026-12-05T09:00:00+08:00', ...o,
 });
 const GOOD = { routine: [{ id: 'breathing', reps: 1 }, { id: 'arm_raise', reps: 8 }, { id: 'seated_march', reps: 14 }, { id: 'breathing', reps: 1 }], message: 'Hi {name}!' };
 const stubFetch = (impl: (...a: unknown[]) => Promise<Response>) => {

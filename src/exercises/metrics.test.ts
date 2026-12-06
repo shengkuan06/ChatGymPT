@@ -77,3 +77,21 @@ describe('degenerate input', () => {
   });
   test('breathing has no metric', () => expect(metricValues(def('breathing'), makePose())).toEqual([]));
 });
+
+describe('plan Phase 1 rep moves (torso 0.3)', () => {
+  const run = (id: string, edit: Parameters<typeof makePose>[0]) => {
+    const d = def(id);
+    return metricValues(d, makePose(edit), baseYs(d, makePose()));
+  };
+  test('reused formulas give the same value as their source move', () => {
+    const up = { 15: { y: 0.12 }, 16: { y: 0.12 } };
+    expect(metricValues(def('seated_press'), makePose(up))).toEqual(metricValues(def('arm_raise'), makePose(up)));
+    expect(run('calf_raise', { 23: { y: 0.57 }, 24: { y: 0.57 } })[0]).toBeCloseTo(0.03 / 0.27); // hips rise 0.03, torso shrinks to 0.27
+  });
+  test('mini_squat: hips dropping is positive', () => {
+    expect(run('mini_squat', { 23: { y: 0.66 }, 24: { y: 0.66 } })[0]).toBeCloseTo(0.06 / 0.36); // torso grows to 0.36
+  });
+  test('side_leg_raise: feet moving apart is positive', () => {
+    expect(run('ankle_hip_abduction', { 28: { x: 0.70 } })[0]).toBeCloseTo(0.4); // 0.16 → 0.28 apart
+  });
+});
