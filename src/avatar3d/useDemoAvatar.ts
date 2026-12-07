@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import type { ExerciseDef } from '../exercises/library';
-import { AVATAR_DEMO_ENABLED } from './config';
 
 let webglOk: boolean | null = null;
 
@@ -18,10 +17,10 @@ function probeWebGL(): boolean {
 
 /**
  * Decides whether an exercise step shows the 3D avatar instead of the demo video:
- * flag on, not breathing (it has no animation worth showing), and WebGL works.
+ * not breathing (it has no animation worth showing), and WebGL works.
  */
 export function useDemoAvatar(def: ExerciseDef): boolean {
   const [ok, setOk] = useState(probeWebGL);
   useEffect(() => setOk(probeWebGL()), []); // re-probe on mount in case the earlier probe raced unmount
-  return AVATAR_DEMO_ENABLED && ok && def.id !== 'breathing';
+  return ok && def.id !== 'breathing';
 }

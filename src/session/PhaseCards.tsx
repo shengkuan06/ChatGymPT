@@ -1,14 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { t } from '../i18n';
 import type { ExerciseDef } from '../exercises/library';
-import type { Lang } from '../types';
+import type { Lang, Pose } from '../types';
+import { visible } from '../pose/geometry';
 import { advanceClock, restLeft } from './runner';
 import { REST_SECONDS } from '../plan/duration';
 import { speakKey } from './voice';
 import { ExerciseIcon, Icon } from '../ui/Icons';
 import { Ring } from '../ui/Ring';
-import { useDemoAvatar } from '../avatar3d/useDemoAvatar';
-import ExerciseAvatar from '../avatar3d/ExerciseAvatar';
 
 interface Step { def: ExerciseDef; reps: number }
 const TICK_MS = 250;
@@ -16,20 +15,38 @@ const TICK_MS = 250;
 const amount = (s: Step, lang: Lang) =>
   s.def.timedSeconds !== undefined ? t('session.for_seconds', lang, { s: s.def.timedSeconds }) : t('session.times', lang, { n: s.reps });
 
-/** Demo picture for a step: the 3D avatar when available, else the demo video, else a large exercise icon. */
-function Demo({ step, compact = false }: { step: Step; compact?: boolean }) {
-  const avatar = useDemoAvatar(step.def);
+/** Demo picture for a step: the demo video, else a large exercise icon. */
+function Demo({ step }: { step: Step }) {
   const [videoFailed, setVideoFailed] = useState(false);
-  if (avatar) return <ExerciseAvatar exercise={step.def.id} compact={compact} />;
   if (step.def.timedSeconds === undefined && !videoFailed) {
     return <video className="demo" src={`/videos/${step.def.id}.mp4`} autoPlay loop muted playsInline onError={() => setVideoFailed(true)} />;
   }
   return <span className="demo-icon"><ExerciseIcon id={step.def.id} size={120} /></span>;
 }
 
-/** Stitch screen 5: demo card left; reps pill, name, how-to and "I'm ready" right. Back only before anything was done. */
-export function IntroStep({ step, n, total, lang, onReady, onBack }: { step: Step; n: number; total: number; lang: Lang; onReady: () => void; onBack?: () => void }) {
+const STEP_BACK_SPEAK_MS = 3000; // after the intro hint, so the two voices don't overlap
+const FIRST_HIP = 23; // MediaPipe: 23+ are hips, knees, ankles, feet
+
+interface IntroProps {
+  step: Step; n: number; total: number; lang: Lang; onReady: () => void; onBack?: () => void;
+  poseSink?: MutableRefObject<(pose: Pose, tMs: number) => void>;
+}
+
+/** Stitch screen 5: demo card left; reps pill, name, how-to and "I'm ready" right. Back only before anything was done.
+ *  Exercises that need hips or legs first check they are in view (camera setup only needs the upper body). */
+export function IntroStep({ step, n, total, lang, onReady, onBack, poseSink }: IntroProps) {
+  const needsLegs = !!poseSink && step.def.requiredLandmarks.some((i) => i >= FIRST_HIP);
+  const [seen, setSeen] = useState(false);
+  const seenRef = useRef(false);
   useEffect(() => { speakKey('session.intro_hint', lang); }, [lang]);
+  useEffect(() => {
+    if (!needsLegs || !poseSink) return;
+    const required = step.def.requiredLandmarks;
+    poseSink.current = (pose) => { seenRef.current = !!pose && visible(pose, required); setSeen(seenRef.current); };
+    const ask = setTimeout(() => { if (!seenRef.current) speakKey('session.step_back', lang); }, STEP_BACK_SPEAK_MS);
+    return () => { clearTimeout(ask); poseSink.current = () => {}; };
+  }, [needsLegs, step.def, lang, poseSink]);
+  const ready = !needsLegs || seen;
   return (
     <section className="intro-step">
       <header className="intro-head">
@@ -45,7 +62,11 @@ export function IntroStep({ step, n, total, lang, onReady, onBack }: { step: Ste
           <span className="status-pill">{amount(step, lang)}</span>
           <h1>{t(`exercise.${step.def.id}`, lang)}</h1>
           <p className="lead">{t('session.intro_hint', lang)}</p>
-          <button type="button" className="btn-primary intro-ready" onClick={onReady}><span>{t('session.ready', lang)}</span><Icon name="arrow" size={30} /></button>
+          {needsLegs && <p className={`big ${seen ? 'ok' : 'warn'}`} role="status">{t(seen ? 'session.legs_ok' : 'session.step_back', lang)}</p>}
+          {/* Never blocks: "Start anyway" lets someone who can't move back still exercise (counting may miss reps). */}
+          <button type="button" className={`${ready ? 'btn-primary' : 'btn-back'} intro-ready`} onClick={onReady}>
+            <span>{t(ready ? 'session.ready' : 'session.start_anyway', lang)}</span><Icon name="arrow" size={30} />
+          </button>
         </div>
       </div>
     </section>
@@ -85,7 +106,7 @@ export function RestStep({ next, n, total, lang, onDone }: { next: Step; n: numb
       </div>
       <div className="card up-next-card">
         <p className="up-next-label">{t('rest.up_next', lang, { n, total })}</p>
-        <div className="up-next-media"><Demo step={next} compact /></div>
+        <div className="up-next-media"><Demo step={next} /></div>
         <div className="up-next-foot"><h2>{t(`exercise.${next.def.id}`, lang)}</h2><span>{amount(next, lang)}</span></div>
       </div>
     </section>

@@ -48,6 +48,7 @@ export function filterExercises(profile: Profile, accepted?: Level): SafetyResul
     && (!screeningFlag || SCREENING_ALLOWED.has(e.id))
     && e.tier <= maxTier
     && owned.has(e.equipment) // farmer_carry (walking) needs no own rule: seatedOnly already covers mobility aid
+    && !(e.id === 'side_bend' && profile.ageBand === '80+') // standing side lean: too much balance risk at 80+
   ));
 
   return {

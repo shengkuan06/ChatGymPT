@@ -60,8 +60,12 @@ describe('fixed templates, every type (SPEC §9.2 + CONTRACT §8.3 test)', () =>
     expect(renderTemplate('session_done', 'ms', 'Ah Ma', { exercises: 4, minutes: 12 }))
       .toBe('✅ Ah Ma telah selesai bersenam hari ini: 4 senaman, 12 minit. Berikan kata-kata semangat kepada beliau!');
   });
-  test('ta (hidden) still falls back to en', () => {
-    expect(renderTemplate('help', 'ta', 'Ah Ma')).toBe(renderTemplate('help', 'en', 'Ah Ma'));
+  test('ta has its own text; quoted button label matches the app', async () => {
+    const { t } = await import('../src/i18n');
+    const out = renderTemplate('help', 'ta', 'Ah Ma');
+    expect(out).not.toBe(renderTemplate('help', 'en', 'Ah Ma'));
+    expect(out).toContain(`'${t('session.help', 'ta')}'`);
+    expect(renderTemplate('fall_ok', 'ta', 'Ah Ma')).toContain(`'${t('fall.ok', 'ta')}'`);
   });
 });
 

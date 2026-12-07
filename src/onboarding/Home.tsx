@@ -1,7 +1,7 @@
 import { t } from '../i18n';
 import type { StoredState } from './store';
 import type { Profile, Routine } from '../types';
-import { doneToday, planExercises, planMinutes } from './profile';
+import { doneToday, planExercises, planMinutes, telegramLink } from './profile';
 import { getExercise } from '../exercises/library';
 import { ExerciseIcon, Icon } from '../ui/Icons';
 import { WeekRow } from '../ui/WeekRow';
@@ -9,9 +9,9 @@ import { WeekRow } from '../ui/WeekRow';
 /** Elder's home: one big Start button, today's status, footer disclaimer. */
 interface LevelUp { tier: number; onYes: () => void; onLater: () => void }
 
-export default function Home({ state, saveFailed, remindersOff = false, dropped = false, levelUp, onStart, onStreak }: {
+export default function Home({ state, saveFailed, remindersOff = false, dropped = false, levelUp, onStart, onSettings, onStreak, onSwitch }: {
   state: StoredState & { profile: Profile; routine: Routine }; saveFailed: boolean; remindersOff?: boolean;
-  dropped?: boolean; levelUp?: LevelUp; onStart: () => void; onStreak?: () => void;
+  dropped?: boolean; levelUp?: LevelUp; onStart: () => void; onSettings: () => void; onStreak?: () => void; onSwitch?: () => void;
 }) {
   const { profile, routine, sessions } = state;
   const lang = profile.language;
@@ -20,9 +20,15 @@ export default function Home({ state, saveFailed, remindersOff = false, dropped 
     <main className="home-screen">
       <header className="home-top">
         <h1>{t('home.hello', lang, { name: profile.name })}</h1>
+        {onSwitch && (
+          <div className="home-actions">
+            <button className="pill-btn" onClick={onSwitch}><Icon name="person" /><span>{t('people.switch', lang)}</span></button>
+          </div>
+        )}
       </header>
       {saveFailed && <p className="note note-error" role="alert">{t('error.save_failed', lang)}</p>}
       {remindersOff && <p className="note" role="status">{t('reminder.off', lang)}</p>}
+      {!telegramLink(profile) && <button type="button" className="note note-link" onClick={onSettings}>{t('home.telegram_off', lang)}</button>}
       {dropped && <p className="note" role="status">{t('home.dropped', lang)}</p>}
       {levelUp && (
         <article className="card lib-levelup" aria-labelledby="levelup-title">

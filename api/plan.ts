@@ -1,4 +1,4 @@
-import { getExercise } from '../src/exercises/library.js';
+import { getExercise, LIBRARY } from '../src/exercises/library.js';
 import { envValue } from './_shared.js';
 
 // T-29 / CONTRACT §8.1 / SPEC §7.1. Never forwards name, phone or free text; errors never echo secrets or upstream bodies.
@@ -43,7 +43,6 @@ const CATEGORIES = ['gentle', 'balance', 'taichi', 'strength'];
 const RECENT_KEYS = ['id', 'times', 'lastDaysAgo', 'avgPct', 'struggled'];
 const MAX_RECENT = 40;
 const intIn = (x: unknown, lo: number, hi: number) => Number.isInteger(x) && (x as number) >= lo && (x as number) <= hi;
-const MAX_ALLOWED = 40; // the whole library (33) fits; was 7, which rejected every request once the library grew
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -67,7 +66,7 @@ function parseBody(b: unknown) {
   if (!isObj(profile) || !sameKeys(profile, PROFILE_KEYS)) return null; // rejects name, phone, any extra key
   for (const [k, values] of Object.entries(ENUMS)) if (!(values as readonly unknown[]).includes(profile[k])) return null;
   if (!listOf(profile.painAreas, BODY_AREAS) || !listOf(profile.usualExercise, USUAL_EXERCISE)) return null;
-  if (!Array.isArray(allowed) || allowed.length === 0 || allowed.length > MAX_ALLOWED) return null;
+  if (!Array.isArray(allowed) || allowed.length === 0 || allowed.length > LIBRARY.length) return null;
   const exercises = [];
   for (const a of allowed) {
     if (!isObj(a) || !Object.keys(a).every((k) => ALLOWED_KEYS.includes(k))) return null;

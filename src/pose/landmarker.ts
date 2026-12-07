@@ -28,6 +28,10 @@ export async function createLandmarker(): Promise<PoseLandmarker> {
       baseOptions: { modelAssetPath: MODEL_URL, delegate },
       runningMode: 'VIDEO',
       numPoses: 1,
+      // Defaults are 0.5; seated elders in dim rooms often score lower and the pose vanished.
+      minPoseDetectionConfidence: 0.3,
+      minPosePresenceConfidence: 0.3,
+      minTrackingConfidence: 0.3,
     });
   try {
     return await make('GPU');

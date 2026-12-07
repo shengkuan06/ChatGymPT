@@ -10,7 +10,7 @@ import { NextButton } from './NextButton';
 type Status = 'idle' | 'running' | CameraErrorKind | 'model_failed';
 const CHECKS = ['ob.camera.distance', 'ob.camera.light', 'ob.camera.feet'] as const;
 
-/** Stitch 2j: dark camera card on the left ("I can see you" once the whole body incl. feet is visible), checklist on the right. */
+/** Stitch 2j: dark camera card on the left ("I can see you" once head and both arms are visible; leg exercises ask for legs later), checklist on the right. */
 export default function CameraSetup({ lang = 'en', onDone, nextLabel = 'ob.camera.create_plan' }: { lang?: Lang; onDone: () => void; nextLabel?: string }) {
   const [status, setStatus] = useState<Status>('idle');
   const [seen, setSeen] = useState(false);

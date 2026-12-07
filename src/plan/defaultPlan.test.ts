@@ -58,6 +58,19 @@ describe('fits sessionMinutes ±1 min (as far as allowed exercises reach)', () =
   });
 });
 
+describe('at most 6 exercises', () => {
+  test.each([1, 2, 3] as Level[])('level %i: the whole library never gives more than 6 moves', (level) => {
+    for (const m of [5, 10, 15] as SessionMinutes[]) {
+      expect(defaultPlan(safety({ level }), m, 'en').items.length).toBeLessThanOrEqual(8); // 6 + two breathing
+    }
+  });
+  test('side_bend and wall_push_up appear when there is room (strength ranks before gentle)', () => {
+    const allowed = ['breathing', 'side_bend', 'wall_push_up'].map((id) => getExercise(id)!);
+    expect(defaultPlan(safety({ allowed }), 10, 'en').items.map((i) => i.exerciseId))
+      .toEqual(['breathing', 'wall_push_up', 'side_bend', 'breathing']);
+  });
+});
+
 describe('only allowed exercises (safety)', () => {
   const NO = { heartCondition: false, chestPain: false, dizziness: false, recentSurgery: false };
   const prof = (o: Partial<Profile>): Profile => ({
@@ -113,8 +126,9 @@ describe('message', () => {
     expect(defaultPlan(safety(), 10, 'zh').message).toBe('{name}，您好！这是您今天的轻松运动。慢慢做，如果哪里痛就停下来。');
     expect(defaultPlan(safety({ gentle: true }), 10, 'zh').message).toBe('{name}，您好！今天的运动我们安排得特别轻松。');
   });
-  test('ta (hidden) falls back to the English message', () => {
-    expect(defaultPlan(safety(), 10, 'ta').message).toBe(defaultPlan(safety(), 10, 'en').message);
+  test('ta has its own message and keeps {name} (D1)', () => {
+    expect(defaultPlan(safety(), 10, 'ta').message).toMatch(/^வணக்கம் {name}!/);
+    expect(defaultPlan(safety({ gentle: true }), 10, 'ta').message).toMatch(/^வணக்கம் {name}!/);
   });
 });
 

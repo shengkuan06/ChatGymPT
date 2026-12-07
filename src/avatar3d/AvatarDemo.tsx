@@ -32,7 +32,7 @@ export default function AvatarDemo() {
       <div className="avatar-demo-canvas">
         <ExerciseAvatar key={current.id} exercise={current.id} />
       </div>
-      <div className="avatar-demo-hint">{t('avatar.orbit_hint')}</div>
+      <div className="avatar-demo-hint">Drag the picture to turn it around.</div>
       <div className="avatar-demo-tabs">
         {MOVES.map((m) => (
           <button key={m.id} className={`pill-btn ${m.id === id ? 'active' : ''}`}

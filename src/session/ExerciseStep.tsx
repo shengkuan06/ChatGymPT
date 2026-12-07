@@ -4,7 +4,7 @@ import type { ExerciseDef } from '../exercises/library';
 import { createTracker } from '../exercises/tracker';
 import { exerciseDone } from '../exercises/repCounter';
 import type { Lang, Pose, SessionLog } from '../types';
-import { advanceClock, frameStep, initialRun, leanFor } from './runner';
+import { advanceClock, frameStep, initialRun, leanFor, STANDING_HOW, timeoutElapsedMs } from './runner';
 import { speak, speakKey } from './voice';
 import { Icon } from '../ui/Icons';
 import { Ring } from '../ui/Ring';
@@ -39,11 +39,14 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNe
   const hold = def.tracking === 'hold';
   const [outOfView, setOutOfView] = useState(false); // hold only: the timer waits while she is out of view
   const avatar = useDemoAvatar(def) && def.tracking === 'guided';
-  // Breathing keeps its words; guided follows the avatar; hold stands still.
+  const standing = STANDING_HOW.includes(def.id);
+  const startKey = standing ? 'session.stand_ready' : 'session.sit_still'; // standing moves are never told to sit
+  // Breathing keeps its words; guided follows the avatar; hold stands still; standing rep moves say how to stand.
   const timedKey = def.id === 'breathing' ? 'session.breathe' : hold ? 'session.hold_steady' : 'session.follow_along';
+  const spokenKey = timed ? timedKey : standing ? `exercise.${def.id}.how` : startKey;
 
   useEffect(() => {
-    speakKey(timed ? timedKey : 'session.sit_still', lang);
+    speakKey(spokenKey, lang);
     let hidden = false;
     poseSink.current = (pose, tMs) => {
       if (hold) {
@@ -68,7 +71,7 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNe
       lastTick = now;
       setElapsed(elapsedMs);
       const { reps, manualReps } = run.current;
-      const done = exerciseDone({ reps, manualReps, targetReps: target, elapsedMs, def });
+      const done = exerciseDone({ reps, manualReps, targetReps: target, elapsedMs: timeoutElapsedMs(def.id, elapsedMs), def });
       if (!done) return;
       clearInterval(tick);
       poseSink.current = () => {};
@@ -84,7 +87,7 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNe
       poseSink.current = () => {};
     };
     // onDone/onNext are read once: SessionScreen keys this component by index and uses functional updates.
-  }, [def, target, lang, tracker, timed, hold, timedKey, poseSink]);
+  }, [def, target, lang, tracker, timed, hold, spokenKey, poseSink]);
 
   function didIt() {
     run.current = { ...run.current, manualReps: run.current.manualReps + 1 };
@@ -106,6 +109,7 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNe
   return (
     <section className="exercise card live-card">
       <h1>{t(`exercise.${def.id}`, lang)}</h1>
+      {standing && !finished && <p className="lead">{t(`exercise.${def.id}.how`, lang)}</p>}
       {finished ? (
         <div className="rest-card" role="status">
           <span className={`done-badge ${timedOut ? 'done-badge-neutral' : ''}`}><Icon name={timedOut ? 'figure' : 'check'} size={64} /></span>
@@ -129,7 +133,7 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNe
                 <span className="count-num">{shown}<span className="count-of"> / {target}</span></span>
               </Ring>
               <p className="sr-only" aria-live="polite">{t('session.reps', lang, { reps: shown, target })}</p>
-              {view.status === 'baseline' && <p className="big" role="status">{t('session.sit_still', lang)}</p>}
+              {view.status === 'baseline' && <p className="big" role="status">{t(startKey, lang)}</p>}
               {view.status === 'not_visible' && <p className="big warn" role="status">{t('session.cant_see', lang)}</p>}
               {bubble}
             </>

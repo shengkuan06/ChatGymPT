@@ -3,13 +3,13 @@ import { getExercise, type ExerciseDef } from '../exercises/library';
 import type { SafetyResult } from '../safety/filter';
 import { estimateSeconds } from './duration';
 
-// CONTRACT §4.2 / SPEC §7.3: breathing → upper → whole → lower → breathing, level reps, trimmed to sessionMinutes + 1 min.
+// CONTRACT §4.2 / SPEC §7.3: breathing → upper → whole → lower → breathing, level reps, trimmed to sessionMinutes + 1 min
+// and to at most 6 exercises.
 type Tone = 'normal' | 'gentle';
 const EN: Record<Tone, string> = {
   normal: "Hello {name}! Here is today's gentle exercise. Go slowly and stop if anything hurts.",
   gentle: "Hello {name}! We've kept today very gentle.",
 };
-// shortcut: Tamil card is hidden (redesign2 decision 1), so ta uses EN; add a TA table if it is shown.
 const TEMPLATES: Record<Lang, Record<Tone, string>> = {
   en: EN,
   ms: {
@@ -20,11 +20,15 @@ const TEMPLATES: Record<Lang, Record<Tone, string>> = {
     normal: '{name}，您好！这是您今天的轻松运动。慢慢做，如果哪里痛就停下来。',
     gentle: '{name}，您好！今天的运动我们安排得特别轻松。',
   },
-  ta: EN,
+  ta: {
+    normal: 'வணக்கம் {name}! இதோ இன்றைய மென்மையான உடற்பயிற்சி. மெதுவாகச் செய்யுங்கள், வலித்தால் நிறுத்துங்கள்.',
+    gentle: 'வணக்கம் {name}! இன்றைய பயிற்சியை மிக மென்மையாக வைத்துள்ளோம்.',
+  },
 };
 
 const BREATH: RoutineItem = { exerciseId: 'breathing', reps: 1 };
 const TOLERANCE_SECONDS = 60;
+const MAX_EXERCISES = 6; // a plan never grows past six moves, however long the session
 
 type Groups = ExerciseDef[][]; // upper, whole, lower
 
@@ -56,8 +60,9 @@ export function defaultPlan(safety: SafetyResult, sessionMinutes: SessionMinutes
     safety.allowed.filter((e) => e.body === b).sort((x, y) => rank(y) - rank(x)));
   const limit = sessionMinutes * 60 + TOLERANCE_SECONDS;
   const count = () => groups.reduce((n, g) => n + g.length, 0);
+  const tooBig = () => count() > MAX_EXERCISES || estimateSeconds(build(groups, safety.level)) > limit;
   // Drop from the end of the largest group so every body group stays as long as possible; keep ≥ 1 exercise.
-  while (count() > 1 && estimateSeconds(build(groups, safety.level)) > limit) {
+  while (count() > 1 && tooBig()) {
     const largest = groups.reduce((li, g, i) => (g.length > groups[li].length ? i : li), 0);
     groups = groups.map((g, i) => (i === largest ? g.slice(0, -1) : g));
   }

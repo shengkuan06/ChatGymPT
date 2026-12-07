@@ -56,14 +56,20 @@ describe('happy path', () => {
 });
 
 describe('plan Phase 1: the whole library can be offered', () => {
-  test('all 33 library ids are accepted (the old limit of 7 rejected them) and get tier/category/tracking', async () => {
+  test('all 34 library ids are accepted (the old limit of 7 rejected them) and get tier/category/tracking', async () => {
     const all = LIBRARY.map((e) => ({ id: e.id }));
     const { status, f } = await call(req(body({ allowed: all })));
     expect(status).toBe(200);
     const user = JSON.parse(JSON.parse((f.mock.calls[0] as unknown as [string, RequestInit])[1].body as string).messages[1].content);
-    expect(user.allowed).toHaveLength(33);
+    expect(user.allowed).toHaveLength(LIBRARY.length);
     expect(user.allowed.find((a: { id: string }) => a.id === 'baduanjin_sky'))
       .toMatchObject({ tier: 2, category: 'taichi', tracking: 'guided', timedSeconds: 60 });
+  });
+  test('longer than the library → 400, no upstream call', async () => {
+    const all = LIBRARY.map((e) => ({ id: e.id }));
+    const { status, f } = await call(req(body({ allowed: [...all, ALLOWED[1]] })));
+    expect(status).toBe(400);
+    expect(f).not.toHaveBeenCalled();
   });
 });
 

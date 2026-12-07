@@ -30,6 +30,17 @@ describe('vercel.json security headers', () => {
   });
 });
 
+describe('APK download headers', () => {
+  test('security headers stay first; .apk files download as Android packages', () => {
+    expect(cfg.headers?.[0].source).toBe('/(.*)');
+    const apk = cfg.headers?.find((h) => h.source === '/downloads/(.*)\\.apk')?.headers;
+    expect(apk).toEqual([
+      { key: 'Content-Type', value: 'application/vnd.android.package-archive' },
+      { key: 'Content-Disposition', value: 'attachment' },
+    ]);
+  });
+});
+
 describe('S-1: CSP pins exact paths, not whole hosts', () => {
   const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/';
   const MODELS = 'https://storage.googleapis.com/mediapipe-models/';

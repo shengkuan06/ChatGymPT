@@ -47,8 +47,8 @@ describe('nextFocus', () => {
   const allowed = filterExercises(profile({ activityLevel: '3+', ageBand: '60-69', usualDuration: '20-30' })).allowed;
   test('never-done categories first, then least recent; two categories with ≥ 3 moves', () => {
     const h = summariseHistory([log(1, [['arm_raise', 8, 8]]), log(4, [['calf_raise', 8, 8]])], NOW);
-    expect(nextFocus(h, allowed)).toEqual(['taichi', 'strength']); // never done (library order), wall_pushup etc.
-    const h2 = summariseHistory([log(1, [['arm_raise', 8, 8]]), log(2, [['baduanjin_sky', 1, 1]]), log(4, [['calf_raise', 8, 8]]), log(5, [['wall_pushup', 1, 1]])], NOW);
+    expect(nextFocus(h, allowed)).toEqual(['taichi', 'strength']); // never done (library order), wall_push_up etc.
+    const h2 = summariseHistory([log(1, [['arm_raise', 8, 8]]), log(2, [['baduanjin_sky', 1, 1]]), log(4, [['calf_raise', 8, 8]]), log(5, [['wall_push_up', 1, 1]])], NOW);
     expect(nextFocus(h2, allowed)).toEqual(['strength', 'balance']);
   });
   test('seated-only: only the categories she has', () => {
@@ -100,6 +100,6 @@ describe('progression', () => {
   test('the accepted tier is what the safety filter offers', () => {
     const max = (tier: 1 | 2 | 3) => Math.max(...filterExercises(p, tier).allowed.map((e) => e.tier));
     expect([max(1), max(2), max(3)]).toEqual([1, 2, 3]);
-    expect(LIBRARY.length).toBe(33);
+    expect(LIBRARY.length).toBe(34);
   });
 });

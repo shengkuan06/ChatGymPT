@@ -15,6 +15,16 @@ describe('pickVoice', () => {
     expect(pickVoice([v('ta-IN')], 'en')).toBeUndefined();
     expect(pickVoice([v('enx-XX')], 'en')).toBeUndefined();
   });
+  test('prefers the Malaysian region, then the listed fallbacks, over the device default', () => {
+    expect(pickVoice([v('ta-IN', true), v('ta-MY')], 'ta')?.lang).toBe('ta-MY');
+    expect(pickVoice([v('ta-LK', true), v('ta-IN')], 'ta')?.lang).toBe('ta-IN');
+    expect(pickVoice([v('ms-SG', true), v('ms_MY')], 'ms')?.lang).toBe('ms_MY');
+    expect(pickVoice([v('zh-TW', true), v('cmn-Hans-CN')], 'zh')?.lang).toBe('cmn-Hans-CN');
+  });
+  test('never reads Mandarin text with a Cantonese voice; no voice means the MP3 plays', () => {
+    expect(pickVoice([v('zh-HK', true), v('yue-Hant-HK')], 'zh')).toBeUndefined();
+    expect(pickVoice([v('zh-HK', true), v('zh-TW')], 'zh')?.lang).toBe('zh-TW');
+  });
 });
 
 describe('speak routing', () => {

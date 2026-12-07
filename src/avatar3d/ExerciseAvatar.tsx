@@ -51,7 +51,8 @@ export default function ExerciseAvatar({ exercise, compact = false }: Props) {
       scene.add(dir);
     }).catch((err) => console.error('3D avatar failed to load', err));
 
-    const driver = isAdvanced(exercise) ? ADVANCED[exercise].driver : getAnimation(exercise);
+    const driver = isAdvanced(exercise) ? ADVANCED[exercise].driver
+      : exercise === 'wall_push_up' ? ADVANCED.wall_pushup.driver : getAnimation(exercise);
     const clock = new THREE.Clock();
     let raf = 0;
 

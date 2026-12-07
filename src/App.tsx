@@ -1,32 +1,66 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { shouldShowLanding, withSetup } from './landing/route';
 import Onboarding from './onboarding/Onboarding';
 import Home from './onboarding/Home';
 import SessionScreen from './session/SessionScreen';
 import Settings from './onboarding/Settings';
 import Streak from './onboarding/Streak';
-import AvatarDemo from './avatar3d/AvatarDemo';
 import LibraryScreen from './library/LibraryScreen';
 import { t } from './i18n';
 import { Icon } from './ui/Icons';
 import { upsertLog } from './session/runner';
 import { scheduleReminders } from './onboarding/reminders';
 import type { Lang, Profile, Routine } from './types';
+import type { StoredState } from './onboarding/store';
 import { buildRoutine } from './plan/client';
 import { acceptLevelUp, afterSession, currentProgress, progressToNext, readyToLevelUp, snooze } from './plan/progression';
-import { loadState, saveState, type StoredState } from './onboarding/store';
 
-export default function App() {
-  const [state, setState] = useState<StoredState>(loadState);
+interface LandingProps { onStart: () => void; onUnavailable: () => void }
+
+/** Stands in when the landing chunk cannot be loaded (offline, or replaced by a new deploy). */
+function LandingUnavailable({ onUnavailable }: LandingProps) {
+  useEffect(() => onUnavailable(), [onUnavailable]);
+  return null;
+}
+
+// Lazy: the Android app and set-up users never download the landing page.
+const Landing = lazy<ComponentType<LandingProps>>(() => import('./landing/Landing').catch((err) => {
+  console.error('landing page failed to load, showing setup instead', err);
+  return { default: LandingUnavailable };
+}));
+
+export interface PinControl { set: boolean; change: (pin: string | null) => Promise<void> }
+
+/** One person's app. AccountsRoot owns storage (eec.v2) and passes this person's state in (D3). */
+export default function App({ initial, persist, onSwitch, onCancelSetup, pin }:
+  { initial: StoredState; persist: (s: StoredState) => void; onSwitch: () => void; onCancelSetup?: () => void; pin: PinControl }) {
+  const [state, setState] = useState<StoredState>(initial);
   const latest = useRef(state); // background plan builds finish later and must not overwrite newer state
   latest.current = state;
   const [running, setRunning] = useState<Routine | null>(null); // the routine a session plays, frozen while it runs
-  // Dev/preview route: #avatar-demo[/<exercise id>] shows every 3D exercise animation (hash keeps Vercel static routing intact).
-  if (typeof window !== 'undefined' && window.location.hash.startsWith('#avatar-demo')) {
-    return <AvatarDemo />;
-  }
   const [saveFailed, setSaveFailed] = useState(false);
   const [remindersOff, setRemindersOff] = useState(false);
   const [view, setView] = useState<View>('home');
+
+  const [search, setSearch] = useState(() => window.location.search);
+  const [started, setStarted] = useState(false);            // setup answers entered: Back must not throw them away
+  const [fromLanding, setFromLanding] = useState(false);
+  const [landingFailed, setLandingFailed] = useState(false);
+  const onLandingUnavailable = useCallback(() => setLandingFailed(true), []);
+
+  // Back / forward between the landing page and onboarding (?setup).
+  useEffect(() => {
+    const sync = () => setSearch(window.location.search);
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, []);
+
+  function go(method: 'pushState' | 'replaceState', url: string) {
+    window.history[method](null, '', url);
+    setSearch(window.location.search);
+    window.scrollTo(0, 0);
+  }
 
   function applyReminders(p: Profile) {
     void scheduleReminders(p).then((r) => setRemindersOff(r === 'denied'));
@@ -51,7 +85,7 @@ export default function App() {
     latest.current = next;
     setState(next);
     try {
-      saveState(next);
+      persist(next);
       setSaveFailed(false);
     } catch (err) {
       console.error('saveState failed', err);
@@ -60,8 +94,22 @@ export default function App() {
   }
 
   const { profile, routine } = state;
+  // Only the first person on this device sees the landing page; "Add person" (onCancelSetup set) goes straight to setup.
+  const firstVisit = !profile && !onCancelSetup;
+  if (firstVisit && !started && !landingFailed && shouldShowLanding({ hasProfile: false, isNative: Capacitor.isNativePlatform(), search })) {
+    const startSetup = () => {
+      setFromLanding(true);
+      go('pushState', withSetup(window.location.pathname, window.location.search, true));
+    };
+    return <Suspense fallback={null}><Landing onStart={startSetup} onUnavailable={onLandingUnavailable} /></Suspense>;
+  }
   if (!profile || !routine) {
-    return <Onboarding onFinish={(p, r) => save({ ...state, profile: p, routine: r })} />;
+    return (
+      <Onboarding onCancel={onCancelSetup} focusHeading={fromLanding} onStarted={() => setStarted(true)} onFinish={(p, r) => {
+        save({ ...state, profile: p, routine: r });
+        go('replaceState', withSetup('/', window.location.search, false));
+      }} />
+    );
   }
   const prog = currentProgress({ profile, progress: state.progress });
   const changeLevel = (progress: typeof prog) => { const next = { ...latest.current, progress }; save(next); rebuild(next); };
@@ -86,7 +134,7 @@ export default function App() {
     <>
       <div className="tab-island-page">
         {view === 'settings' ? (
-          <Settings profile={profile} planCtx={{ tier: prog.tier, sessions: state.sessions }} onBack={() => setView('home')}
+          <Settings profile={profile} pin={pin} planCtx={{ tier: prog.tier, sessions: state.sessions }} onBack={() => setView('home')}
             onSave={(p, r) => save({ ...state, profile: p, routine: r ?? routine })} />
         ) : view === 'library' ? (
           <LibraryScreen profile={profile} tier={prog.tier} progress={progressToNext(profile, prog, state.sessions)} />
@@ -95,7 +143,8 @@ export default function App() {
             levelUp={readyToLevelUp(profile, prog, state.sessions)
               ? { tier: prog.tier + 1, onYes: () => changeLevel(acceptLevelUp(prog)), onLater: () => save({ ...state, progress: snooze(prog) }) }
               : undefined}
-            onStart={() => { setRunning(routine); setView('session'); }} onStreak={() => setView('streak')} />
+            onStart={() => { setRunning(routine); setView('session'); }} onSettings={() => setView('settings')}
+            onStreak={() => setView('streak')} onSwitch={onSwitch} />
         )}
       </div>
       <TabBar active={view} lang={profile.language} onPick={setView} />
