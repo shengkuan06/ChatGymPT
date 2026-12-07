@@ -5,10 +5,11 @@ import { t } from '../../i18n';
 import type { Lang } from '../../types';
 import { applyLinkResult } from '../linkResult';
 import { newLinkToken, telegramDeepLink, waitForLink, type LinkResult } from '../../notify/telegram';
+import { NextButton } from './NextButton';
 
 type Phase = 'waiting' | 'linked' | 'timeout';
 
-/** Screen 13 / Settings: QR + Open Telegram + waiting state (SPEC §9.1). Calls onLinked({ chatId, linkSig }) the moment it links (saved at once); Next only continues. */
+/** Stitch 2h / Settings: QR + Open Telegram + waiting state (SPEC §9.1). Calls onLinked({ chatId, linkSig }) the moment it links (saved at once); Next only continues. */
 export function TelegramLink({ name, lang, onLinked, onContinue, onSkip, skipKey = 'ob.telegram.skip' }:
   { name: string; lang: Lang; onLinked: (link: LinkResult) => void; onContinue: () => void; onSkip: () => void; skipKey?: string }) {
   const [attempt, setAttempt] = useState(0);
@@ -29,35 +30,41 @@ export function TelegramLink({ name, lang, onLinked, onContinue, onSkip, skipKey
     return () => ctrl.abort();
   }, [link, name]);
 
+  const skip = <button type="button" className="ob-skip" onClick={onSkip}>{t(skipKey, lang)}</button>;
+
   if (!link) {
     return (
       <>
-        <p className="big" role="status">{t('ob.telegram.not_setup', lang)}</p>
-        <button className="btn-primary" onClick={onSkip}>{t(skipKey, lang)}</button>
+        <div className="card tg-card"><p className="tg-body" role="status">{t('ob.telegram.not_setup', lang)}</p></div>
+        <NextButton lang={lang} onClick={onSkip} />
       </>
     );
   }
   if (phase === 'linked') {
     return (
       <>
-        <p className="big ok" role="status">{t('ob.telegram.connected', lang)}</p>
-        <button className="btn-primary" onClick={onContinue}><span>{t('common.next', lang)}</span><Icon name="arrow" size={32} /></button>
+        <div className="card tg-card"><p className="status-chip status-chip-ok" role="status"><Icon name="check_circle" size={28} />{t('ob.telegram.connected', lang)}</p></div>
+        <NextButton lang={lang} onClick={onContinue} />
       </>
     );
   }
   return (
     <>
-      <p>{t('ob.telegram.body', lang)}</p>
-      {qr && <img className="qr" src={qr} width={280} height={280} alt={t('ob.telegram.qr_alt', lang)} />}
-      <a className="btn-primary" href={link} target="_blank" rel="noopener noreferrer">{t('ob.telegram.open', lang)}</a>
-      {phase === 'waiting' && <p className="big" role="status" aria-live="polite">{t('ob.telegram.waiting', lang)}</p>}
-      {phase === 'timeout' && (
-        <>
-          <p className="big warn" role="alert">{t('ob.telegram.timeout', lang)}</p>
-          <button className="btn-primary" onClick={() => { setPhase('waiting'); setAttempt((a) => a + 1); }}>{t('common.try_again', lang)}</button>
-        </>
-      )}
-      <button className="btn-back" onClick={onSkip}>{t(skipKey, lang)}</button>
+      <div className="card tg-card">
+        <div className="qr-frame">{qr && <img className="qr" src={qr} width={200} height={200} alt={t('ob.telegram.qr_alt', lang)} />}</div>
+        <div className="tg-side">
+          <p className="tg-body">{t('ob.telegram.body', lang)}</p>
+          <a className="btn-primary tg-open" href={link} target="_blank" rel="noopener noreferrer"><Icon name="send" size={28} /><span>{t('ob.telegram.open', lang)}</span></a>
+          {phase === 'waiting' && <p className="status-chip" role="status" aria-live="polite"><span className="pulse-dot" />{t('ob.telegram.waiting', lang)}</p>}
+          {phase === 'timeout' && (
+            <>
+              <p className="status-chip status-chip-warn" role="alert">{t('ob.telegram.timeout', lang)}</p>
+              <button type="button" className="pill-btn" onClick={() => { setPhase('waiting'); setAttempt((a) => a + 1); }}>{t('common.try_again', lang)}</button>
+            </>
+          )}
+        </div>
+      </div>
+      <NextButton lang={lang} onClick={onSkip} left={skip} />
     </>
   );
 }

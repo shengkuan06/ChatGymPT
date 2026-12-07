@@ -83,7 +83,7 @@ Synthetic example: `{ "name": "Ah Ma", "ageBand": "70-79", "mobility": "aid", "p
 
 ## 4. Onboarding
 
-One question per screen, large tap targets (≥ 64px), progress dots, back button. The family taps; the voice reads each question aloud.
+One topic per screen (v2, 7 Dec: some screens hold two related inputs), large tap targets (≥ 64px), progress dots, back button. Longest path: 15 screens; progress dots count the 13 that everyone sees. The family taps; the voice reads each question aloud.
 
 | # | Screen | Input | Field |
 |---|---|---|---|
@@ -94,20 +94,16 @@ One question per screen, large tap targets (≥ 64px), progress dots, back butto
 | 5 | Can you stand up without help? | Yes / With a walking aid / Seated only | `mobility` |
 | 6 | Where do you feel pain? | Tap a body picture (multi-select) + "No pain" | `painAreas` |
 | 7 | How many days a week do you exercise now? | 0 / 1–2 / 3+ | `activityLevel` |
-| 7b | What exercise do you usually do? (skipped if 7 = 0) | Picture chips, multi-select: walking, tai chi / qigong, dancing, stretching, gardening / housework, swimming, other | `usualExercise` |
-| 7c | How long each time? (skipped if 7 = 0) | None / under 10 min / 10–20 / 20–30 / 30+ | `usualDuration` |
+| 7b | What exercise do you usually do? + How long each time? (one screen, skipped if 7 = 0) | Picture chips, multi-select, **optional**: walking, tai chi / qigong, dancing, stretching, gardening / housework, swimming, other. Then None / under 10 min / 10–20 / 20–30 / 30+ (required) | `usualExercise`, `usualDuration` |
 | 8 | Have you fallen in the past 12 months? | Yes / No | `fellPast12m` |
 | 9 | Health check (4 yes/no questions, PAR-Q based) | Yes / No each | `screening` |
 | 9b | Shown only if any yes: "Please check with a doctor first." [Doctor has approved light exercise] / [Not yet] | Button | `doctorCleared` |
-| 10 | When do you want to exercise? | Time picker + day chips | `schedule` |
-| 11 | How long? | 5 / 10 / 15 min, **suggested option pre-selected**, options above the safety cap hidden (§6.1) | `sessionMinutes` |
-| 12 | Emergency contact | Name, relationship, phone | `emergencyContact` |
-| 13 | Connect family Telegram | QR + "Open Telegram" button + waiting state (§9.1) | `telegramChatId` |
-| 14 | Camera consent: "The camera checks your movement. Nothing is recorded or sent." | Agree | `cameraConsent` |
-| 15 | Camera setup: place tablet ~2 m away at chest height, light in front, whole body including feet visible | Live preview with green check when all key points are visible | — |
-| 16 | "Your plan is ready" | Shows routine | — |
+| 10 | When do you want to exercise? + How long? (one screen) | Time picker + day chips, then 5 / 10 / 15 min, **suggested option pre-selected**, options above the safety cap hidden (§6.1) | `schedule`, `sessionMinutes` |
+| 11 | Emergency contact | Name, relationship, phone | `emergencyContact` |
+| 12 | Camera consent, then camera setup (one screen): "The camera checks your movement. Nothing is recorded or sent." [I agree] opens the live preview: place tablet ~2 m away at chest height, light in front, whole body including feet visible | Agree, then live preview with green check when all key points are visible | `cameraConsent` |
+| 13 | "Your plan is ready" | Shows routine | — |
 
-Telegram (13) may be skipped and connected later from Settings.
+Telegram is not part of onboarding (v2). The family connects it from Settings (QR + "Open Telegram" + waiting state, §9.1). Until it is linked, Home shows "Family alerts are off. Connect Telegram in Settings." and opens Settings on tap.
 
 ## 5. Exercise library (v1)
 
@@ -123,8 +119,12 @@ All positions use MediaPipe landmark indices: nose 0, shoulders 11/12, elbows 13
 | `seated_march` | Seated marching | seated | hip | (baselineKneeY − kneeY) / torso, per leg, alternating | 0.05 | 0.12 | 0.2 | 10 / 14 / 20 |
 | `knee_extension` | Seated knee straighten | seated | knee | (baselineAnkleY − ankleY) / torso, per leg | 0.1 | 0.3 | 0.5 | 6 / 8 / 10 |
 | `sit_to_stand` | Sit to stand | standing | knee, hip, back | (baselineHipY − hipY) / torso | 0.15 | 0.5 | 0.7 | 4 / 6 / 8 |
+| `side_bend` | Standing side bend | standing | back, shoulder | signed lean of the mid-shoulder → mid-hip line minus the baseline lean (°), one counter per side | 4 | 10 | 15 | 6 / 8 / 10 |
+| `wall_push_up` | Wall push-up | standing | shoulder, wrist | 180 − angle shoulder–elbow–wrist (°), max over visible sides; camera side-on | 30 | 50 | 70 | 4 / 6 / 8 |
 
-- **Baseline** values (knee, ankle, hip Y) = median over the first 1.5s of the exercise while the elder rests ("sit still for a moment").
+- **No floor push-up, ever:** it is unsafe for ages 60–90 and would trigger the fall detector (§10). Only the wall version exists.
+- `wall_push_up` needs only one whole side (shoulder, elbow, wrist, hip) in view. `side_bend` and `wall_push_up` show and speak a short "how to stand" line, and get 20 s to get into position before the "Let's move on" clock starts (§8.2).
+- **Baseline** values (knee, ankle, hip Y; resting lean for `side_bend`) = median over the first 1.5s of the exercise while the elder rests ("sit still for a moment").
 - **Front-view limit:** `knee_extension` uses ankle height, not the knee angle, because a leg straightening toward the camera barely changes its 2D angle. This is the least reliable metric. Verify on day 1, and drop it if it can't reach 80% accuracy.
 - Each exercise has a **demo video** (`/public/videos/<id>.mp4`, 10–15s loop, mirrored, recorded by the team) and **cue audio** per language.
 
@@ -144,6 +144,7 @@ allowed = library
   .filter(e => !seatedOnly || e.position == 'seated')
   .filter(e => intersection(e.stresses, painAreas) is empty)
 if screeningFlag: allowed = allowed ∩ {breathing, arm_raise, side_raise, bicep_curl}
+if ageBand == '80+': remove side_bend
 breathing is always allowed
 ```
 
@@ -204,7 +205,7 @@ Accept the AI output only if:
 Otherwise, use the **default plan**.
 
 ### 7.3 Default plan (`src/plan/defaultPlan.ts`)
-`breathing → upper-body exercises → lower-body exercises → breathing`, from `allowed`, with reps = level reps, trimmed to fit `sessionMinutes`. The message comes from a fixed per-language template.
+`breathing → upper-body exercises → lower-body exercises → breathing`, from `allowed`, with reps = level reps, trimmed to fit `sessionMinutes` and to at most 6 exercises. While over either limit, `side_bend` and `wall_push_up` are dropped first, so plans made from the original seven exercises are unchanged. The message comes from a fixed per-language template.
 
 ## 8. Session engine
 
@@ -223,7 +224,7 @@ REST ──metric ≥ count──▶ ACTIVE (track peak, start time)
 ACTIVE ──metric ≤ rest──▶ REST, reps += 1, emit RepEvent{ peak, durationMs }
 ```
 - A rep counts at the **count** threshold (generous). **target** only drives cues.
-- Alternating exercises (`seated_march`, `knee_extension`) run one counter per leg. A rep = one lift on either leg.
+- Alternating exercises (`seated_march`, `knee_extension`) run one counter per leg. A rep = one lift on either leg. `side_bend` runs one counter per side the same way.
 - A big **"I did it"** button adds a manual rep (logged separately as `manualReps`).
 - The exercise ends when reps reach the plan, or after 2× the expected time with a gentle "Let's move on."
 
@@ -366,3 +367,4 @@ docs/           PRD.md, SPEC.md
 | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | Server | Gemini free tier via its OpenAI-compatible endpoint (swappable to another provider later) |
 | `TELEGRAM_BOT_TOKEN` | Server | From @BotFather |
 | `VITE_TELEGRAM_BOT_USERNAME` | Client | Bot username for the deep link (not secret) |
+| `VITE_APK_URL` | Client | Android app download link on the landing page. Unset = `/downloads/chatgympt.apk` (bundled); empty = "coming soon" (not secret) |

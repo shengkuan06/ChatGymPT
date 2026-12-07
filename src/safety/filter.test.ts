@@ -12,12 +12,14 @@ const profile = (o: Partial<Profile> = {}): Profile => ({
   cameraConsent: true, createdAt: '2026-12-05T09:00:00+08:00', ...o,
 });
 const ids = (p: Profile) => filterExercises(p).allowed.map((e) => e.id).sort();
-const ALL7 = ['arm_raise', 'bicep_curl', 'breathing', 'knee_extension', 'seated_march', 'side_raise', 'sit_to_stand'];
+const ALL9 = ['arm_raise', 'bicep_curl', 'breathing', 'knee_extension', 'seated_march', 'side_bend', 'side_raise', 'sit_to_stand', 'wall_push_up'];
+const STANDING = ['side_bend', 'sit_to_stand', 'wall_push_up'];
+const SEATED = ALL9.filter((id) => !STANDING.includes(id));
 
 describe('SPEC §14 table', () => {
-  test('healthy independent elder → all 7, not seated-only', () => {
+  test('healthy independent elder → all 9, not seated-only', () => {
     const r = filterExercises(profile());
-    expect(ids(profile())).toEqual(ALL7);
+    expect(ids(profile())).toEqual(ALL9);
     expect(r.seatedOnly).toBe(false);
     expect(r.screeningFlag).toBe(false);
     expect(r.gentle).toBe(false);
@@ -26,7 +28,7 @@ describe('SPEC §14 table', () => {
     const got = ids(profile({ painAreas: ['knee'] }));
     expect(got).not.toContain('knee_extension');
     expect(got).not.toContain('sit_to_stand');
-    expect(got).toEqual(['arm_raise', 'bicep_curl', 'breathing', 'seated_march', 'side_raise']);
+    expect(got).toEqual(['arm_raise', 'bicep_curl', 'breathing', 'seated_march', 'side_bend', 'side_raise', 'wall_push_up']);
   });
   test('screening yes without clearance → gentle seated only {breathing, arm_raise, side_raise, bicep_curl}, level 1', () => {
     const p = profile({ activityLevel: '3+', usualDuration: '30+', screening: { ...NO, heartCondition: true } });
@@ -39,16 +41,25 @@ describe('SPEC §14 table', () => {
   test('screening yes WITH doctor clearance → normal rules', () => {
     const p = profile({ screening: { ...NO, chestPain: true }, doctorCleared: true });
     expect(filterExercises(p).screeningFlag).toBe(false);
-    expect(ids(p)).toEqual(ALL7);
+    expect(ids(p)).toEqual(ALL9);
   });
-  test('fall in the past 12 months → seated only (no sit_to_stand)', () => {
+  test('fall in the past 12 months → seated only (no standing exercise)', () => {
     const p = profile({ fellPast12m: true });
     expect(filterExercises(p).seatedOnly).toBe(true);
-    expect(ids(p)).toEqual(ALL7.filter((id) => id !== 'sit_to_stand'));
+    expect(ids(p)).toEqual(SEATED);
   });
   test.each(['aid', 'seated_only'] as const)('mobility %s → seated only', (mobility) => {
     expect(filterExercises(profile({ mobility })).seatedOnly).toBe(true);
-    expect(ids(profile({ mobility }))).not.toContain('sit_to_stand');
+    expect(ids(profile({ mobility }))).toEqual(SEATED);
+  });
+});
+
+describe('side_bend age limit', () => {
+  test('80+ loses side_bend only', () => {
+    expect(ids(profile({ ageBand: '80+' }))).toEqual(ALL9.filter((id) => id !== 'side_bend'));
+  });
+  test.each(['60-69', '70-79'] as const)('%s keeps it', (ageBand) => {
+    expect(ids(profile({ ageBand }))).toContain('side_bend');
   });
 });
 
@@ -63,17 +74,17 @@ describe('breathing is always allowed', () => {
 
 describe('pain areas', () => {
   test.each([
-    ['shoulder', ['arm_raise', 'side_raise']],
-    ['wrist', ['bicep_curl']],
+    ['shoulder', ['arm_raise', 'side_raise', 'side_bend', 'wall_push_up']],
+    ['wrist', ['bicep_curl', 'wall_push_up']],
     ['hip', ['seated_march', 'sit_to_stand']],
-    ['back', ['sit_to_stand']],
+    ['back', ['sit_to_stand', 'side_bend']],
   ] as [BodyArea, string[]][])('%s pain removes %j', (area, removed) => {
     const got = ids(profile({ painAreas: [area] }));
     for (const id of removed) expect(got).not.toContain(id);
-    expect(got).toHaveLength(7 - removed.length);
+    expect(got).toHaveLength(9 - removed.length);
   });
   test('neck / ankle pain removes nothing in v1 library', () => {
-    expect(ids(profile({ painAreas: ['neck', 'ankle'] }))).toEqual(ALL7);
+    expect(ids(profile({ painAreas: ['neck', 'ankle'] }))).toEqual(ALL9);
   });
 });
 
@@ -111,7 +122,7 @@ describe('level table (SPEC §6 + §6.1)', () => {
 describe('output safety', () => {
   test('allowed is always a subset of the library and in library order', () => {
     const r = filterExercises(profile({ painAreas: ['knee'] }));
-    expect(r.allowed.map((e) => e.id)).toEqual(['breathing', 'arm_raise', 'side_raise', 'bicep_curl', 'seated_march']);
+    expect(r.allowed.map((e) => e.id)).toEqual(['breathing', 'arm_raise', 'side_raise', 'bicep_curl', 'seated_march', 'side_bend', 'wall_push_up']);
   });
   test('does not mutate the profile', () => {
     const p = profile({ painAreas: ['knee'] });

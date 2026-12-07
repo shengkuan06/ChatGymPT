@@ -30,6 +30,7 @@ export function filterExercises(profile: Profile): SafetyResult {
     (!seatedOnly || e.position === 'seated')
     && !e.stresses.some((a) => pain.has(a))
     && (!screeningFlag || SCREENING_ALLOWED.has(e.id))
+    && !(e.id === 'side_bend' && profile.ageBand === '80+') // standing side lean: too much balance risk at 80+
   ));
 
   return {

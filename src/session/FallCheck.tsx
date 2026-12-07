@@ -88,7 +88,7 @@ export default function FallCheck({ profile, onResume, onLog, onExit }: Props) {
       <main className="alert-screen">
         <span className="done-badge"><Icon name="check" size={64} /></span>
         <h1>{t('fall.glad', lang)}</h1>
-        <button className="btn-glow alert-wide" onClick={onExit}>{t('session.go_home', lang)}</button>
+        <button className="btn-white alert-wide" onClick={onExit}>{t('session.go_home', lang)}</button>
       </main>
     );
   }
@@ -97,7 +97,7 @@ export default function FallCheck({ profile, onResume, onLog, onExit }: Props) {
     <main className="alert-screen" role="alertdialog" aria-labelledby="fall-title">
       <h1 id="fall-title">{t('fall.title', lang)}</h1>
       {phase === 'asking' && (
-        <button className="btn-ok" autoFocus onClick={imOk}><Icon name="check" size={72} /><span>{t('fall.ok', lang)}</span></button>
+        <button className="btn-ok" autoFocus onClick={imOk}><Icon name="check_circle" size={64} /><span>{t('fall.ok', lang)}</span></button>
       )}
       {told !== null && (
         <p className={`alert-note ${told ? '' : 'alert-note-warn'}`} role="status" aria-live="polite">

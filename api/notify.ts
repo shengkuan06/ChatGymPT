@@ -33,8 +33,16 @@ const ZH: Record<NotifyType, string> = {
   fall_no_response: '🆘 {name} 可能跌倒后已经 3 分钟没有回应。请马上打电话给{name}，或亲自过去看看。',
   test: '✅ 测试消息：以后 {name} 的运动消息会发送到这里。',
 };
-// shortcut: Tamil card is hidden (redesign2 decision 1), so ta uses EN; add a TA table if it is shown.
-const TEMPLATES: Record<Lang, Record<NotifyType, string>> = { en: EN, ms: MS, zh: ZH, ta: EN };
+// Quoted button labels must match session.help / fall.ok in src/i18n/ta.json.
+const TA: Record<NotifyType, string> = {
+  session_done: '✅ {name} இன்றைய உடற்பயிற்சியை முடித்தார்: {exercises} பயிற்சிகள், {minutes} நிமிடம். உற்சாகப்படுத்துங்கள்!',
+  help: "🆘 {name} உடற்பயிற்சியின்போது 'எனக்கு உதவி வேண்டும்' அழுத்தினார். இப்போதே அழையுங்கள்.",
+  fall_possible: '⚠️ {name} உடற்பயிற்சியின்போது கீழே விழுந்திருக்கலாம், 30 விநாடிகளாகப் பதில் இல்லை. நாங்கள் இன்னும் சரிபார்க்கிறோம். அவரை அழையுங்கள்.',
+  fall_ok: "✅ தவறான எச்சரிக்கை: {name} 'நான் நலம்' அழுத்தினார்.",
+  fall_no_response: '🆘 விழுந்திருக்கலாம் என்ற பிறகு {name} 3 நிமிடங்களாகப் பதில் அளிக்கவில்லை. இப்போதே அழையுங்கள் அல்லது அவரிடம் செல்லுங்கள்.',
+  test: '✅ சோதனைச் செய்தி: {name} பற்றிய உடற்பயிற்சிச் செய்திகளை இங்கே பெறுவீர்கள்.',
+};
+const TEMPLATES: Record<Lang, Record<NotifyType, string>> = { en: EN, ms: MS, zh: ZH, ta: TA };
 const ALERTS: NotifyType[] = ['help', 'fall_possible', 'fall_ok', 'fall_no_response'];
 const MAX_EXERCISES = 50;
 const MAX_MINUTES = 120;

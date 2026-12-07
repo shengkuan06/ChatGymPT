@@ -84,7 +84,7 @@ Nothing else writes `eec.v1`.
 
 ```ts
 export type ExerciseId = 'breathing' | 'arm_raise' | 'side_raise' | 'bicep_curl'
-  | 'seated_march' | 'knee_extension' | 'sit_to_stand';
+  | 'seated_march' | 'knee_extension' | 'sit_to_stand' | 'side_bend' | 'wall_push_up';
 
 export interface ExerciseDef {
   id: ExerciseId;
@@ -97,9 +97,10 @@ export interface ExerciseDef {
   reps: [number, number, number];       // L1 / L2 / L3
   repsRange: [number, number];          // [L1 reps, L3 reps], e.g. arm_raise [6, 10] (SPEC §7.1)
   secondsPerRep: number;                // see table below
-  alternating: boolean;                 // seated_march, knee_extension
-  needsBaseline: boolean;               // seated_march, knee_extension, sit_to_stand
+  alternating: boolean;                 // seated_march, knee_extension, side_bend (one counter per side)
+  needsBaseline: boolean;               // seated_march, knee_extension, sit_to_stand, side_bend
   requiredLandmarks: number[];          // MediaPipe indices for the visibility gate
+  anySideLandmarks?: number[][];        // when set, at least one group must also be visible (wall_push_up, side-on camera)
   visibilityHint: 'arms' | 'legs';      // which "I can't see your ..." cue to use
 }
 
@@ -110,7 +111,9 @@ export function getExercise(id: string): ExerciseDef | undefined;
 Breathing counts as `reps: 1` in a routine and lasts `timedSeconds`.
 
 `secondsPerRep` (lead decision, because SPEC gives only arm_raise = 4; tune after elder session #1):
-`arm_raise` 4 · `side_raise` 4 · `bicep_curl` 3 · `seated_march` 2 · `knee_extension` 4 · `sit_to_stand` 5 · `breathing` n/a (timed 60s).
+`arm_raise` 4 · `side_raise` 4 · `bicep_curl` 3 · `seated_march` 2 · `knee_extension` 4 · `sit_to_stand` 5 · `side_bend` 4 · `wall_push_up` 4 · `breathing` n/a (timed 60s).
+
+There is no floor push-up, and none may be added: unsafe at 60–90, and getting down to the floor would trigger the fall detector.
 
 ---
 
@@ -160,7 +163,9 @@ export function estimateSeconds(items: RoutineItem[]): number;
 
 ```ts
 export function defaultPlan(safety: SafetyResult, sessionMinutes: SessionMinutes, lang: Lang): Routine;
-// breathing → upper → lower → breathing, reps = level reps, trimmed to sessionMinutes ±1 min.
+// breathing → upper → lower → breathing, reps = level reps, trimmed to sessionMinutes ±1 min
+// and to at most 6 non-breathing items. While over either limit, side_bend / wall_push_up (last in upper)
+// are dropped first, so plans from the original seven exercises are unchanged.
 // message from a fixed per-language template; may contain '{name}'. source = 'default'.
 ```
 
@@ -224,6 +229,7 @@ export function stepRepCounter(
 
 /** SPEC §8.2 end rule, called by ui each frame. 'reps' when reps + manualReps ≥ targetReps;
  *  'timeout' when elapsedMs ≥ 2 × targetReps × secondsPerRep × 1000 ("Let's move on").
+ *  For side_bend and wall_push_up ui passes elapsedMs minus a 20 s setup grace.
  *  Breathing: 'reps' once elapsedMs ≥ timedSeconds × 1000, never 'timeout'. */
 export function exerciseDone(o: {
   reps: number; manualReps: number; targetReps: number; elapsedMs: number; def: ExerciseDef;
@@ -243,8 +249,9 @@ export interface TrackerOutput {
 }
 export interface Tracker { push(pose: Pose /* already smoothed */, tMs: number): TrackerOutput }
 export function createTracker(def: ExerciseDef): Tracker;
-// Baseline = median of the metric's base Y over the first 1500 ms (status 'baseline').
-// Alternating exercises run one stepRepCounter per leg; reps = sum.
+// Baseline = median of the metric's base value (a Y, or side_bend's resting lean) over the first 1500 ms (status 'baseline').
+// Alternating exercises run one stepRepCounter per leg (per side for side_bend); reps = sum.
+// Visibility gate: requiredLandmarks all visible AND (no anySideLandmarks OR any one group visible).
 ```
 
 ### 6.3 `src/exercises/cues.ts` (SPEC §8.3)
@@ -254,6 +261,7 @@ export type CueId =
   | 'cant_see_arms' | 'cant_see_legs' | 'sit_up' | 'slow_down' | 'move_on'
   | 'range_arm_raise' | 'range_side_raise' | 'range_bicep_curl'
   | 'range_seated_march' | 'range_knee_extension' | 'range_sit_to_stand'
+  | 'range_side_bend' | 'range_wall_push_up'
   | 'praise_1' | 'praise_2' | 'praise_3';
 
 export interface CueState { lastSpokenMs: number; goodReps: number; praiseIdx: number }
@@ -341,6 +349,7 @@ Response `200`:
 interface PlanResponse { routine: { id: string; reps: number }[]; message: string }
 ```
 Error (`400` / `502` / `503` when LLM env is unset / `504` on 8s timeout / `429` passthrough): `{ "error": string }`.
+`allowed` holds 1 to `LIBRARY.length` entries.
 The server rejects any extra profile key (so `name`, `phone`, free text cannot be forwarded).
 
 ### 8.2 `POST /api/telegram/link` (SPEC §9.1)
@@ -368,4 +377,5 @@ SPEC §10's log value `alert_not_sent` means the `SessionLog.alertNotSent = true
 | `LLM_MODEL` | server | a current Gemini Flash model |
 | `TELEGRAM_BOT_TOKEN` | server | secret, unset → 503, app keeps working |
 | `VITE_TELEGRAM_BOT_USERNAME` | client | not secret |
+| `VITE_APK_URL` | client | link to the APK on the landing page; unset → `/downloads/chatgympt.apk`, empty → "coming soon" |
 | `CAP_SERVER_URL` | build (`npx cap sync`) | not secret; https Vercel URL the APK loads, so relative `/api/*` works (F-4) |

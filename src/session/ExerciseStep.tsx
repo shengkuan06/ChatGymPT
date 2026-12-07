@@ -4,7 +4,7 @@ import type { ExerciseDef } from '../exercises/library';
 import { createTracker } from '../exercises/tracker';
 import { exerciseDone } from '../exercises/repCounter';
 import type { Lang, Pose, SessionLog } from '../types';
-import { advanceClock, frameStep, initialRun, leanFor } from './runner';
+import { advanceClock, frameStep, initialRun, leanFor, STANDING_HOW, timeoutElapsedMs } from './runner';
 import { speak, speakKey } from './voice';
 import { Icon } from '../ui/Icons';
 import { Ring } from '../ui/Ring';
@@ -20,10 +20,11 @@ interface Props {
   poseSink: MutableRefObject<(pose: Pose, tMs: number) => void>;
   onDone: (result: Result) => void; // called the moment the exercise ends, so Stop/Help during the pause keep it
   onNext: () => void;               // called after the short pause
+  didItRef?: MutableRefObject<() => void>; // the "I did it +1" button lives in the bottom controls bar (Stitch 6)
 }
 
 /** One routine item: 1.5 s baseline, tracker + cues per frame, "I did it", ends on reps or 2× time (CONTRACT §6.1). */
-export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNext }: Props) {
+export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNext, didItRef }: Props) {
   const tracker = useMemo(() => createTracker(def), [def]);
   const run = useRef(initialRun);
   const [view, setView] = useState(initialRun);
@@ -32,9 +33,12 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNe
   const [timedOut, setTimedOut] = useState(false); // ended by the 2x clock, not by reaching the reps
   const [caption, setCaption] = useState<string | null>(null); // display-only copy of the last spoken cue
   const timed = def.timedSeconds !== undefined;
+  const standing = STANDING_HOW.includes(def.id);
+  const startKey = standing ? 'session.stand_ready' : 'session.sit_still'; // standing moves are never told to sit
+  const spokenKey = timed ? 'session.breathe' : standing ? `exercise.${def.id}.how` : startKey;
 
   useEffect(() => {
-    speakKey(timed ? 'session.breathe' : 'session.sit_still', lang);
+    speakKey(spokenKey, lang);
     poseSink.current = (pose, tMs) => {
       if (timed) return;
       const out = tracker.push(pose, tMs);
@@ -54,7 +58,7 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNe
       lastTick = now;
       setElapsed(elapsedMs);
       const { reps, manualReps } = run.current;
-      const done = exerciseDone({ reps, manualReps, targetReps: target, elapsedMs, def });
+      const done = exerciseDone({ reps, manualReps, targetReps: target, elapsedMs: timeoutElapsedMs(def.id, elapsedMs), def });
       if (!done) return;
       clearInterval(tick);
       poseSink.current = () => {};
@@ -70,12 +74,17 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNe
       poseSink.current = () => {};
     };
     // onDone/onNext are read once: SessionScreen keys this component by index and uses functional updates.
-  }, [def, target, lang, tracker, timed, poseSink]);
+  }, [def, target, lang, tracker, timed, spokenKey, poseSink]);
 
   function didIt() {
     run.current = { ...run.current, manualReps: run.current.manualReps + 1 };
     setView(run.current);
   }
+  useEffect(() => {
+    if (!didItRef) return;
+    didItRef.current = finished ? () => {} : didIt;
+    return () => { didItRef.current = () => {}; };
+  }); // every render: didIt reads the latest refs
 
   const total = view.reps + view.manualReps;
   const secondsLeft = Math.max(0, Math.ceil((def.timedSeconds ?? 0) - elapsed / 1000));
@@ -87,6 +96,7 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNe
   return (
     <section className="exercise card live-card">
       <h1>{t(`exercise.${def.id}`, lang)}</h1>
+      {standing && !finished && <p className="lead">{t(`exercise.${def.id}.how`, lang)}</p>}
       {finished ? (
         <div className="rest-card" role="status">
           <span className={`done-badge ${timedOut ? 'done-badge-neutral' : ''}`}><Icon name={timedOut ? 'figure' : 'check'} size={64} /></span>
@@ -95,10 +105,6 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNe
         </div>
       ) : (
         <>
-          {!timed && (
-            <video className="demo" src={`/videos/${def.id}.mp4`} autoPlay loop muted playsInline
-              onError={(e) => { e.currentTarget.hidden = true; }} />
-          )}
           {timed ? (
             <>
               <p className="big">{t('session.breathe', lang)}</p>
@@ -113,10 +119,9 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNe
                 <span className="count-num">{shown}<span className="count-of"> / {target}</span></span>
               </Ring>
               <p className="sr-only" aria-live="polite">{t('session.reps', lang, { reps: shown, target })}</p>
-              {view.status === 'baseline' && <p className="big" role="status">{t('session.sit_still', lang)}</p>}
+              {view.status === 'baseline' && <p className="big" role="status">{t(startKey, lang)}</p>}
               {view.status === 'not_visible' && <p className="big warn" role="status">{t('session.cant_see', lang)}</p>}
               {bubble}
-              <button className="btn-glow did-it" onClick={didIt} disabled={finished}><span>+1 {t('session.did_it', lang)}</span></button>
             </>
           )}
         </>
