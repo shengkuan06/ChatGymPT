@@ -841,3 +841,15 @@ body { background: var(--cream); color: var(--ink-2); font-family: var(--font-bo
 .pin-key:active { transform: scale(0.96); }
 .pin-clear { font-size: 1.05rem; grid-column: 1; }
 .settings-pin { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+
+/* 3D exercise avatar: the host fills its slot and the canvas fills the host.
+   Without explicit canvas CSS the drawing buffer sets the size and the ResizeObserver loop grows it without bound. */
+.avatar3d { width: 100%; height: 100%; touch-action: none; border-radius: 20px; overflow: hidden; }
+.avatar3d canvas { display: block; width: 100%; height: 100%; }
+.intro-frame .avatar3d { min-height: 240px; }
+.live-avatar .avatar3d { height: min(30vh, 300px); }
+.avatar-demo-screen { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 16px; }
+.avatar-demo-canvas { width: 100%; max-width: 640px; height: 60vh; min-height: 320px; }
+.avatar-demo-hint { color: #6b5f52; }
+.avatar-demo-tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 640px; }
+.avatar-demo-tabs .active { background: #4d9b94; color: #fff; }

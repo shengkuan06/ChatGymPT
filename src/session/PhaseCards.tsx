@@ -8,6 +8,8 @@ import { REST_SECONDS } from '../plan/duration';
 import { speakKey } from './voice';
 import { ExerciseIcon, Icon } from '../ui/Icons';
 import { Ring } from '../ui/Ring';
+import ExerciseAvatar from '../avatar3d/ExerciseAvatar';
+import { useDemoAvatar } from '../avatar3d/useDemoAvatar';
 
 interface Step { def: ExerciseDef; reps: number }
 const TICK_MS = 250;
@@ -15,9 +17,11 @@ const TICK_MS = 250;
 const amount = (s: Step, lang: Lang) =>
   s.def.timedSeconds !== undefined ? t('session.for_seconds', lang, { s: s.def.timedSeconds }) : t('session.times', lang, { n: s.reps });
 
-/** Demo picture for a step: the demo video, else a large exercise icon. */
+/** Demo for a step: the 3D avatar when WebGL works (not breathing), else the demo video, else a large icon. */
 function Demo({ step }: { step: Step }) {
   const [videoFailed, setVideoFailed] = useState(false);
+  const avatar = useDemoAvatar(step.def);
+  if (avatar) return <ExerciseAvatar exercise={step.def.id} />;
   if (step.def.timedSeconds === undefined && !videoFailed) {
     return <video className="demo" src={`/videos/${step.def.id}.mp4`} autoPlay loop muted playsInline onError={() => setVideoFailed(true)} />;
   }
