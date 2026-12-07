@@ -10,6 +10,16 @@ const feed = (t: ReturnType<typeof createTracker>, poses: Pose[], t0 = 0): Track
 const still = (n: number) => Array.from({ length: n }, () => makePose());
 const BASELINE_FRAMES = Math.ceil(1500 / STEP) + 1; // frames covering 0..1500 ms
 
+describe('half-body view (arm_raise)', () => {
+  test('counts a one-arm rep with hips and legs hidden', () => {
+    const hidden = { 23: { visibility: 0 }, 24: { visibility: 0 }, 25: { visibility: 0 }, 26: { visibility: 0 }, 27: { visibility: 0 }, 28: { visibility: 0 } };
+    const down = makePose(hidden), up = makePose({ ...hidden, 15: { y: 0.12 } });
+    const out = feed(createTracker(getExercise('arm_raise')!), [down, up, up, down]);
+    expect(out.map((o) => o.status)).toEqual(['counting', 'counting', 'counting', 'counting']);
+    expect(out[3].reps).toBe(1);
+  });
+});
+
 describe('no-baseline exercise (arm_raise)', () => {
   const up = makePose({ 15: { y: 0.1 }, 16: { y: 0.1 } });
   test('counts immediately; rep event on the frame it completes', () => {

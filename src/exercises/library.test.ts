@@ -4,7 +4,7 @@ import { LIBRARY, getExercise } from './library';
 // SPEC §5 table + CONTRACT §2 secondsPerRep, transcribed by hand so the test checks the code against the spec.
 const SPEC = {
   breathing:      { name: 'Deep breathing (warm-up / cool-down)', position: 'seated',   stresses: [],                        rest: 0,    count: 0,    target: 0,    reps: [1, 1, 1],    secondsPerRep: 0, timedSeconds: 60 },
-  arm_raise:      { name: 'Overhead arm raise',                   position: 'seated',   stresses: ['shoulder'],              rest: 0.0,  count: 0.3,  target: 0.6,  reps: [6, 8, 10],   secondsPerRep: 4 },
+  arm_raise:      { name: 'Overhead arm raise',                   position: 'seated',   stresses: ['shoulder'],              rest: 0.0,  count: 0.3,  target: 0.8,  reps: [6, 8, 10],   secondsPerRep: 4 },
   side_raise:     { name: 'Side arm raise',                       position: 'seated',   stresses: ['shoulder'],              rest: 30,   count: 70,   target: 85,   reps: [6, 8, 10],   secondsPerRep: 4 },
   bicep_curl:     { name: 'Elbow curl (palms up)',                position: 'seated',   stresses: ['wrist'],                 rest: 40,   count: 100,  target: 120,  reps: [8, 10, 12],  secondsPerRep: 3 },
   seated_march:   { name: 'Seated marching',                      position: 'seated',   stresses: ['hip'],                   rest: 0.05, count: 0.12, target: 0.2,  reps: [10, 14, 20], secondsPerRep: 2 },
@@ -57,8 +57,8 @@ describe('exercise library (SPEC §5)', () => {
     const TORSO = [11, 12, 23, 24];
     const req = (id: string) => getExercise(id)!.requiredLandmarks;
     expect(req('breathing')).toEqual([]);
-    expect(req('arm_raise')).toEqual(expect.arrayContaining([...TORSO, 15, 16]));
-    expect(req('side_raise')).toEqual(expect.arrayContaining([11, 12, 15, 16, 23, 24]));
+    expect(req('arm_raise')).toEqual([11, 12, 15, 16]); // no hips: works from a waist-up view
+    expect(req('side_raise')).toEqual([11, 12, 15, 16]);
     expect(req('bicep_curl')).toEqual(expect.arrayContaining([11, 12, 13, 14, 15, 16]));
     expect(req('seated_march')).toEqual(expect.arrayContaining([...TORSO, 25, 26]));
     expect(req('knee_extension')).toEqual(expect.arrayContaining([...TORSO, 27, 28]));

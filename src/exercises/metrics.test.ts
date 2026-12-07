@@ -6,17 +6,26 @@ import { makePose } from './testPose';
 // SPEC §5 metric formulas; torso = 0.3 in makePose; y points down.
 const def = (id: string) => getExercise(id)!;
 
-describe('arm_raise: min over arms of (shoulderY − wristY) / torso', () => {
-  test('arms down → negative', () => expect(metricValues(def('arm_raise'), makePose())[0]).toBeCloseTo(-1));
-  test('both wrists 0.18 above shoulders → 0.6', () => {
-    expect(metricValues(def('arm_raise'), makePose({ 15: { y: 0.12 }, 16: { y: 0.12 } }))[0]).toBeCloseTo(0.6);
+// makePose shoulder width = 0.2.
+describe('arm_raise: max over arms of (shoulderY − wristY) / shoulder width', () => {
+  test('arms down → negative', () => expect(metricValues(def('arm_raise'), makePose())[0]).toBeCloseTo(-1.5));
+  test('both wrists 0.18 above shoulders → 0.9', () => {
+    expect(metricValues(def('arm_raise'), makePose({ 15: { y: 0.12 }, 16: { y: 0.12 } }))[0]).toBeCloseTo(0.9);
   });
-  test('uses the LOWER arm (min)', () => {
-    expect(metricValues(def('arm_raise'), makePose({ 15: { y: 0.12 }, 16: { y: 0.21 } }))[0]).toBeCloseTo(0.3);
+  test('uses the HIGHER arm (one arm raised still counts)', () => {
+    expect(metricValues(def('arm_raise'), makePose({ 15: { y: 0.12 } }))[0]).toBeCloseTo(0.9);
+  });
+  test('hips off-frame or wrong do not change it (waist-up view)', () => {
+    const p = makePose({ 15: { y: 0.12 }, 16: { y: 0.12 }, 23: { y: 0.99, visibility: 0 }, 24: { y: 0.31, visibility: 0 } });
+    expect(metricValues(def('arm_raise'), p)[0]).toBeCloseTo(0.9);
   });
 });
 
-describe('side_raise: min of angle hip–shoulder–wrist (deg)', () => {
+describe('side_raise: min of arm angle from straight down (deg)', () => {
+  test('hips not needed: off-frame hips give the same 90', () => {
+    const p = makePose({ 15: { x: 0.1, y: 0.3 }, 16: { x: 0.9, y: 0.3 }, 23: { x: 0.9, y: 0.1 }, 24: { x: 0.1, y: 0.1 } });
+    expect(metricValues(def('side_raise'), p)[0]).toBeCloseTo(90);
+  });
   test('arms hanging → ~0', () => {
     const p = makePose({ 15: { x: 0.4, y: 0.6 }, 16: { x: 0.6, y: 0.6 } });
     expect(metricValues(def('side_raise'), p)[0]).toBeLessThan(10);
@@ -118,10 +127,12 @@ describe('wall_push_up: elbow bend of the better-seen side', () => {
 });
 
 describe('degenerate input', () => {
-  test('zero torso → NaN (rep counter ignores it)', () => {
-    const p = makePose({ 23: { y: 0.3 }, 24: { y: 0.3 }, 11: { x: 0.42 }, 12: { x: 0.58 } });
-    p[23] = { ...p[23], x: 0.42 }; p[24] = { ...p[24], x: 0.58 };
-    expect(metricValues(def('arm_raise'), p)[0]).toBeNaN();
+  test('zero shoulder width → NaN for arm exercises (rep counter ignores it)', () => {
+    expect(metricValues(def('arm_raise'), makePose({ 12: { x: 0.4 } }))[0]).toBeNaN();
+  });
+  test('zero torso → NaN for leg exercises', () => {
+    const p = makePose({ 23: { x: 0.4, y: 0.3 }, 24: { x: 0.6, y: 0.3 } });
+    expect(metricValues(def('seated_march'), p, [0.75, 0.75])).toEqual([NaN, NaN]);
   });
   test('breathing has no metric', () => expect(metricValues(def('breathing'), makePose())).toEqual([]));
 });

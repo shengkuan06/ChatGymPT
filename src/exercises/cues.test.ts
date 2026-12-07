@@ -2,10 +2,10 @@ import { describe, expect, test } from 'vitest';
 import { getExercise } from './library';
 import { initialCueState, nextCue, type CueId, type CueInput, type CueState } from './cues';
 
-// SPEC §8.3 / §14 / F5. ARM: target 0.6. Good rep = peak ≥ target and duration ≥ 1000 ms.
+// SPEC §8.3 / §14 / F5. ARM: target 0.8 (shoulder widths). Good rep = peak ≥ target and duration ≥ 1000 ms.
 const ARM = getExercise('arm_raise')!;
 const MARCH = getExercise('seated_march')!;
-const good = { peak: 0.7, durationMs: 2000 };
+const good = { peak: 0.9, durationMs: 2000 };
 const input = (tMs: number, o: Partial<CueInput> = {}): CueInput =>
   ({ tMs, def: ARM, notVisibleMs: 0, leanDeg: 5, ...o });
 
@@ -34,7 +34,7 @@ describe('priority', () => {
     expect(nextCue(initialCueState, input(0, { def: MARCH, event: { peak: 0.15, durationMs: 2000 } })).cue).toBe('range_seated_march');
   });
   test('fast rep (< 1000 ms) with full range → slow_down', () => {
-    expect(nextCue(initialCueState, input(0, { event: { peak: 0.7, durationMs: 999 } })).cue).toBe('slow_down');
+    expect(nextCue(initialCueState, input(0, { event: { peak: 0.9, durationMs: 999 } })).cue).toBe('slow_down');
   });
   test('no event and nothing wrong → no cue', () => expect(nextCue(initialCueState, input(0)).cue).toBeUndefined());
 });
