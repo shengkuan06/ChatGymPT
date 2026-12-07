@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { getExercise } from '../exercises/library';
 
 // Inline SVG icons (the Material Symbols web font is not allowed: offline APK + CSP). Decorative: callers always show a text label.
-export type IconName = 'bolt' | 'check' | 'settings' | 'figure' | 'arms' | 'leg' | 'stand' | 'breath' | 'voice' | 'stop' | 'alert' | 'phone' | 'bell' | 'arrow' | 'lock' | 'send'
+export type IconName = 'bolt' | 'dumbbell' | 'check' | 'settings' | 'figure' | 'arms' | 'leg' | 'stand' | 'breath' | 'voice' | 'stop' | 'alert' | 'phone' | 'bell' | 'arrow' | 'lock' | 'send'
   | 'gear' | 'person' | 'calendar' | 'timer' | 'contact' | 'camera' | 'translate' | 'chevron' | 'plus' | 'minus'
   | 'cane' | 'chair' | 'check_circle' | 'plus_circle' | 'bell_ring' | 'help' | 'replay' | 'open_arms'
   | 'family' | 'tablet' | 'pause' | 'play';
@@ -13,6 +13,7 @@ const HEAD = <circle cx="12" cy="5" r="2" {...STROKE} />;
 
 const SHAPES: Record<Name, ReactNode> = {
   bolt: <path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor" />,
+  dumbbell: <g transform="rotate(-45 12 12)" fill="currentColor"><rect x="8" y="11.25" width="8" height="1.5" rx="0.5" /><rect x="6" y="7.5" width="2" height="9" rx="1" /><rect x="4.5" y="9" width="1.5" height="6" rx="0.75" /><rect x="16" y="7.5" width="2" height="9" rx="1" /><rect x="18" y="9" width="1.5" height="6" rx="0.75" /></g>,
   check: <path d="M5 12.5l4.5 4.5L19 7" {...STROKE} strokeWidth={3} />,
   settings: <path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6" {...STROKE} />,
   figure: <>{HEAD}<path d="M12 8v7M12 15l-3 6M12 15l3 6M7 11h10" {...STROKE} /></>,

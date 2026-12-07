@@ -83,8 +83,8 @@ export default function Onboarding({ onFinish, onCancel, onStarted, focusHeading
 
         {welcome && (
           <div className="welcome-screen">
-            <span className="welcome-mark"><Icon name="bolt" size={48} /></span>
-            <h1 ref={heading} tabIndex={-1} className="welcome-brand">Gerak.</h1>
+            <span className="welcome-mark"><Icon name="dumbbell" size={96} /></span>
+            <h1 ref={heading} tabIndex={-1} className="welcome-brand">ChatGymPT</h1>
             <p className="welcome-tag">{t('ob.welcome.tagline', lang)}</p>
             <button type="button" className="btn-primary welcome-cta" onClick={() => next()}>
               <span>{t('ob.welcome.body', lang).replace(/[.。]$/, '')}</span><Icon name="arrow" size={30} />
