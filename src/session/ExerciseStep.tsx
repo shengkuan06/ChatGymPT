@@ -15,6 +15,7 @@ import { useDemoAvatar } from '../avatar3d/useDemoAvatar';
 type Result = SessionLog['results'][number];
 const TICK_MS = 250;
 const PAUSE_AFTER_DONE_MS = 1500;
+const LIVE_RING = 140; // small enough that the demo above it gets most of the card
 
 interface Props {
   def: ExerciseDef;
@@ -38,7 +39,7 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNe
   const timed = def.timedSeconds !== undefined;
   const hold = def.tracking === 'hold';
   const [outOfView, setOutOfView] = useState(false); // hold only: the timer waits while she is out of view
-  const avatar = useDemoAvatar(def) && def.tracking === 'guided';
+  const avatar = useDemoAvatar(def); // every live step shows Ahma doing the move, whatever the tracking kind
   const standing = STANDING_HOW.includes(def.id);
   const startKey = standing ? 'session.stand_ready' : 'session.sit_still'; // standing moves are never told to sit
   // Breathing keeps its words; guided follows the avatar; hold stands still; standing rep moves say how to stand.
@@ -118,18 +119,18 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNe
         </div>
       ) : (
         <>
+          {avatar && <div className="intro-frame live-avatar"><ExerciseAvatar exercise={def.id} compact /></div>}
           {timed ? (
             <>
-              {avatar && <div className="intro-frame live-avatar"><ExerciseAvatar exercise={def.id} compact /></div>}
               <p className={`big ${outOfView ? 'warn' : ''}`} role="status">{t(outOfView ? 'session.cant_see' : timedKey, lang)}</p>
-              <Ring id="ring-breath" size={190} progress={progress}>
+              <Ring id="ring-breath" size={LIVE_RING} progress={progress}>
                 <span className="count-num">{secondsLeft}</span>
               </Ring>
               <p className="counter" aria-live="polite">{t('session.seconds_left', lang, { s: secondsLeft })}</p>
             </>
           ) : (
             <>
-              <Ring id="ring-reps" size={200} progress={progress}>
+              <Ring id="ring-reps" size={LIVE_RING} progress={progress}>
                 <span className="count-num">{shown}<span className="count-of"> / {target}</span></span>
               </Ring>
               <p className="sr-only" aria-live="polite">{t('session.reps', lang, { reps: shown, target })}</p>
