@@ -25,7 +25,7 @@ ChatGymPT solves all three. The family sets it up once, and after that the elder
 |---|---|---|
 | 🧠 | **AI plan made for them** | A few short onboarding questions: age, mobility, pain areas, falls, a health check and usual exercise. An LLM then builds a personal routine, using only exercises from our safe list. |
 | 🧓 | **Exercises built for older bodies** | 34 exercises in 4 groups: gentle seated moves, chair-supported balance, **Chinese exercise (tai chi, Baduanjin)** and light **weight training** (dumbbells, ankle weights, wall push-ups). |
-| 🧍 | **3D demo coach** | A 3D model shows every move on screen, so the elder just copies it. |
+| 🧍 | **3D demo coach** | A 3D model that made with **Ilmu code**, shows every move on screen, so the elder just copies it. |
 | 📷 | **Live camera coaching** | Body tracking with Google MediaPipe counts reps. It gives spoken cues like *"A little higher!"* in English, Malay, Mandarin or Tamil. |
 | 🚨 | **Fall detection** | If the elder falls during a session, the app asks *"Are you okay?"* If there is no answer, the family gets a Telegram alert. |
 | 📲 | **Family on Telegram** | A "Mum finished today ✅" message after each session, an **I need help** button, and fall alerts. |
