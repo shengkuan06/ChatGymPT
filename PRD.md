@@ -68,8 +68,8 @@ For our real user, the problems are:
 
 ### 6.3 Fall during a session
 1. The camera detects a fast drop, a lying-down body, then little movement for about 10s.
-2. Full screen and voice ask: "Are you okay?", with a big **I'm OK** button, for up to 3 minutes.
-3. **Two-step alert ✅:** with no response at **30s**, the family gets "⚠️ may have fallen, still checking". If the elder then presses I'm OK, they get "✅ false alarm". With no response at **3 min**, they get "🆘 no response, call or go now".
+2. Full screen and voice ask: "Are you okay?", with a big **I'm OK** button, for up to 1 minute.
+3. **Two-step alert ✅:** with no response at **10s**, the family gets "⚠️ may have fallen, still checking". If the elder then presses I'm OK, they get "✅ false alarm". With no response at **1 min**, they get "🆘 no response, call or go now".
 
 ## 7. Feature scope
 
@@ -115,7 +115,7 @@ For our real user, the problems are:
 | Poor lighting or baggy clothes reduce accuracy | Missed reps, frustration | Count generously, add an "I did it" manual button, give a lighting tip during setup |
 | Elder can't use it alone | No real usage | Family-assisted model, one Start button, voice-led |
 | AI unavailable or bad output | No plan | Validator + default plan per profile |
-| Fall false alarms | Family panic, loss of trust | 3-condition rule, a 30s check before any message, and a "false alarm" follow-up. Label it "during exercise only" |
+| Fall false alarms | Family panic, loss of trust | 3-condition rule, a 10s check before any message, and a "false alarm" follow-up. Label it "during exercise only" |
 | Injury during exercise | Harm | Seated-first library, health screening, Stop button, disclaimer |
 | Capacitor WebView camera issues | No APK | APK is optional. The web app is complete without it |
 | Abuse of the notify endpoint | Spam | Fixed message templates, rate limit, chat ID only from the link flow |

@@ -6,8 +6,8 @@ export type FallAlertAction = 'none' | 'send_fall_possible' | 'send_fall_ok' | '
 export interface FallAlertState { possibleSent: boolean; noResponseSent: boolean; resolved: boolean }
 export const initialFallAlertState: FallAlertState = Object.freeze({ possibleSent: false, noResponseSent: false, resolved: false });
 
-const POSSIBLE_MS = 30_000;
-const NO_RESPONSE_MS = 180_000;
+const POSSIBLE_MS = 10_000;     // lead decision (was 30 s): tell the family sooner
+const NO_RESPONSE_MS = 60_000;  // lead decision (was 3 min)
 
 export function stepFallAlert(
   s: FallAlertState, elapsedMs: number, okPressed: boolean,

@@ -257,9 +257,9 @@ Body: `{ chatId: number, type: 'session_done' | 'help' | 'fall_possible' | 'fall
 - Templates (English shown; one per language):
   - `session_done`: "✅ {name} finished today's exercise: {exercises} exercises, {minutes} min. Send them some encouragement!"
   - `help`: "🆘 {name} pressed 'I need help' during exercise. Please call them now."
-  - `fall_possible`: "⚠️ {name} may have fallen during exercise and hasn't responded for 30 seconds. We're still checking. Please call them."
+  - `fall_possible`: "⚠️ {name} may have fallen during exercise and hasn't responded for 10 seconds. We're still checking. Please call them."
   - `fall_ok`: "✅ False alarm: {name} pressed 'I'm OK'."
-  - `fall_no_response`: "🆘 {name} has not responded for 3 minutes after a possible fall. Please call or go to them now."
+  - `fall_no_response`: "🆘 {name} has not responded for 1 minute after a possible fall. Please call or go to them now."
 - Best-effort rate limit: 10 messages per chatId per hour per function instance (an in-memory limit isn't shared between instances; acceptable for v1).
 - `chatId` must be an integer. Invalid input returns 400.
 
@@ -273,14 +273,14 @@ Active **only during a session**, between and during exercises.
 - **Trigger** = C1 && (C2 || person lost from frame) && C3. "Person lost" means landmarks are missing; for out-of-frame, C3 is replaced by "still missing for 10s."
 - `sit_to_stand` sitting down: the hip drop is ~0.6 × torso and the torso stays upright, so it fails C1 and C2.
 
-**On trigger (two-step alert ✅):** pause the session and show full-screen "Are you okay?" with a huge **I'm OK** button. The voice repeats the question every 5s, for up to **3 min**.
+**On trigger (two-step alert ✅):** pause the session and show full-screen "Are you okay?" with a huge **I'm OK** button. The voice repeats the question every 5s, for up to **1 min**.
 
 | Time after trigger | If no response | If I'm OK is pressed |
 |---|---|---|
-| 0–30s | Keep asking | Resume or end the session. **No message sent** |
-| **30s** | Send `fall_possible` to the family. Show "We've let {contact name} know" + `tel:` button | — |
-| 30s–3 min | Keep asking | Send `fall_ok` ("false alarm"), log `fall_false_alarm` |
-| **3 min** | Send `fall_no_response`. Screen stays on the call button + "Help is being contacted", log `fall_alert` | — |
+| 0–10s | Keep asking | Resume or end the session. **No message sent** |
+| **10s** | Send `fall_possible` to the family. Show "We've let {contact name} know" + `tel:` button | — |
+| 10s–1 min | Keep asking | Send `fall_ok` ("false alarm"), log `fall_false_alarm` |
+| **1 min** | Send `fall_no_response`. Screen stays on the call button + "Help is being contacted", log `fall_alert` | — |
 
 If Telegram isn't linked, steps still run on screen (call button + loud voice), and the log records `alert_not_sent`.
 
@@ -347,7 +347,7 @@ docs/           PRD.md, SPEC.md
 - **F5** No more than 1 spoken cue per 5s. Range cues begin with praise.
 - **F6/F8** Stop ends the session immediately. Help delivers a Telegram message within 10s.
 - **F7** Completing a session delivers the summary to the linked Telegram chat.
-- **F9** Staged mat falls trigger "Are you okay?". Sitting down fast and bending do not. With no response, `fall_possible` arrives at ~30s and `fall_no_response` at 3 min. Pressing I'm OK between them sends `fall_ok`. Zero false alerts in real elder sessions.
+- **F9** Staged mat falls trigger "Are you okay?". Sitting down fast and bending do not. With no response, `fall_possible` arrives at ~10s and `fall_no_response` at 1 min. Pressing I'm OK between them sends `fall_ok`. Zero false alerts in real elder sessions.
 - **F10** The APK installs, the camera works, and the reminder fires at the set time.
 
 ## 16. Build plan

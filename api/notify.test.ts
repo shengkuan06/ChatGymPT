@@ -24,9 +24,9 @@ describe('fixed templates, every type (SPEC §9.2 + CONTRACT §8.3 test)', () =>
   test.each([
     ['session_done', { exercises: 5, minutes: 10 }, "✅ Ah Ma finished today's exercise: 5 exercises, 10 min. Send them some encouragement!"],
     ['help', undefined, "🆘 Ah Ma pressed 'I need help' during exercise. Please call them now."],
-    ['fall_possible', undefined, "⚠️ Ah Ma may have fallen during exercise and hasn't responded for 30 seconds. We're still checking. Please call them."],
+    ['fall_possible', undefined, "⚠️ Ah Ma may have fallen during exercise and hasn't responded for 10 seconds. We're still checking. Please call them."],
     ['fall_ok', undefined, "✅ False alarm: Ah Ma pressed 'I'm OK'."],
-    ['fall_no_response', undefined, '🆘 Ah Ma has not responded for 3 minutes after a possible fall. Please call or go to them now.'],
+    ['fall_no_response', undefined, '🆘 Ah Ma has not responded for 1 minute after a possible fall. Please call or go to them now.'],
     ['test', undefined, '✅ Test message: you will get exercise updates about Ah Ma here.'],
   ])('%s', async (type, data, text) => {
     const { status, json, sent, f } = await call({ ...base, type, data });

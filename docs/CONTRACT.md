@@ -309,9 +309,9 @@ export const initialFallAlertState: FallAlertState;
 export function stepFallAlert(
   s: FallAlertState, elapsedMs: number, okPressed: boolean,
 ): { state: FallAlertState; action: FallAlertAction; endedBy?: EndedBy };
-// ok before 30s → none (resume, no message). 30s with no ok → send_fall_possible.
-// ok between 30s and 3 min → send_fall_ok, endedBy 'fall_false_alarm'.
-// 3 min with no ok → send_fall_no_response, endedBy 'fall_alert'.
+// ok before 10s → none (resume, no message). 10s with no ok → send_fall_possible.
+// ok between 10s and 1 min → send_fall_ok, endedBy 'fall_false_alarm'.
+// 1 min with no ok → send_fall_no_response, endedBy 'fall_alert'.
 ```
 
 ---

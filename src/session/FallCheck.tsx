@@ -18,7 +18,7 @@ const NOTIFY_FOR: Partial<Record<FallAlertAction, NotifyType>> = {
 
 interface Props {
   profile: Profile;
-  onResume: () => void;                                    // I'm OK before 30 s: nothing sent, session continues
+  onResume: () => void;                                    // I'm OK before 10 s: nothing sent, session continues
   onLog: (endedBy: Extract<EndedBy, 'fall_false_alarm' | 'fall_alert'>, alertNotSent: boolean) => void;
   onExit: () => void;
 }
