@@ -853,3 +853,22 @@ body { background: var(--cream); color: var(--ink-2); font-family: var(--font-bo
 .avatar-demo-hint { color: #6b5f52; }
 .avatar-demo-tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 640px; }
 .avatar-demo-tabs .active { background: #4d9b94; color: #fff; }
+
+/* Live step: Ahma demo on every exercise. Wide screens give the demo most of the card and a smaller ring;
+   phones show her as a small picture-in-picture above the bottom captions. */
+.live-card .live-avatar { width: 100%; aspect-ratio: auto; margin: 0; }
+.live-card .live-avatar .avatar3d { height: min(34vh, 340px); }
+@media (orientation: portrait), (max-width: 900px) { .live-card .live-avatar .avatar3d { height: min(23vh, 300px); } }
+/* portrait tablets: the control bar wraps to two rows (~175px), so the live card needs that much room below it */
+@media (min-width: 601px) and (max-width: 900px), (min-width: 601px) and (orientation: portrait) { .session-screen.session-live { padding-bottom: 190px; } }
+@media (min-width: 601px) {
+  .session-screen .live-card .count-num { font-size: 3.2rem; letter-spacing: -1px; }
+  .session-screen .live-card .count-of { font-size: 1.1rem; }
+  .session-screen .live-card .counter { font-size: 1.25rem; }
+}
+@media (max-width: 600px) {
+  .live-card .live-avatar { position: fixed; z-index: 3; right: 16px; bottom: 272px; width: 132px; height: 160px; border-radius: 20px; background: var(--cream); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
+  .live-card .live-avatar .avatar3d { height: 100%; }
+  .session-screen .live-card .count-num { font-size: 1.9rem; }
+  .session-screen .live-card .count-of { font-size: 1rem; }
+}
