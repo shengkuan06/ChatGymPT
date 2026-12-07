@@ -2,9 +2,10 @@ import type { ReactNode } from 'react';
 import { getExercise } from '../exercises/library';
 
 // Inline SVG icons (the Material Symbols web font is not allowed: offline APK + CSP). Decorative: callers always show a text label.
-export type IconName = 'bolt' | 'check' | 'settings' | 'figure' | 'arms' | 'leg' | 'stand' | 'breath' | 'voice' | 'stop' | 'alert' | 'phone' | 'bell' | 'arrow' | 'lock' | 'send'
+export type IconName = 'bolt' | 'dumbbell' | 'check' | 'settings' | 'figure' | 'arms' | 'leg' | 'stand' | 'breath' | 'voice' | 'stop' | 'alert' | 'phone' | 'bell' | 'arrow' | 'lock' | 'send'
   | 'gear' | 'person' | 'calendar' | 'timer' | 'contact' | 'camera' | 'translate' | 'chevron' | 'plus' | 'minus'
-  | 'cane' | 'chair' | 'check_circle' | 'plus_circle' | 'bell_ring' | 'help' | 'replay' | 'open_arms';
+  | 'cane' | 'chair' | 'check_circle' | 'plus_circle' | 'bell_ring' | 'help' | 'replay' | 'open_arms'
+  | 'family' | 'tablet' | 'pause' | 'play';
 type Name = IconName;
 
 const STROKE = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
@@ -12,6 +13,7 @@ const HEAD = <circle cx="12" cy="5" r="2" {...STROKE} />;
 
 const SHAPES: Record<Name, ReactNode> = {
   bolt: <path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor" />,
+  dumbbell: <g transform="rotate(-45 12 12)" fill="currentColor"><rect x="8" y="11.25" width="8" height="1.5" rx="0.5" /><rect x="6" y="7.5" width="2" height="9" rx="1" /><rect x="4.5" y="9" width="1.5" height="6" rx="0.75" /><rect x="16" y="7.5" width="2" height="9" rx="1" /><rect x="18" y="9" width="1.5" height="6" rx="0.75" /></g>,
   check: <path d="M5 12.5l4.5 4.5L19 7" {...STROKE} strokeWidth={3} />,
   settings: <path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6" {...STROKE} />,
   figure: <>{HEAD}<path d="M12 8v7M12 15l-3 6M12 15l3 6M7 11h10" {...STROKE} /></>,
@@ -26,6 +28,10 @@ const SHAPES: Record<Name, ReactNode> = {
   arrow: <path d="M4 12h15M13 6l6 6-6 6" {...STROKE} strokeWidth={2.5} />,
   lock: <><rect x="5" y="11" width="14" height="10" rx="2" {...STROKE} /><path d="M8 11V8a4 4 0 0 1 8 0v3" {...STROKE} /></>,
   send: <path d="M3 11 21 3l-6 18-3-7z M12 14l9-11" {...STROKE} />,
+  family: <><circle cx="7" cy="6" r="2.5" {...STROKE} /><circle cx="17" cy="6" r="2.5" {...STROKE} /><circle cx="12" cy="13" r="1.8" {...STROKE} /><path d="M3 20v-5a4 4 0 0 1 6-3.5M21 20v-5a4 4 0 0 0-6-3.5M9.5 21v-2a2.5 2.5 0 0 1 5 0v2" {...STROKE} /></>,
+  tablet: <><rect x="5" y="2" width="14" height="20" rx="2" {...STROKE} /><path d="M11 18h2" {...STROKE} /></>,
+  pause: <path d="M8 5v14M16 5v14" {...STROKE} strokeWidth={3} />,
+  play: <path d="M7 4l13 8-13 8z" fill="currentColor" />,
   breath: <path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7" {...STROKE} />,
   gear: <><circle cx="12" cy="12" r="3" {...STROKE} /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" {...STROKE} /></>,
   person: <><circle cx="12" cy="8" r="4" {...STROKE} /><path d="M4 21a8 8 0 0 1 16 0" {...STROKE} /></>,

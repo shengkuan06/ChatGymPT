@@ -20,6 +20,10 @@ describe('estimateSeconds', () => {
     ];
     expect(estimateSeconds(items)).toBe(60 + 32 + 30 + 28 + 30 + 60 + 5 * R);
   });
+  test('side_bend and wall_push_up use 4 s per rep', () => {
+    const items = [B, { exerciseId: 'side_bend', reps: 8 }, { exerciseId: 'wall_push_up', reps: 6 }, B];
+    expect(estimateSeconds(items)).toBe(60 + 32 + 24 + 60 + 3 * R);
+  });
   test('single exercise → no rest, +60 warm-up +60 cool-down', () => expect(estimateSeconds([ARM8])).toBe(60 + 32 + 60));
   test('missing only the start breathing → +60', () => expect(estimateSeconds([ARM8, B])).toBe(60 + 32 + R + 60));
   test('missing only the end breathing → +60', () => expect(estimateSeconds([B, ARM8])).toBe(60 + R + 32 + 60));

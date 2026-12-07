@@ -52,11 +52,11 @@ describe('torso', () => {
 });
 
 describe('visible', () => {
-  test('all indices ≥ 0.5 → true; boundary 0.5 counts', () => {
+  test('all indices ≥ 0.4 → true; 0.5 counts', () => {
     expect(visible(pose([0.5, 0.2], [0.5, 0.5], 0.5), [11, 12, 23, 24])).toBe(true);
   });
   test('one index below threshold → false', () => {
-    const p = pose([0.5, 0.2], [0.5, 0.5]); p[15] = lm(0, 0, 0.49);
+    const p = pose([0.5, 0.2], [0.5, 0.5]); p[15] = lm(0, 0, 0.39);
     expect(visible(p, [11, 15])).toBe(false);
   });
   test('custom min', () => {

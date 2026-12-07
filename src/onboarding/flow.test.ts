@@ -5,17 +5,21 @@ import { t } from '../i18n';
 const NO = { heartCondition: false, chestPain: false, dizziness: false, recentSurgery: false };
 
 describe('screenOrder', () => {
-  test('full order (SPEC §4, screens 1–16)', () => {
+  test('full order (SPEC §4 v2, 15 screens on the longest path)', () => {
     expect(screenOrder({ activityLevel: '1-2', screening: { ...NO, dizziness: true } })).toEqual([
-      'welcome', 'language', 'name', 'age', 'mobility', 'pain', 'activity', 'usual', 'duration',
-      'fall', 'health', 'doctor', 'schedule', 'minutes', 'contact', 'telegram', 'consent', 'camera', 'plan',
+      'welcome', 'language', 'name', 'age', 'mobility', 'pain', 'activity', 'usual',
+      'fall', 'health', 'doctor', 'schedule', 'contact', 'camera', 'plan',
     ]);
   });
 
-  test('7b and 7c are skipped when activity is 0 days', () => {
-    const order = screenOrder({ activityLevel: 'none' });
-    expect(order).not.toContain('usual');
-    expect(order).not.toContain('duration');
+  test('7b (usual + duration on one screen) is skipped when activity is 0 days', () => {
+    expect(screenOrder({ activityLevel: 'none' })).not.toContain('usual');
+  });
+
+  test('safety screens stay; Telegram is not in onboarding (Settings only)', () => {
+    const order = screenOrder({ screening: { ...NO, chestPain: true } });
+    for (const s of ['fall', 'health', 'doctor', 'contact'] as const) expect(order).toContain(s);
+    expect(order).not.toContain('telegram' as never);
   });
 
   test('7b and 7c are shown before activity is answered', () => {
@@ -57,10 +61,10 @@ describe('progress (N-1)', () => {
     screenOrder({ activityLevel: '3+', screening: { ...NO, chestPain: true } }), // doctor shown too
   ];
   test('the total is the same number for every path through the flow', () => {
-    expect(new Set(orders.map((o) => progress(o, 0).total))).toEqual(new Set([16]));
+    expect(new Set(orders.map((o) => progress(o, 0).total))).toEqual(new Set([13]));
   });
   test('the total never changes while stepping through one flow', () => {
-    for (const o of orders) for (let i = 0; i < o.length; i++) expect(progress(o, i).total).toBe(16);
+    for (const o of orders) for (let i = 0; i < o.length; i++) expect(progress(o, i).total).toBe(13);
   });
   test('position counts main screens only and a conditional screen shares the previous position', () => {
     const o = screenOrder({ activityLevel: '1-2', screening: { ...NO, dizziness: true } });
@@ -69,6 +73,6 @@ describe('progress (N-1)', () => {
     expect(progress(o, o.indexOf('usual')).pos).toBe(7);
     expect(progress(o, o.indexOf('fall')).pos).toBe(8);
     expect(progress(o, o.indexOf('doctor')).pos).toBe(progress(o, o.indexOf('health')).pos);
-    expect(progress(o, o.length - 1).pos).toBe(16);
+    expect(progress(o, o.length - 1).pos).toBe(13);
   });
 });

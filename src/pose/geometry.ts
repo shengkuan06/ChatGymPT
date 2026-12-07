@@ -30,12 +30,20 @@ export function torsoLength(pose: Landmark[]): number {
   return dist(midShoulder(pose), midHip(pose));
 }
 
+/** Body scale for arm exercises: needs no hips, so a half-body (seated, waist-up) view still works. Assumes facing the camera. */
+export function shoulderWidth(pose: Landmark[]): number {
+  return dist(pose[L_SHOULDER], pose[R_SHOULDER]);
+}
+
 /** Angle of the mid-shoulder → mid-hip line from vertical: 0 upright, 90 lying, 180 head below hips. */
 export function leanFromVerticalDeg(pose: Landmark[]): number {
   const s = midShoulder(pose), h = midHip(pose);
   return Math.atan2(Math.abs(s.x - h.x), h.y - s.y) * RAD_TO_DEG;
 }
 
-export function visible(pose: Landmark[], idx: number[], min = 0.5): boolean {
+// 0.4, not 0.5: seated elders in home lighting often score 0.4–0.5 on joints that are clearly in view.
+export const MIN_VISIBILITY = 0.4;
+
+export function visible(pose: Landmark[], idx: number[], min = MIN_VISIBILITY): boolean {
   return idx.every((i) => (pose[i]?.visibility ?? 0) >= min);
 }

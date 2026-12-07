@@ -154,13 +154,26 @@ export function withLife(driver: AnimationDriver, amount: number): AnimationDriv
   };
 }
 
-const DRIVERS: Record<ExerciseId, AnimationDriver> = {
+/** Seated side bend: one arm slides down toward the floor as the trunk leans sideways, alternating. */
+const sideBend: AnimationDriver = (rig, t) => {
+  const lean = 0.28 * Math.sin(t * TAU / 8);
+  rig.torso.rotation.z = lean;
+  for (const [arm, side] of [[rig.armL, 1], [rig.armR, -1]] as const) {
+    arm.shoulder.rotation.set(-0.05, 0, 0.08 * side + lean * 0.5);
+    arm.elbow.rotation.x = -0.15;
+  }
+};
+
+/** wall_push_up is drawn by ADVANCED.wall_pushup (it needs the wall prop). */
+type LibraryAnimId = Exclude<ExerciseId, 'wall_push_up'>;
+
+const DRIVERS: Record<LibraryAnimId, AnimationDriver> = {
   breathing: withLife(breathing, 0.35), arm_raise: withLife(armRaise, 0.5),
   side_raise: withLife(sideRaise, 0.5), bicep_curl: withLife(bicepCurl, 0.5),
   seated_march: withLife(seatedMarch, 0.6), knee_extension: withLife(kneeExtension, 0.5),
-  sit_to_stand: withLife(sitToStand, 0.8),
+  sit_to_stand: withLife(sitToStand, 0.8), side_bend: withLife(sideBend, 0.4),
 };
 
-export function getAnimation(id: ExerciseId): AnimationDriver {
+export function getAnimation(id: LibraryAnimId): AnimationDriver {
   return DRIVERS[id];
 }
