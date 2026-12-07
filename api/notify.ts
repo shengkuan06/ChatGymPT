@@ -11,35 +11,35 @@ const LANGS: Lang[] = ['ms', 'en', 'zh', 'ta'];
 const EN: Record<NotifyType, string> = {
   session_done: "✅ {name} finished today's exercise: {exercises} exercises, {minutes} min. Send them some encouragement!",
   help: "🆘 {name} pressed 'I need help' during exercise. Please call them now.",
-  fall_possible: "⚠️ {name} may have fallen during exercise and hasn't responded for 30 seconds. We're still checking. Please call them.",
+  fall_possible: "⚠️ {name} may have fallen during exercise and hasn't responded for 10 seconds. We're still checking. Please call them.",
   fall_ok: "✅ False alarm: {name} pressed 'I'm OK'.",
-  fall_no_response: '🆘 {name} has not responded for 3 minutes after a possible fall. Please call or go to them now.',
+  fall_no_response: '🆘 {name} has not responded for 1 minute after a possible fall. Please call or go to them now.',
   test: '✅ Test message: you will get exercise updates about {name} here.',
 };
 // HUMAN T-54: a native speaker must check MS and ZH before the demo.
 const MS: Record<NotifyType, string> = {
   session_done: '✅ {name} telah selesai bersenam hari ini: {exercises} senaman, {minutes} minit. Berikan kata-kata semangat kepada beliau!',
   help: "🆘 {name} telah menekan butang 'Saya perlukan bantuan' semasa bersenam. Sila telefon beliau sekarang.",
-  fall_possible: '⚠️ {name} mungkin terjatuh semasa bersenam dan tidak memberi sebarang tindak balas selama 30 saat. Aplikasi sedang menunggu jawapan beliau. Sila telefon beliau.',
+  fall_possible: '⚠️ {name} mungkin terjatuh semasa bersenam dan tidak memberi sebarang tindak balas selama 10 saat. Aplikasi sedang menunggu jawapan beliau. Sila telefon beliau.',
   fall_ok: "✅ Bukan kecemasan: {name} telah menekan 'Saya OK'.",
-  fall_no_response: '🆘 {name} tidak memberi sebarang tindak balas selama 3 minit selepas kemungkinan terjatuh. Sila telefon atau pergi berjumpa beliau sekarang.',
+  fall_no_response: '🆘 {name} tidak memberi sebarang tindak balas selama 1 minit selepas kemungkinan terjatuh. Sila telefon atau pergi berjumpa beliau sekarang.',
   test: '✅ Mesej ujian: Anda akan menerima makluman tentang senaman {name} di sini.',
 };
 const ZH: Record<NotifyType, string> = {
   session_done: '✅ {name} 已完成今天的运动：{exercises} 个动作，共 {minutes} 分钟。给{name}一些鼓励吧！',
   help: '🆘 {name} 在运动时按了“我需要帮助”。请马上打电话给{name}。',
-  fall_possible: '⚠️ {name} 在运动时可能跌倒了，已经 30 秒没有回应。应用正在等待{name}回应，请打电话给{name}。',
+  fall_possible: '⚠️ {name} 在运动时可能跌倒了，已经 10 秒没有回应。应用正在等待{name}回应，请打电话给{name}。',
   fall_ok: '✅ 虚惊一场：{name} 按了“我没事”。',
-  fall_no_response: '🆘 {name} 可能跌倒后已经 3 分钟没有回应。请马上打电话给{name}，或亲自过去看看。',
+  fall_no_response: '🆘 {name} 可能跌倒后已经 1 分钟没有回应。请马上打电话给{name}，或亲自过去看看。',
   test: '✅ 测试消息：以后 {name} 的运动消息会发送到这里。',
 };
 // Quoted button labels must match session.help / fall.ok in src/i18n/ta.json.
 const TA: Record<NotifyType, string> = {
   session_done: '✅ {name} இன்றைய உடற்பயிற்சியை முடித்தார்: {exercises} பயிற்சிகள், {minutes} நிமிடம். உற்சாகப்படுத்துங்கள்!',
   help: "🆘 {name} உடற்பயிற்சியின்போது 'எனக்கு உதவி வேண்டும்' அழுத்தினார். இப்போதே அழையுங்கள்.",
-  fall_possible: '⚠️ {name} உடற்பயிற்சியின்போது கீழே விழுந்திருக்கலாம், 30 விநாடிகளாகப் பதில் இல்லை. நாங்கள் இன்னும் சரிபார்க்கிறோம். அவரை அழையுங்கள்.',
+  fall_possible: '⚠️ {name} உடற்பயிற்சியின்போது கீழே விழுந்திருக்கலாம், 10 விநாடிகளாகப் பதில் இல்லை. நாங்கள் இன்னும் சரிபார்க்கிறோம். அவரை அழையுங்கள்.',
   fall_ok: "✅ தவறான எச்சரிக்கை: {name} 'நான் நலம்' அழுத்தினார்.",
-  fall_no_response: '🆘 விழுந்திருக்கலாம் என்ற பிறகு {name} 3 நிமிடங்களாகப் பதில் அளிக்கவில்லை. இப்போதே அழையுங்கள் அல்லது அவரிடம் செல்லுங்கள்.',
+  fall_no_response: '🆘 விழுந்திருக்கலாம் என்ற பிறகு {name} 1 நிமிடமாகப் பதில் அளிக்கவில்லை. இப்போதே அழையுங்கள் அல்லது அவரிடம் செல்லுங்கள்.',
   test: '✅ சோதனைச் செய்தி: {name} பற்றிய உடற்பயிற்சிச் செய்திகளை இங்கே பெறுவீர்கள்.',
 };
 const TEMPLATES: Record<Lang, Record<NotifyType, string>> = { en: EN, ms: MS, zh: ZH, ta: TA };

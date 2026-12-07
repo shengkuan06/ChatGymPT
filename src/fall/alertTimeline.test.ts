@@ -19,47 +19,47 @@ function play(until: number, okAt?: number): { hits: Hit[]; state: FallAlertStat
 }
 
 describe('SPEC §10 table', () => {
-  test("I'm OK before 30s → nothing sent, resolved, no endedBy (session resumes)", () => {
-    const { hits, state } = play(5 * MIN, 12 * S);
+  test("I'm OK before 10s → nothing sent, resolved, no endedBy (session resumes)", () => {
+    const { hits, state } = play(5 * MIN, 5 * S);
     expect(hits).toEqual([]);
     expect(state.resolved).toBe(true);
   });
-  test('no response → fall_possible exactly once, at 30s', () => {
-    const { hits } = play(2 * MIN);
-    expect(hits).toEqual([{ at: 30 * S, action: 'send_fall_possible', endedBy: undefined }]);
+  test('no response → fall_possible exactly once, at 10s', () => {
+    const { hits } = play(50 * S);
+    expect(hits).toEqual([{ at: 10 * S, action: 'send_fall_possible', endedBy: undefined }]);
   });
-  test("I'm OK between 30s and 3 min → fall_ok once, endedBy fall_false_alarm", () => {
-    const { hits, state } = play(5 * MIN, 90 * S);
+  test("I'm OK between 10s and 1 min → fall_ok once, endedBy fall_false_alarm", () => {
+    const { hits, state } = play(5 * MIN, 30 * S);
     expect(hits).toEqual([
-      { at: 30 * S, action: 'send_fall_possible', endedBy: undefined },
-      { at: 90 * S, action: 'send_fall_ok', endedBy: 'fall_false_alarm' },
+      { at: 10 * S, action: 'send_fall_possible', endedBy: undefined },
+      { at: 30 * S, action: 'send_fall_ok', endedBy: 'fall_false_alarm' },
     ]);
     expect(state.resolved).toBe(true);
   });
-  test('no response for 3 min → fall_no_response once, endedBy fall_alert, nothing after', () => {
+  test('no response for 1 min → fall_no_response once, endedBy fall_alert, nothing after', () => {
     const { hits, state } = play(10 * MIN);
     expect(hits).toEqual([
-      { at: 30 * S, action: 'send_fall_possible', endedBy: undefined },
-      { at: 3 * MIN, action: 'send_fall_no_response', endedBy: 'fall_alert' },
+      { at: 10 * S, action: 'send_fall_possible', endedBy: undefined },
+      { at: 1 * MIN, action: 'send_fall_no_response', endedBy: 'fall_alert' },
     ]);
     expect(state).toEqual({ possibleSent: true, noResponseSent: true, resolved: true });
   });
-  test("I'm OK after 3 min changes nothing (screen stays on the call button)", () => {
-    const { hits } = play(10 * MIN, 4 * MIN);
+  test("I'm OK after 1 min changes nothing (screen stays on the call button)", () => {
+    const { hits } = play(10 * MIN, 2 * MIN);
     expect(hits.map((h) => h.action)).toEqual(['send_fall_possible', 'send_fall_no_response']);
   });
 });
 
 describe('boundaries and robustness', () => {
-  test("29.9s OK → nothing; 30s with OK pressed in the same tick and nothing sent yet → nothing", () => {
-    expect(play(MIN, 29_900).hits).toEqual([]);
-    expect(stepFallAlert(initialFallAlertState, 30 * S, true)).toMatchObject({ action: 'none', state: { resolved: true } });
+  test("9.9s OK → nothing; 10s with OK pressed in the same tick and nothing sent yet → nothing", () => {
+    expect(play(MIN, 9_900).hits).toEqual([]);
+    expect(stepFallAlert(initialFallAlertState, 10 * S, true)).toMatchObject({ action: 'none', state: { resolved: true } });
   });
-  test('179.9s OK after fall_possible → fall_ok', () => {
-    expect(play(4 * MIN, 179_900).hits.at(-1)).toEqual({ at: 179_900, action: 'send_fall_ok', endedBy: 'fall_false_alarm' });
+  test('59.9s OK after fall_possible → fall_ok', () => {
+    expect(play(4 * MIN, 59_900).hits.at(-1)).toEqual({ at: 59_900, action: 'send_fall_ok', endedBy: 'fall_false_alarm' });
   });
-  test('a late tick that jumps past 3 min sends fall_no_response (the urgent one) right away', () => {
-    const r = stepFallAlert(initialFallAlertState, 200 * S, false);
+  test('a late tick that jumps past 1 min sends fall_no_response (the urgent one) right away', () => {
+    const r = stepFallAlert(initialFallAlertState, 80 * S, false);
     expect(r).toMatchObject({ action: 'send_fall_no_response', endedBy: 'fall_alert', state: { noResponseSent: true, resolved: true } });
   });
   test('a resolved state stays silent forever', () => {
@@ -69,7 +69,7 @@ describe('boundaries and robustness', () => {
   });
   test('does not mutate the state it is given; initial state is frozen', () => {
     const s = { ...initialFallAlertState };
-    stepFallAlert(s, 31 * S, false);
+    stepFallAlert(s, 11 * S, false);
     expect(s).toEqual(initialFallAlertState);
     expect(Object.isFrozen(initialFallAlertState)).toBe(true);
   });
