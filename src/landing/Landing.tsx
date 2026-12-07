@@ -51,7 +51,7 @@ export default function Landing({ onStart }: { onStart: () => void }) {
     <div className="lp" ref={root} onClick={smoothAnchor} onPointerMove={trackPointer}>
       <header className="lp-wrap lp-header">
         <a href="#top" className="lp-logo">
-          <span className="lp-logo-mark"><Icon name="bolt" size={28} /></span>
+          <span className="lp-logo-mark"><Icon name="dumbbell" size={48} /></span>
           <span>{t('landing.logo')}</span>
         </a>
         <nav aria-label={t('landing.nav.label')} className="lp-nav">
