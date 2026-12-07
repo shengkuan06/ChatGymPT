@@ -3,7 +3,7 @@ import type { Profile } from '../types';
 export type Draft = Partial<Profile>;
 export type ScreenId =
   | 'welcome' | 'language' | 'name' | 'age' | 'mobility' | 'pain' | 'activity' | 'usual'
-  | 'fall' | 'health' | 'doctor' | 'schedule' | 'contact' | 'camera' | 'plan';
+  | 'equipment' | 'fall' | 'health' | 'doctor' | 'schedule' | 'contact' | 'camera' | 'plan';
 
 export const QUESTION_KEY: Record<ScreenId, string> = {
   welcome: 'ob.welcome.body',
@@ -14,6 +14,7 @@ export const QUESTION_KEY: Record<ScreenId, string> = {
   pain: 'ob.pain.q',
   activity: 'ob.activity.q',
   usual: 'ob.usual.q',
+  equipment: 'ob.equipment.q',
   fall: 'ob.fall.q',
   health: 'ob.health.q',
   doctor: 'ob.doctor.q',
@@ -30,7 +31,7 @@ export const anyScreening = (s?: Profile['screening']) => !!s && Object.values(s
 export function screenOrder(d: Draft): ScreenId[] {
   const order: ScreenId[] = ['welcome', 'language', 'name', 'age', 'mobility', 'pain', 'activity'];
   if (d.activityLevel !== 'none') order.push('usual');
-  order.push('fall', 'health');
+  order.push('equipment', 'fall', 'health');
   if (anyScreening(d.screening)) order.push('doctor');
   order.push('schedule', 'contact', 'camera', 'plan');
   return order;

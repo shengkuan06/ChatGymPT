@@ -8,6 +8,9 @@ import { advanceClock, frameStep, initialRun, leanFor, STANDING_HOW, timeoutElap
 import { speak, speakKey } from './voice';
 import { Icon } from '../ui/Icons';
 import { Ring } from '../ui/Ring';
+import { visible } from '../pose/geometry';
+import ExerciseAvatar from '../avatar3d/ExerciseAvatar';
+import { useDemoAvatar } from '../avatar3d/useDemoAvatar';
 
 type Result = SessionLog['results'][number];
 const TICK_MS = 250;
@@ -33,13 +36,23 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNe
   const [timedOut, setTimedOut] = useState(false); // ended by the 2x clock, not by reaching the reps
   const [caption, setCaption] = useState<string | null>(null); // display-only copy of the last spoken cue
   const timed = def.timedSeconds !== undefined;
+  const hold = def.tracking === 'hold';
+  const [outOfView, setOutOfView] = useState(false); // hold only: the timer waits while she is out of view
+  const avatar = useDemoAvatar(def) && def.tracking === 'guided';
   const standing = STANDING_HOW.includes(def.id);
   const startKey = standing ? 'session.stand_ready' : 'session.sit_still'; // standing moves are never told to sit
-  const spokenKey = timed ? 'session.breathe' : standing ? `exercise.${def.id}.how` : startKey;
+  // Breathing keeps its words; guided follows the avatar; hold stands still; standing rep moves say how to stand.
+  const timedKey = def.id === 'breathing' ? 'session.breathe' : hold ? 'session.hold_steady' : 'session.follow_along';
+  const spokenKey = timed ? timedKey : standing ? `exercise.${def.id}.how` : startKey;
 
   useEffect(() => {
     speakKey(spokenKey, lang);
+    let hidden = false;
     poseSink.current = (pose, tMs) => {
+      if (hold) {
+        hidden = !pose || !visible(pose, def.requiredLandmarks);
+        setOutOfView(hidden);
+      }
       if (timed) return;
       const out = tracker.push(pose, tMs);
       const { run: next, cue } = frameStep(run.current, out, leanFor(pose), tMs, def);
@@ -54,7 +67,7 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNe
     let finishTimer: ReturnType<typeof setTimeout> | undefined;
     const tick = setInterval(() => {
       const now = performance.now();
-      elapsedMs = advanceClock(elapsedMs, lastTick, now, document.hidden);
+      elapsedMs = advanceClock(elapsedMs, lastTick, now, document.hidden || hidden);
       lastTick = now;
       setElapsed(elapsedMs);
       const { reps, manualReps } = run.current;
@@ -74,7 +87,7 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNe
       poseSink.current = () => {};
     };
     // onDone/onNext are read once: SessionScreen keys this component by index and uses functional updates.
-  }, [def, target, lang, tracker, timed, spokenKey, poseSink]);
+  }, [def, target, lang, tracker, timed, hold, spokenKey, poseSink]);
 
   function didIt() {
     run.current = { ...run.current, manualReps: run.current.manualReps + 1 };
@@ -107,7 +120,8 @@ export default function ExerciseStep({ def, target, lang, poseSink, onDone, onNe
         <>
           {timed ? (
             <>
-              <p className="big">{t('session.breathe', lang)}</p>
+              {avatar && <div className="intro-frame live-avatar"><ExerciseAvatar exercise={def.id} compact /></div>}
+              <p className={`big ${outOfView ? 'warn' : ''}`} role="status">{t(outOfView ? 'session.cant_see' : timedKey, lang)}</p>
               <Ring id="ring-breath" size={190} progress={progress}>
                 <span className="count-num">{secondsLeft}</span>
               </Ring>

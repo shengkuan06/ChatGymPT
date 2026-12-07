@@ -50,3 +50,11 @@ describe('store eec.v1', () => {
     }
   });
 });
+
+describe('plan 3a: sessions older than 90 days are not kept', () => {
+  test('saveState drops logs dated before the 90-day cutoff', () => {
+    const s = (date: string) => ({ date, startedAt: `${date}T09:00:00Z`, results: [], endedBy: 'completed' as const });
+    saveState({ sessions: [s('2026-08-01'), s('2026-09-10'), s('2026-12-06')] }, new Date('2026-12-07T12:00:00Z'));
+    expect(loadState().sessions.map((x) => x.date)).toEqual(['2026-09-10', '2026-12-06']);
+  });
+});

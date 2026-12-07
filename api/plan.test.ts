@@ -55,16 +55,40 @@ describe('happy path', () => {
   });
 });
 
-describe('allowed list size', () => {
-  const everything = LIBRARY.map(({ id, name, stresses, repsRange, secondsPerRep }) => ({ id, name, stresses, repsRange, secondsPerRep }));
-  test('the whole library (9 exercises) is accepted', async () => {
-    expect(everything).toHaveLength(9);
-    expect((await call(req(body({ allowed: everything })))).status).toBe(200);
+describe('plan Phase 1: the whole library can be offered', () => {
+  test('all 34 library ids are accepted (the old limit of 7 rejected them) and get tier/category/tracking', async () => {
+    const all = LIBRARY.map((e) => ({ id: e.id }));
+    const { status, f } = await call(req(body({ allowed: all })));
+    expect(status).toBe(200);
+    const user = JSON.parse(JSON.parse((f.mock.calls[0] as unknown as [string, RequestInit])[1].body as string).messages[1].content);
+    expect(user.allowed).toHaveLength(LIBRARY.length);
+    expect(user.allowed.find((a: { id: string }) => a.id === 'baduanjin_sky'))
+      .toMatchObject({ tier: 2, category: 'taichi', tracking: 'guided', timedSeconds: 60 });
   });
   test('longer than the library → 400, no upstream call', async () => {
-    const { status, f } = await call(req(body({ allowed: [...everything, ALLOWED[1]] })));
+    const all = LIBRARY.map((e) => ({ id: e.id }));
+    const { status, f } = await call(req(body({ allowed: [...all, ALLOWED[1]] })));
     expect(status).toBe(400);
     expect(f).not.toHaveBeenCalled();
+  });
+});
+
+describe('plan 3c: focus and recent', () => {
+  const row = { id: 'arm_raise', times: 3, lastDaysAgo: 1, avgPct: 100, struggled: false };
+  test('valid focus and recent are forwarded to the LLM', async () => {
+    const { status, f } = await call(req(body({ focus: ['gentle'], recent: [row] })));
+    expect(status).toBe(200);
+    const user = JSON.parse(JSON.parse((f.mock.calls[0] as unknown as [string, RequestInit])[1].body as string).messages[1].content);
+    expect(user).toMatchObject({ focus: ['gentle'], recent: [row] });
+  });
+  test.each([
+    ['unknown category', { focus: ['yoga'] }],
+    ['free text in recent', { recent: [{ ...row, id: 'Call 012-345' }] }],
+    ['extra key in recent', { recent: [{ ...row, note: 'hi' }] }],
+    ['avgPct over 100', { recent: [{ ...row, avgPct: 120 }] }],
+    ['too many rows', { recent: Array(41).fill(row) }],
+  ])('400 for %s', async (_, extra) => {
+    expect((await call(req(body(extra)))).status).toBe(400);
   });
 });
 

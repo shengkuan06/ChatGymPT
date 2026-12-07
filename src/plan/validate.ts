@@ -31,7 +31,7 @@ export function validatePlan(ai: unknown, allowed: ExerciseDef[], sessionMinutes
     if (!isObj(raw) || typeof raw.id !== 'string' || typeof raw.reps !== 'number') return null;
     const def = byId.get(raw.id);
     if (!def || !Number.isInteger(raw.reps)) return null;
-    const [lo, hi] = def.timedSeconds !== undefined ? [1, 1] : def.repsRange;
+    const [lo, hi] = def.timedSeconds !== undefined ? [1, 1] : def.repsRange; // breathing, hold and guided: reps 1
     if (raw.reps < lo || raw.reps > hi) return null;
     items.push({ exerciseId: def.id, reps: raw.reps });
   }

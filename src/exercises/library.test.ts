@@ -18,8 +18,24 @@ const ALTERNATING = ['seated_march', 'knee_extension', 'side_bend'];
 const BASELINE = ['seated_march', 'knee_extension', 'sit_to_stand', 'side_bend'];
 
 describe('exercise library (SPEC §5)', () => {
-  test('has exactly the 9 SPEC exercises, unique ids', () => {
-    expect(LIBRARY.map((e) => e.id).sort()).toEqual(Object.keys(SPEC).sort());
+  test('has the 9 SPEC exercises among 34 unique ids', () => {
+    const ids = LIBRARY.map((e) => e.id);
+    expect(ids).toEqual(expect.arrayContaining(Object.keys(SPEC)));
+    expect(new Set(ids).size).toBe(34);
+  });
+
+  test('plan Phase 1 fields: categories, tiers, tracking, equipment', () => {
+    const moves = LIBRARY.filter((e) => e.id !== 'breathing');
+    const perCategory = (c: string) => moves.filter((e) => e.category === c).length;
+    expect([perCategory('gentle'), perCategory('balance'), perCategory('taichi'), perCategory('strength')]).toEqual([7, 9, 9, 8]);
+    for (const e of LIBRARY) {
+      expect(e.timedSeconds !== undefined).toBe(e.tracking !== 'rep'); // hold/guided run on a clock
+      if (e.tier === 1) expect(e.position).toBe('seated'); // the safe floor everyone can get
+      if (e.equipment === 'dumbbells' || e.equipment === 'ankle_weights') expect(e.category).toBe('strength');
+    }
+    expect(getExercise('one_leg_stand')).toMatchObject({ tracking: 'hold', tier: 3, needsSupport: true });
+    expect(getExercise('wall_push_up')).toMatchObject({ tracking: 'rep', tier: 2, category: 'strength', equipment: 'wall' });
+    expect(getExercise('seated_press')).toMatchObject({ tracking: 'rep', tier: 1, equipment: 'dumbbells' });
   });
 
   test.each(Object.entries(SPEC))('%s matches the SPEC table', (id, s) => {
@@ -38,14 +54,14 @@ describe('exercise library (SPEC §5)', () => {
   });
 
   test('hysteresis order rest < count <= target for every detected exercise', () => {
-    for (const e of LIBRARY.filter((x) => x.id !== 'breathing')) {
+    for (const e of LIBRARY.filter((x) => x.tracking === 'rep')) {
       expect(e.rest).toBeLessThan(e.count);
       expect(e.count).toBeLessThanOrEqual(e.target);
     }
   });
 
   test('body groups drive default-plan order (SPEC §7.3)', () => {
-    const body = Object.fromEntries(LIBRARY.map((e) => [e.id, e.body]));
+    const body = Object.fromEntries(LIBRARY.filter((e) => e.id in SPEC).map((e) => [e.id, e.body]));
     expect(body).toEqual({
       breathing: 'none', arm_raise: 'upper', side_raise: 'upper', bicep_curl: 'upper',
       seated_march: 'lower', knee_extension: 'lower', sit_to_stand: 'lower',
@@ -73,7 +89,7 @@ describe('exercise library (SPEC §5)', () => {
   test('visibility hint: arms for upper body, legs for lower body (side_bend: legs, whole body in view)', () => {
     expect(getExercise('side_bend')!.visibilityHint).toBe('legs');
     for (const e of LIBRARY.filter((x) => x.body !== 'none' && x.id !== 'side_bend')) {
-      expect(e.visibilityHint).toBe(e.body === 'upper' ? 'arms' : 'legs');
+      expect(e.visibilityHint).toBe(e.body === 'upper' ? 'arms' : 'legs'); // whole body: legs, the harder part to frame
     }
   });
 

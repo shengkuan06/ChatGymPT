@@ -1,5 +1,6 @@
 import { getExercise, type ExerciseId } from '../exercises/library';
 import { FEET_Z, SEATED_KNEE, type Rig } from './character';
+import type { AdvancedId } from './advancedAnimations';
 
 /**
  * Per-exercise pose drivers. Each takes elapsed seconds and sets the rig's
@@ -164,16 +165,15 @@ const sideBend: AnimationDriver = (rig, t) => {
   }
 };
 
-/** wall_push_up is drawn by ADVANCED.wall_pushup (it needs the wall prop). */
-type LibraryAnimId = Exclude<ExerciseId, 'wall_push_up'>;
-
-const DRIVERS: Record<LibraryAnimId, AnimationDriver> = {
+// The other ids play ADVANCED drivers (advancedAnimations.ts); wall_push_up plays ADVANCED.wall_pushup (it needs the wall prop).
+export type BasicId = Exclude<ExerciseId, AdvancedId | 'wall_push_up'>;
+const DRIVERS: Record<BasicId, AnimationDriver> = {
   breathing: withLife(breathing, 0.35), arm_raise: withLife(armRaise, 0.5),
   side_raise: withLife(sideRaise, 0.5), bicep_curl: withLife(bicepCurl, 0.5),
   seated_march: withLife(seatedMarch, 0.6), knee_extension: withLife(kneeExtension, 0.5),
   sit_to_stand: withLife(sitToStand, 0.8), side_bend: withLife(sideBend, 0.4),
 };
 
-export function getAnimation(id: LibraryAnimId): AnimationDriver {
+export function getAnimation(id: BasicId): AnimationDriver {
   return DRIVERS[id];
 }

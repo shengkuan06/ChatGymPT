@@ -3,8 +3,8 @@ import { getExercise, type ExerciseDef } from '../exercises/library';
 import type { SafetyResult } from '../safety/filter';
 import { estimateSeconds } from './duration';
 
-// CONTRACT §4.2 / SPEC §7.3: breathing → upper → lower → breathing, level reps, trimmed to sessionMinutes + 1 min
-// and to at most 6 exercises; side_bend / wall_push_up are dropped before any other.
+// CONTRACT §4.2 / SPEC §7.3: breathing → upper → whole → lower → breathing, level reps, trimmed to sessionMinutes + 1 min
+// and to at most 6 exercises.
 type Tone = 'normal' | 'gentle';
 const EN: Record<Tone, string> = {
   normal: "Hello {name}! Here is today's gentle exercise. Go slowly and stop if anything hurts.",
@@ -28,13 +28,17 @@ const TEMPLATES: Record<Lang, Record<Tone, string>> = {
 
 const BREATH: RoutineItem = { exerciseId: 'breathing', reps: 1 };
 const TOLERANCE_SECONDS = 60;
-const MAX_EXERCISES = 6; // the original library's full plan, so those plans are unchanged
-const NEWER: ReadonlySet<string> = new Set(['side_bend', 'wall_push_up']); // dropped first; last in the upper group
+const MAX_EXERCISES = 6; // a plan never grows past six moves, however long the session
 
-function build(upper: ExerciseDef[], lower: ExerciseDef[], level: number): RoutineItem[] {
+type Groups = ExerciseDef[][]; // upper, whole, lower
+
+function build(groups: Groups, level: number): RoutineItem[] {
   const item = (e: ExerciseDef): RoutineItem => ({ exerciseId: e.id, reps: e.reps[level - 1] });
-  return [BREATH, ...upper.map(item), ...lower.map(item), BREATH];
+  return [BREATH, ...groups.flat().map(item), BREATH];
 }
+
+// Plan Phase 1 §7/§13: hardest allowed tier first, and a non-gentle category before gentle, so trimming keeps variety.
+const rank = (e: ExerciseDef) => e.tier * 2 + (e.category === 'gentle' ? 0 : 1);
 
 /** Lead decision (T-18 amended): one rep at a time, round-robin, toward repsRange max while the estimate fits. */
 function raiseReps(items: RoutineItem[], limit: number): RoutineItem[] {
@@ -52,18 +56,18 @@ function raiseReps(items: RoutineItem[], limit: number): RoutineItem[] {
 }
 
 export function defaultPlan(safety: SafetyResult, sessionMinutes: SessionMinutes, lang: Lang): Routine {
-  let upper = safety.allowed.filter((e) => e.body === 'upper');
-  let lower = safety.allowed.filter((e) => e.body === 'lower');
+  let groups: Groups = (['upper', 'whole', 'lower'] as const).map((b) =>
+    safety.allowed.filter((e) => e.body === b).sort((x, y) => rank(y) - rank(x)));
   const limit = sessionMinutes * 60 + TOLERANCE_SECONDS;
-  // Drop from the end of the larger group so both upper and lower body stay as long as possible; keep ≥ 1 exercise.
-  const tooBig = () => upper.length + lower.length > MAX_EXERCISES || estimateSeconds(build(upper, lower, safety.level)) > limit;
-  while (upper.length + lower.length > 1 && tooBig() && NEWER.has(upper.at(-1)?.id ?? '')) upper = upper.slice(0, -1);
-  while (upper.length + lower.length > 1 && tooBig()) {
-    if (upper.length > lower.length) upper = upper.slice(0, -1);
-    else lower = lower.slice(0, -1);
+  const count = () => groups.reduce((n, g) => n + g.length, 0);
+  const tooBig = () => count() > MAX_EXERCISES || estimateSeconds(build(groups, safety.level)) > limit;
+  // Drop from the end of the largest group so every body group stays as long as possible; keep ≥ 1 exercise.
+  while (count() > 1 && tooBig()) {
+    const largest = groups.reduce((li, g, i) => (g.length > groups[li].length ? i : li), 0);
+    groups = groups.map((g, i) => (i === largest ? g.slice(0, -1) : g));
   }
   return {
-    items: raiseReps(build(upper, lower, safety.level), limit),
+    items: raiseReps(build(groups, safety.level), limit),
     message: TEMPLATES[lang][safety.gentle ? 'gentle' : 'normal'],
     source: 'default',
     createdAt: new Date().toISOString(),

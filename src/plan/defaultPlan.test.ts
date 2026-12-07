@@ -6,8 +6,11 @@ import { defaultPlan } from './defaultPlan';
 import { estimateSeconds } from './duration';
 
 // SPEC §7.3: breathing → upper → lower → breathing, from allowed, reps = level reps, fits sessionMinutes ±1 min.
+// The v1 seven keep the SPEC §7.3 tests below readable; plan Phase 1 tests pass the whole library.
+const V1_IDS = ['breathing', 'arm_raise', 'side_raise', 'bicep_curl', 'seated_march', 'knee_extension', 'sit_to_stand'];
+const V1 = LIBRARY.filter((e) => V1_IDS.includes(e.id));
 const safety = (o: Partial<SafetyResult> = {}): SafetyResult =>
-  ({ allowed: [...LIBRARY], level: 2, screeningFlag: false, seatedOnly: false, gentle: false, ...o });
+  ({ allowed: V1, level: 2, screeningFlag: false, seatedOnly: false, gentle: false, ...o });
 const body = (id: string) => getExercise(id)!.body;
 
 describe('shape', () => {
@@ -55,31 +58,23 @@ describe('fits sessionMinutes ±1 min (as far as allowed exercises reach)', () =
   });
 });
 
-describe('at most 6 exercises; the newer ones are dropped first', () => {
-  const NEWER = ['side_bend', 'wall_push_up'];
-  const ORIGINAL = LIBRARY.filter((e) => !NEWER.includes(e.id));
-  test.each([1, 2, 3] as Level[])('level %i: whole library gives the same plan as the original seven', (level) => {
+describe('at most 6 exercises', () => {
+  test.each([1, 2, 3] as Level[])('level %i: the whole library never gives more than 6 moves', (level) => {
     for (const m of [5, 10, 15] as SessionMinutes[]) {
-      const items = defaultPlan(safety({ level }), m, 'en').items;
-      expect(items.length).toBeLessThanOrEqual(8);
-      expect(items).toEqual(defaultPlan(safety({ level, allowed: ORIGINAL }), m, 'en').items);
+      expect(defaultPlan(safety({ level }), m, 'en').items.length).toBeLessThanOrEqual(8); // 6 + two breathing
     }
   });
-  test('15 min, level 1: all six original exercises, sit_to_stand included', () => {
-    const ids = defaultPlan(safety({ level: 1 }), 15, 'en').items.map((i) => i.exerciseId);
-    expect(ids.slice(1, -1)).toEqual(['arm_raise', 'side_raise', 'bicep_curl', 'seated_march', 'knee_extension', 'sit_to_stand']);
-  });
-  test('the newer exercises appear when there is room', () => {
+  test('side_bend and wall_push_up appear when there is room (strength ranks before gentle)', () => {
     const allowed = ['breathing', 'side_bend', 'wall_push_up'].map((id) => getExercise(id)!);
     expect(defaultPlan(safety({ allowed }), 10, 'en').items.map((i) => i.exerciseId))
-      .toEqual(['breathing', 'side_bend', 'wall_push_up', 'breathing']);
+      .toEqual(['breathing', 'wall_push_up', 'side_bend', 'breathing']);
   });
 });
 
 describe('only allowed exercises (safety)', () => {
   const NO = { heartCondition: false, chestPain: false, dizziness: false, recentSurgery: false };
   const prof = (o: Partial<Profile>): Profile => ({
-    name: 'Ah Ma', language: 'en', ageBand: '70-79', mobility: 'independent', painAreas: [], activityLevel: '1-2',
+    name: 'Ah Ma', equipment: [], language: 'en', ageBand: '70-79', mobility: 'independent', painAreas: [], activityLevel: '1-2',
     usualExercise: [], usualDuration: '10-20', fellPast12m: false, screening: NO, doctorCleared: false,
     schedule: { time: '09:00', days: [1] }, sessionMinutes: 10,
     emergencyContact: { name: 'Mei', relationship: 'daughter', phone: '0123' }, cameraConsent: true,
@@ -170,5 +165,23 @@ describe('reps raised toward repsRange max to use the chosen time (lead decision
     for (const it of defaultPlan(safety({ level: 1 }), 15, 'en').items.filter((x) => x.exerciseId === 'breathing')) {
       expect(it.reps).toBe(1);
     }
+  });
+});
+
+describe('plan Phase 1: variety from the bigger library', () => {
+  const plan = (minutes: 5 | 10 | 15) => defaultPlan(safety({ allowed: [...LIBRARY], level: 3 }), minutes, 'en').items
+    .filter((i) => i.exerciseId !== 'breathing').map((i) => getExercise(i.exerciseId)!);
+  test('covers at least two categories and keeps the hardest tier', () => {
+    for (const m of [5, 10, 15] as const) {
+      expect(new Set(plan(m).map((e) => e.category)).size).toBeGreaterThanOrEqual(2);
+      expect(Math.max(...plan(m).map((e) => e.tier))).toBe(3);
+    }
+  });
+  test('order is upper, whole, lower; timed moves keep reps 1', () => {
+    const order = ['upper', 'whole', 'lower'];
+    const groups = plan(15).map((e) => order.indexOf(e.body));
+    expect(groups).toEqual([...groups].sort());
+    const items = defaultPlan(safety({ allowed: [...LIBRARY], level: 3 }), 15, 'en').items;
+    for (const it of items) if (getExercise(it.exerciseId)!.timedSeconds !== undefined) expect(it.reps).toBe(1);
   });
 });

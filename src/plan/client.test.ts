@@ -9,7 +9,7 @@ const profile = (o: Partial<Profile> = {}): Profile => ({
   usualExercise: ['walking'], usualDuration: '10-20', fellPast12m: false, screening: NO, doctorCleared: false,
   schedule: { time: '09:00', days: [1] }, sessionMinutes: 10,
   emergencyContact: { name: 'Mei Ling', relationship: 'daughter', phone: '0123456789', telegramChatId: 42 },
-  cameraConsent: true, createdAt: '2026-12-05T09:00:00+08:00', ...o,
+  cameraConsent: true, equipment: [], createdAt: '2026-12-05T09:00:00+08:00', ...o,
 });
 const GOOD = { routine: [{ id: 'breathing', reps: 1 }, { id: 'arm_raise', reps: 8 }, { id: 'seated_march', reps: 14 }, { id: 'breathing', reps: 1 }], message: 'Hi {name}!' };
 const stubFetch = (impl: (...a: unknown[]) => Promise<Response>) => {
@@ -22,14 +22,14 @@ const okJson = (b: unknown) => async () => new Response(JSON.stringify(b), { sta
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe('request (privacy, SPEC §12)', () => {
-  test('POSTs /api/plan with ONLY the 9 §7.1 profile fields + allowed; no name/phone/contact anywhere', async () => {
+  test('POSTs /api/plan with ONLY the 9 §7.1 profile fields + allowed, focus, recent; no name/phone/contact anywhere', async () => {
     const f = stubFetch(okJson(GOOD));
     await buildRoutine(profile());
     const [url, init] = f.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('/api/plan');
     expect(init.method).toBe('POST');
     const body = JSON.parse(init.body as string);
-    expect(Object.keys(body).sort()).toEqual(['allowed', 'profile']);
+    expect(Object.keys(body).sort()).toEqual(['allowed', 'focus', 'profile', 'recent']);
     expect(Object.keys(body.profile).sort()).toEqual(
       ['activityLevel', 'ageBand', 'language', 'level', 'mobility', 'painAreas', 'sessionMinutes', 'usualDuration', 'usualExercise']);
     expect(body.profile.level).toBe(2);

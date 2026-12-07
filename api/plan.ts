@@ -39,6 +39,10 @@ const BODY_AREAS = ['neck', 'shoulder', 'back', 'hip', 'knee', 'ankle', 'wrist']
 const USUAL_EXERCISE = ['walking', 'taichi', 'dance', 'stretching', 'gardening', 'swimming', 'other'];
 const PROFILE_KEYS = [...Object.keys(ENUMS), 'painAreas', 'usualExercise'].sort();
 const ALLOWED_KEYS = ['id', 'name', 'stresses', 'repsRange', 'secondsPerRep'];
+const CATEGORIES = ['gentle', 'balance', 'taichi', 'strength'];
+const RECENT_KEYS = ['id', 'times', 'lastDaysAgo', 'avgPct', 'struggled'];
+const MAX_RECENT = 40;
+const intIn = (x: unknown, lo: number, hi: number) => Number.isInteger(x) && (x as number) >= lo && (x as number) <= hi;
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -49,8 +53,16 @@ const listOf = (x: unknown, allowed: string[]) => Array.isArray(x) && x.every((v
 
 /** Returns the sanitised profile + server-side exercise data, or null when the body breaks CONTRACT §8.1. */
 function parseBody(b: unknown) {
-  if (!isObj(b) || !sameKeys(b, ['profile', 'allowed'])) return null;
+  // focus and recent (plan 3c) are optional so older clients keep working.
+  if (!isObj(b) || !('profile' in b) || !('allowed' in b) || !Object.keys(b).every((k) => ['profile', 'allowed', 'focus', 'recent'].includes(k))) return null;
   const { profile, allowed } = b;
+  const focus = b.focus ?? [];
+  const recent = b.recent ?? [];
+  if (!listOf(focus, CATEGORIES)) return null;
+  // Numbers, booleans and known ids only: history can never carry free text to the LLM.
+  if (!Array.isArray(recent) || recent.length > MAX_RECENT || !recent.every((r) => isObj(r) && sameKeys(r, RECENT_KEYS)
+    && typeof r.id === 'string' && getExercise(r.id) !== undefined && intIn(r.times, 1, 90) && intIn(r.lastDaysAgo, 0, 90)
+    && intIn(r.avgPct, 0, 100) && typeof r.struggled === 'boolean')) return null;
   if (!isObj(profile) || !sameKeys(profile, PROFILE_KEYS)) return null; // rejects name, phone, any extra key
   for (const [k, values] of Object.entries(ENUMS)) if (!(values as readonly unknown[]).includes(profile[k])) return null;
   if (!listOf(profile.painAreas, BODY_AREAS) || !listOf(profile.usualExercise, USUAL_EXERCISE)) return null;
@@ -61,9 +73,10 @@ function parseBody(b: unknown) {
     const def = typeof a.id === 'string' ? getExercise(a.id) : undefined;
     if (!def) return null;
     // Server library data only: client-sent name/stresses can never smuggle free text to the LLM.
-    exercises.push({ id: def.id, name: def.name, stresses: def.stresses, repsRange: def.repsRange, secondsPerRep: def.secondsPerRep });
+    exercises.push({ id: def.id, name: def.name, stresses: def.stresses, repsRange: def.repsRange, secondsPerRep: def.secondsPerRep,
+      tier: def.tier, category: def.category, tracking: def.tracking, ...(def.timedSeconds !== undefined && { timedSeconds: def.timedSeconds }) });
   }
-  return { profile, allowed: exercises };
+  return { profile, allowed: exercises, focus, recent };
 }
 
 // Full names, not codes: the model writes more natural text when told the language and register.
@@ -79,8 +92,14 @@ const systemPrompt = (language: string) => [
   'You plan a gentle exercise routine for an older adult. Reply with JSON only:',
   '{"routine":[{"id":string,"reps":number}],"message":string}.',
   'Use only ids from "allowed". Start and end with "breathing" (reps 1). 3 to 7 items, no other repeats.',
-  'Each reps must be within that exercise repsRange. Fit within sessionMinutes: 60s per breathing,',
-  'reps x secondsPerRep per exercise, plus 60s rest between items (none after the last). Order to suit usualExercise.',
+  'Exercises with tracking "hold" or "guided" use reps 1 and take their timedSeconds; others: reps within repsRange.',
+  'Fit within sessionMinutes: first breathing 30s, last breathing 60s, reps x secondsPerRep per rep exercise,',
+  'plus 60s rest between items (none after the last).',
+  'Mix at least two categories when possible. Favour categories matching usualExercise',
+  '(taichi or dance -> category "taichi"). Order to suit usualExercise.',
+  '"recent" summarises the last 14 days: avoid repeating the exact moves of the last session when others are allowed;',
+  'raise reps by 1-2 (within repsRange) where avgPct is 100 and not struggled; lower reps or pick a gentler move where struggled.',
+  'Use at most one exercise of the highest tier in "allowed".',
   `message: one short friendly sentence in ${LANG_NAMES[language]}, max 200 chars, may use {name}, no links.`,
 ].join(' ');
 

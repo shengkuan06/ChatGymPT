@@ -3,7 +3,7 @@ import { Icon } from '../ui/Icons';
 import { LANGS, t } from '../i18n';
 import { speakKey, stopSpeech } from '../session/voice';
 import type { ActivityLevel, AgeBand, BodyArea, Lang, Mobility, Profile, Routine, SessionMinutes, UsualDuration, UsualExercise } from '../types';
-import { buildProfile } from './profile';
+import { buildProfile, EQUIPMENT_OPTIONS, withoutNone } from './profile';
 import CameraSetup from './screens/CameraSetup';
 import { PlanReady } from './screens/PlanReady';
 import { anyScreening, progress, QUESTION_KEY, screenOrder, type Draft } from './flow';
@@ -38,7 +38,7 @@ interface Props {
 export default function Onboarding({ onFinish, onCancel, onStarted, focusHeading }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (focusHeading) heading.current?.focus(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [draft, setDraft] = useState<Draft>({ language: 'en', painAreas: [], usualExercise: [] });
+  const [draft, setDraft] = useState<Draft>({ language: 'en', painAreas: [], usualExercise: [], equipment: [] });
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   const order = screenOrder(draft);
@@ -112,6 +112,10 @@ export default function Onboarding({ onFinish, onCancel, onStarted, focusHeading
         {id === 'pain' && <PainMap options={BODY} initial={draft.painAreas ?? []} lang={lang} onDone={(painAreas) => next({ painAreas })} />}
         {id === 'activity' && <Choice confirm options={ACTIVITY} labelKey="ob.activity" value={draft.activityLevel} lang={lang} onPick={(activityLevel) => next({ activityLevel })} />}
         {id === 'usual' && <UsualScreen draft={draft} lang={lang} onDone={next} />}
+        {id === 'equipment' && (
+          <MultiChoice options={EQUIPMENT_OPTIONS} labelKey="ob.equipment" initial={draft.equipment ?? []} lang={lang}
+            onDone={(v) => next({ equipment: withoutNone(v) })} />
+        )}
         {id === 'fall' && (
           <Choice confirm options={YES_NO} labelKey="common" value={yesNo(draft.fellPast12m)} lang={lang}
             onPick={(v) => next({ fellPast12m: v === 'yes' })} />
