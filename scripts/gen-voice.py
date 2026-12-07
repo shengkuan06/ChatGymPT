@@ -16,7 +16,7 @@ RATE = '-10%'  # matches RATE 0.9 in voice.ts
 SPOKEN = [
     'session.breathe', 'session.sit_still', 'session.well_done', 'session.intro_hint', 'session.step_back', 'rest.hint', 'fall.ask',
     'ob.welcome.body', 'ob.language.q', 'ob.name.q', 'ob.age.q', 'ob.mobility.q', 'ob.pain.q', 'ob.activity.q',
-    'ob.usual.q', 'ob.duration.q', 'ob.fall.q', 'ob.health.q', 'ob.doctor.q', 'ob.schedule.q', 'ob.minutes.q',
+    'ob.usual.q', 'ob.duration.q', 'ob.equipment.q', 'ob.fall.q', 'ob.health.q', 'ob.doctor.q', 'ob.schedule.q', 'ob.minutes.q',
     'ob.contact.q', 'ob.telegram.q', 'ob.consent.q', 'ob.camera.q', 'ob.plan.q',
 ]
 
