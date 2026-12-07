@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { t } from '../i18n';
 import type { ExerciseDef } from '../exercises/library';
-import type { Lang } from '../types';
+import type { Lang, Pose } from '../types';
+import { visible } from '../pose/geometry';
 import { advanceClock, restLeft } from './runner';
 import { REST_SECONDS } from '../plan/duration';
 import { speakKey } from './voice';
@@ -14,9 +15,27 @@ const TICK_MS = 250;
 const amount = (s: Step, lang: Lang) =>
   s.def.timedSeconds !== undefined ? t('session.for_seconds', lang, { s: s.def.timedSeconds }) : t('session.times', lang, { n: s.reps });
 
-/** Stitch screen 5: what's next, demo, "I'm ready". */
-export function IntroStep({ step, n, total, lang, onReady }: { step: Step; n: number; total: number; lang: Lang; onReady: () => void }) {
+const STEP_BACK_SPEAK_MS = 3000; // after the intro hint, so the two voices don't overlap
+
+interface IntroProps {
+  step: Step; n: number; total: number; lang: Lang; onReady: () => void;
+  poseSink?: MutableRefObject<(pose: Pose, tMs: number) => void>;
+}
+
+/** Stitch screen 5: what's next, demo, "I'm ready". Leg exercises first check the legs are in view (waist-up setup is allowed). */
+export function IntroStep({ step, n, total, lang, onReady, poseSink }: IntroProps) {
+  const needsLegs = step.def.body === 'lower' && !!poseSink;
+  const [seen, setSeen] = useState(false);
+  const seenRef = useRef(false);
   useEffect(() => { speakKey('session.intro_hint', lang); }, [lang]);
+  useEffect(() => {
+    if (!needsLegs || !poseSink) return;
+    const required = step.def.requiredLandmarks;
+    poseSink.current = (pose) => { seenRef.current = !!pose && visible(pose, required); setSeen(seenRef.current); };
+    const ask = setTimeout(() => { if (!seenRef.current) speakKey('session.step_back', lang); }, STEP_BACK_SPEAK_MS);
+    return () => { clearTimeout(ask); poseSink.current = () => {}; };
+  }, [needsLegs, step.def, lang, poseSink]);
+  const ready = !needsLegs || seen;
   return (
     <section className="exercise card intro-card">
       <p className="progress-pill">{t('session.progress', lang, { n, total })}</p>
@@ -27,7 +46,11 @@ export function IntroStep({ step, n, total, lang, onReady }: { step: Step; n: nu
       <span className="status-pill">{amount(step, lang)}</span>
       <h1>{t(`exercise.${step.def.id}`, lang)}</h1>
       <p className="lead">{t('session.intro_hint', lang)}</p>
-      <button className="btn-glow" onClick={onReady}><span>{t('session.ready', lang)}</span><Icon name="arrow" size={32} /></button>
+      {needsLegs && <p className={`big ${seen ? 'ok' : 'warn'}`} role="status">{t(seen ? 'session.legs_ok' : 'session.step_back', lang)}</p>}
+      {/* Never blocks: "Start anyway" lets someone who can't move back still exercise (counting may miss reps). */}
+      <button className={ready ? 'btn-glow' : 'btn-back'} onClick={onReady}>
+        <span>{t(ready ? 'session.ready' : 'session.start_anyway', lang)}</span><Icon name="arrow" size={32} />
+      </button>
     </section>
   );
 }

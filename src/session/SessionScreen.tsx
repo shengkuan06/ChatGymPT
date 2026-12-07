@@ -151,7 +151,7 @@ export default function SessionScreen({ profile, routine, sessions = [], onSave,
   const step = steps[idx];
   return (
     <main className="session-screen">
-      {phase === 'intro' && <IntroStep key={`i${idx}`} step={step} n={idx + 1} total={steps.length} lang={lang} onReady={advance} />}
+      {phase === 'intro' && <IntroStep key={`i${idx}`} step={step} n={idx + 1} total={steps.length} lang={lang} onReady={advance} poseSink={poseSink} />}
       {phase === 'live' && (
         <ExerciseStep key={`l${idx}`} def={step.def} target={step.reps} lang={lang} poseSink={poseSink}
           onDone={(r) => setResults((rs) => [...rs, r])} onNext={advance} />

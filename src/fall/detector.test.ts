@@ -103,11 +103,18 @@ describe('other cases', () => {
   test('just under 1.0 torso in 1.0s does not trigger', () => {
     expect(run(fall(0.95, 900, 85, lieStill(85)), 20000)).toBeNull();
   });
-  test('slow lie-down on a mat (1.5 torso over 4s) does not trigger (C1 needs ≤ 1s)', () => {
+  test('slow lie-down on a mat (1.5 torso over 4s) does not trigger (C1 needs ≤ 2s)', () => {
     expect(run(fall(1.5, 4000, 90, lieStill(90)), 25000)).toBeNull();
   });
-  test('falls but gets up within 10s → no trigger', () => {
-    expect(run(fall(1.5, 600, 85, (dt, low) => (dt < 6000 ? body(low, 85) : body(HIP))), 25000)).toBeNull();
+  test('slower slide (1.2 torso over 1.8s) now triggers: C1 window is 2s', () => {
+    expect(run(fall(1.2, 1800, 85, lieStill(85)), 25000)).not.toBeNull();
+  });
+  test('falls but gets up within 10s and stays up → no trigger', () => {
+    expect(run(fall(1.5, 600, 85, (dt, low) => (dt < 6000 ? body(low, 85) : body(HIP))), 30000)).toBeNull();
+  });
+  test('gets up for 5s, then goes down again and lies still → still triggers (cancel needs 10s up)', () => {
+    const upThenDown = (dt: number, low: number) => (dt < 2000 ? body(low, 85) : dt < 7000 ? body(HIP) : body(low + jitter(dt), 85));
+    expect(run(fall(1.5, 600, 85, upThenDown), 30000)).not.toBeNull();
   });
   test('falls but keeps moving (hip std ≥ 0.05 torso) → no trigger while moving', () => {
     const moving = (dt: number, low: number) => body(low + 0.03 * Math.sin(dt / 150), 85);
@@ -134,6 +141,67 @@ describe('other cases', () => {
     const copy = JSON.parse(JSON.stringify(p));
     createFallDetector().push(p, 0);
     expect(p).toEqual(copy);
+  });
+});
+
+// Waist-up framing: hips and legs never visible, so the detector follows the shoulders.
+// Shoulder width 0.14 → ref = 1.5 × 0.14 = 0.21.
+const SH = 0.35, SW = 0.14, REF = 1.5 * SW;
+const HIDDEN = Object.fromEntries([23, 24, 25, 26, 27, 28].map((i) => [i, { visibility: 0 }]));
+function upper(shY: number, cx = 0.5): Pose {
+  return makePose({ ...HIDDEN, 11: { x: cx - SW / 2, y: shY }, 12: { x: cx + SW / 2, y: shY } });
+}
+/** Seated waist-up, then shoulders drop `refs` × REF over `dropMs`, then `after(t since landing, low)`. */
+function slump(refs: number, dropMs: number, after: (dt: number, low: number) => Pose) {
+  const low = SH + refs * REF;
+  return (t: number): Pose => {
+    if (t < STAND_MS) return upper(SH + jitter(t));
+    if (t < STAND_MS + dropMs) return upper(lerp(SH, low, (t - STAND_MS) / dropMs));
+    return after(t - STAND_MS - dropMs, low);
+  };
+}
+
+describe('waist-up (no hips): must trigger', () => {
+  test('shoulders drop 1.3 ref in 0.8s, then out of view for 10s', () => {
+    const t = run(slump(1.3, 800, (dt, low) => (dt < 200 ? upper(low) : null)), 25000);
+    expect(t).not.toBeNull();
+    expect(t!).toBeGreaterThanOrEqual(STAND_MS + 800 + 10000);
+  });
+  test('vanishes out of the bottom mid-drop after only 0.6 ref (never saw a full drop)', () => {
+    expect(run(slump(0.6, 400, () => null), 25000)).not.toBeNull();
+  });
+  test('shoulders drop 1.3 ref, stay low and still in view for 10s', () => {
+    expect(run(slump(1.3, 800, (dt, low) => upper(low + jitter(dt))), 25000)).not.toBeNull();
+  });
+  test('slower slump: 1.2 ref over 1.8s, then out of view', () => {
+    expect(run(slump(1.2, 1800, () => null), 25000)).not.toBeNull();
+  });
+});
+
+describe('waist-up (no hips): must NOT trigger', () => {
+  test('bend forward to pick something up: 1.3 ref drop, hold 3s, sit back up', () => {
+    expect(run(slump(1.3, 1000, (dt, low) => (dt < 3000 ? upper(low) : upper(SH + jitter(dt)))), 30000)).toBeNull();
+  });
+  test('leans out of view for 5s, comes back up and stays', () => {
+    expect(run(slump(1.3, 800, (dt) => (dt < 5000 ? null : upper(SH + jitter(dt)))), 30000)).toBeNull();
+  });
+  test('small shift in the chair (0.4 ref) and out of view does not count as vanishing mid-fall', () => {
+    expect(run(slump(0.4, 400, () => null), 25000)).toBeNull();
+  });
+  test('walks out sideways (shoulders level), then gone for 15s', () => {
+    const scene = (t: number): Pose => {
+      if (t < STAND_MS) return upper(SH + jitter(t));
+      const cx = lerp(0.5, 1.2, (t - STAND_MS) / 2000);
+      return cx > 1 ? null : upper(SH + jitter(t), cx);
+    };
+    expect(run(scene, 25000)).toBeNull();
+  });
+  test('slow lean down over 4s (only 0.5 ref per 2s) and stays low still', () => {
+    expect(run(slump(1.0, 4000, (dt, low) => upper(low + jitter(dt))), 25000)).toBeNull();
+  });
+  test('hips visible: bending (shoulders drop a lot) is judged on the hips, not the shoulders', () => {
+    // Same bend as the hip-mode test above: hip drops only 0.25 torso, shoulders far more.
+    expect(run(fall(0.25, 1000, 80, lieStill(80)), 25000)).toBeNull();
   });
 });
 
