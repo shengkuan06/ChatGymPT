@@ -76,7 +76,7 @@ export default function Landing({ onStart }: { onStart: () => void }) {
             </div>
           </div>
           <div className="lp-hero-strip" data-reveal>
-            <PhotoStrip motion={motion} />
+            <PhotoStrip />
           </div>
         </section>
 
