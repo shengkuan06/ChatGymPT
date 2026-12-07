@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Elderly Exercise Coach</string>
-    <string name="title_activity_main">Elderly Exercise Coach</string>
+    <string name="app_name">ChatGymPT</string>
+    <string name="title_activity_main">ChatGymPT</string>
     <string name="package_name">com.elderlyexercisecoach.app</string>
     <string name="custom_url_scheme">com.elderlyexercisecoach.app</string>
 </resources>

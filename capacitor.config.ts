@@ -17,7 +17,7 @@ if (serverUrl) {
 
 const config: CapacitorConfig = {
   appId: 'com.elderlyexercisecoach.app',
-  appName: 'Elderly Exercise Coach',
+  appName: 'ChatGymPT',
   webDir: 'dist',
   ...(serverUrl ? { server: { url: serverUrl, androidScheme: 'https' } } : {}),
 };
