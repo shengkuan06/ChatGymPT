@@ -21,6 +21,12 @@
 https://github.com/user-attachments/assets/... line GitHub inserts. It shows as a video player. -->
 
 
+
+https://github.com/user-attachments/assets/834fdd9b-5e1e-4372-bbd2-47153c3f9922
+
+
+
+
 We built ChatGymPT for ILMUcode: Jom Bina (YTL AI Labs), Dec 2026. It is a React + TypeScript web app that also ships as an Android app. Google MediaPipe tracks the body on the device, an LLM builds each person's plan, and a 3D coach made with Blender and three.js shows every move. We built it for older users first, so every screen has one big button, large text and a voice that reads aloud. It runs best on a tablet or phone propped up so the whole body is in view.
 
 > This app supports gentle exercise. It is not medical advice. Stop if you feel pain, dizziness or chest discomfort.
